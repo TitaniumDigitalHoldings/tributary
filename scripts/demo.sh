@@ -3,6 +3,7 @@
 # The video demo, one short step per command, so each shot shows one plain
 # command (docs/RECORDING-GUIDE.md). Run from Git Bash with the VM running.
 #
+#   scripts/demo.sh qnx          what runs where: QNX's version, the target, the toolchain
 #   scripts/demo.sh setup        copy everything to the VM, start SLM
 #   scripts/demo.sh who          the bridge's processes and their users
 #   scripts/demo.sh reader       read /chatter and /mcu/temperature on QNX (stays open)
@@ -21,6 +22,12 @@ t() { bash "$ROOT/scripts/target.sh" run "$1"; }
 READ="cd $D/bin; export LD_LIBRARY_PATH=$D/lib FASTRTPS_DEFAULT_PROFILES_FILE=$D/fastdds-udp-only.xml;"
 
 case "${1:-}" in
+  qnx)
+    echo "On the VM:"
+    t "uname -a; pidin info | head -1"
+    echo "Built on this PC with: $(qcc -V 2>&1 | grep -m1 -E 'gcc_ntox86_64([[:space:]]|$)' | tr -s '\t' ' ' | sed 's/^ *//')"
+    echo "ros2fs is: $(file -b "$OUT/stage/bin/ros2fs" 2>/dev/null | cut -d, -f1-2 || echo 'a QNX x86_64 program')"
+    ;;
   setup)
     t "slay -f slm MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1; sleep 1; mkdir -p $D/bin $D/lib; rm -f /tmp/slm-*.log /dev/shmem/fastrtps_*"
     bash "$ROOT/scripts/target.sh" push "$D/bin/" "$OUT/build/Micro-XRCE-DDS-Agent/MicroXRCEAgent" \

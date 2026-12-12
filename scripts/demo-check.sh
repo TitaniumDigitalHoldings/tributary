@@ -20,6 +20,7 @@ trap 'bash "$ROOT/scripts/demo.sh" stop >/dev/null 2>&1 || true' EXIT
 {
   echo "# the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
   stamp
+  echo "== qnx"; demo qnx
   echo "== setup"; demo setup
   echo "== who"; demo who
   echo "== reader (Terminal B), in the background"
@@ -53,8 +54,14 @@ for line in "hello from QNX" "after the Agent restart" "after the ros2fs restart
     bad=1
   fi
 done
-# What the video shows in Terminal A: the users, and a new process ID after
-# each kill -9.
+# What the video shows in Terminal A: QNX's version and the toolchain, the
+# users, and a new process ID after each kill -9.
+if grep -qE '^QNX qnxvm-c 8\.0\.0 ' "$LOG" && grep -qE '^Built on this PC with: 12\.2\.0,gcc_ntox86_64' "$LOG"; then
+  echo "demo-check.sh: ok: the qnx step shows QNX 8.0.0 on the VM and qcc's x86_64 target" | tee -a "$LOG"
+else
+  echo "demo-check.sh: FAIL: the qnx step did not show QNX 8.0.0 and the qcc target" | tee -a "$LOG"
+  bad=1
+fi
 agents="$(grep -cE '^ *[0-9]+ +1000 +MicroXRCEAgent' "$LOG" || true)"
 if [ "$agents" -eq 2 ] && grep -qE '^ *[0-9]+ +1001 +ros2fs' "$LOG"; then
   echo "demo-check.sh: ok: two Agents run as 1000, ros2fs as 1001" | tee -a "$LOG"
