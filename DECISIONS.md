@@ -308,3 +308,25 @@ Candidate for later.
   The next three runs, with origin tracking, reported 0. We did not
   reproduce it, and say so here rather than drop it.
 
+
+## D16. The name (the owner picks)
+
+Three working names. None uses "QNX", "ROS" (a trademark of Open Robotics)
+or "micro-ROS" as the whole name. A quick web knockout was run on December
+12, 2026. It is not a legal search; a USPTO search comes before going public.
+
+- **Tributary.** Small streams (microcontrollers, plain QNX processes) joining
+  the main river (the ROS 2 system).
+  - Knockout: a pending USPTO application "TRIBUTARY" (serial 98264337) is for
+    investment services, not software.
+  - "Tributary One Inc." is an owner name on an unrelated 1984 education
+    software mark.
+  - No robotics software found by that name.
+- **Feedthrough.** An electrical feedthrough carries a signal through a wall.
+  Here, a write to a file comes out on ROS 2.
+  - Knockout: no robotics or middleware product found by that name.
+- **Spurline.** A spur line joins a railway's main line.
+  - Knockout: no software product found by that name.
+
+Room C's lean: Tributary. It says what the bridge does without a technical
+word.

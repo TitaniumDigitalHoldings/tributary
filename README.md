@@ -1,0 +1,173 @@
+# micro-ROS's bridge on QNX OS 8.0
+
+*Working title. The entry's name is still to be chosen (DECISIONS.md D16).*
+
+A ROS 2 robot is more than its main computer. Its motor drivers, IMUs and
+sensor boards are microcontrollers. micro-ROS is how they join the ROS 2
+system: a small client on the board talks DDS-XRCE to an **Agent** on the
+main computer, and the Agent puts their data on DDS.
+
+QNX packages ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2, but not that
+Agent. This entry ports it to QNX OS 8.0:
+
+- the Micro XRCE-DDS Agent and Client, at the versions micro-ROS Jazzy pins;
+- their own test suites, passing on QNX;
+- packaging for QNX's open-source program, and upstream patches drafted.
+
+It also adds **ros2fs**, a QNX-native way in. A resource manager serves
+`/dev/ros2`, so any QNX process, even a shell `echo`, publishes to a ROS 2
+topic with a plain `write()`:
+
+```sh
+echo "hello from QNX" > /dev/ros2/chatter    # appears on the ROS 2 topic /chatter
+cat /dev/ros2/.status                        # the bridge's counters
+```
+
+Category: **Open-Source Contribution & Ports**. Upstream projects:
+[eProsima/Micro-XRCE-DDS-Agent](https://github.com/eProsima/Micro-XRCE-DDS-Agent) and
+[eProsima/Micro-XRCE-DDS-Client](https://github.com/eProsima/Micro-XRCE-DDS-Client).
+Pull requests are drafted in [`packaging/upstream/`](packaging/upstream/) and
+not yet opened.
+
+## Evidence of QNX use
+
+Every claim below was run on QNX OS 8.0 x86_64 in QEMU (VM `qnxvm-c`). Each
+log records the command and the commit it came from.
+
+| Claim | QNX technology | Files | Proof on QNX |
+|---|---|---|---|
+| The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log` |
+| The Client's own tests: 15 of 16 programs, 144 of 145 tests (one explained failure) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
+| `echo` into `/dev/ros2/chatter` reaches the ROS 2 topic `/chatter` | Resource manager (`resmgr_attach`, `iofunc`), message passing | `src/ros2fs/ros2fs.c`, `src/ros2fs/publisher.c` | `results/qnx/e2e.log` |
+| A simulated microcontroller on the VM's UART publishes through the Agent's serial transport | `devc-ser8250` (`/dev/ser2`), QNX termios | `tools/mcu_sim.c`, Agent patches 0002 and 0004 | `results/qnx/e2e.log` |
+| A writer never waits on the network: the thread that answers writes only receives, runs and replies, at the writer's priority | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
+| With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full | Resource manager errno replies | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
+| `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh` | `results/qnx/slm.log` |
+| The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` | Path registration, `setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
+| Our code is clean under UBSan and Valgrind on QNX; Valgrind found an upstream bug, now patched | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh`, Client patch 0004 | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
+| The ports build with QNX's own recursive make, and the packaged Agent runs on QNX | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log` |
+
+Video times for each shot are added once the video is recorded.
+
+## How it fits together
+
+```
+ microcontroller            QNX OS 8.0 (robot computer)                  ROS 2
+ ---------------            -------------------------------------       -----
+ mcu_sim (XRCE client) ---> /dev/ser2 ---> MicroXRCEAgent (serial) --+
+                                                                     +--> DDS --> /mcu/temperature
+ any QNX process:                                                    |           /chatter
+   echo ... > /dev/ros2/chatter                                      |
+        |  write() = QNX message                                     |
+        v                                                            |
+   ros2fs: resource manager thread --queue--> publisher thread       |
+           (copy, reply; never waits)          (XRCE over UDP) --> MicroXRCEAgent (udp4) --+
+```
+
+## Build and run
+
+Tested with:
+
+- **QNX:** QNX SDP 8.0 (`com.qnx.qnx800`, Windows-hosted). The VM's kernel
+  reports `QNX 8.0.0 2026/10/30`.
+- **Target:** x86_64 in QEMU 8.2 under KVM in WSL Ubuntu-24.04.
+- **Toolchain:** qcc/q++ with GCC 12.2.0 and LLVM libc++.
+- **Build tools:** CMake 3.31 and Ninja, from a Python venv in `build/tools`.
+
+The VM setup (bridge `virbr0`, the ssh key) follows the shared notes in
+`QNX-SETUP-READY.md`.
+
+```sh
+# Git Bash on Windows, from the repository root
+python -m venv build/tools/venv && build/tools/venv/Scripts/pip install cmake==3.31.6 ninja
+bash scripts/deps.sh        # QNX's recipes: asio, tinyxml2, foonathan, Fast-CDR, Fast-DDS 2.14.4, spdlog, googletest
+bash scripts/xrce.sh        # Micro-CDR, the Client and the Agent, with our patches and their tests
+bash scripts/build.sh       # ros2fs, its tests and the tools
+bash scripts/host-build.sh  # the simulated microcontroller (built in WSL)
+bash scripts/vm.sh image    # the VM: hostname qnxvm-c, 192.168.122.40
+bash scripts/vm.sh run &    # boot it (QEMU stays in the foreground)
+bash scripts/vm.sh wait
+
+bash scripts/qnx-tests.sh agent     # the Agent's upstream tests on QNX
+bash scripts/qnx-tests.sh client    # the Client's upstream tests on QNX
+bash scripts/e2e.sh                 # echo, the microcontroller, and an Agent restart
+bash scripts/slm-demo.sh            # the same under SLM, with kill -9
+bash scripts/qnx-checks.sh          # integration test plain, UBSan, Valgrind, ASan
+bash scripts/trace.sh               # the kernel traces
+bash scripts/host-checks.sh         # clang-format, clang-tidy, cppcheck, sanitizers, fuzzing
+bash scripts/package-test.sh        # the qnx-ports ports with QNX's make
+bash scripts/vm.sh stop
+```
+
+`ros2fs` options: `-a` Agent address, `-p` port, `-d` ROS domain, `-m` topic
+mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
+`/dev/ros2`). See `ros2fs -h`.
+
+## What the tests found
+
+- **A real upstream bug, found by Valgrind on QNX.** The Client sent a few
+  uninitialised stack bytes in every entity creation and ping, because CDR
+  alignment skips bytes without writing them. Fixed by Client patch 0004, to
+  be offered upstream.
+- **QNX's termios differs from Linux's,** and the Agent's serial transport
+  did not set the line speed on QNX. Agent patches 0002 and 0004.
+- **One Client test fails on QNX:** `SerialComm.FatigueTest`, 2 frames of 8597.
+  QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). The test
+  depends on how full its FIFO gets. Drafted as an upstream issue.
+- **Fast-DDS shared memory does not work across users on QNX** in our setup.
+  Every DDS program that talks to the Agents runs as the same user
+  (DECISIONS.md D14).
+
+## Limitations and scope
+
+- **Message types:** ros2fs publishes `std_msgs/msg/String` only, up to 400
+  bytes per write, up to 16 topics. Typed messages would need generated
+  serializers in every client.
+- **Delivery:** reliable while the Agent is up. When the Agent stops
+  answering, at most one message already taken off the queue is lost and
+  counted. Writes made while it is down wait in a 64-message queue, and
+  beyond that get `EAGAIN`.
+- **A message that arrives with a new writer** can be missed by a reader that
+  has not matched that writer yet. This is ordinary ROS 2 behaviour with the
+  default (volatile) QoS.
+- **The ROS 2 side** is read with `tools/dds_echo.cpp`, a Fast-DDS reader of
+  the exact ROS 2 topic name and type. That proves the data is on the ROS 2
+  wire; it is not `ros2 topic echo`. Running a standard ROS 2 tool needs
+  QNX's ros2-jazzy package or a ROS 2 install on the host, which is pending.
+- **Not tested:** aarch64, real microcontroller hardware, and the CAN
+  transport (SocketCAN is Linux-only; QNX CAN is future work). The APKBUILDs
+  are drafted and checked, but not built: abuild runs on QNX Developer
+  Desktop, which we did not have.
+- **AddressSanitizer** runs on QNX only for the single-threaded tests. ros2fs
+  and the threaded test stop inside ASan's own runtime. Valgrind and UBSan
+  cover them on QNX, and ASan covers the portable code on the host.
+- **No security policy (secpol)** for these programs yet; the user split
+  under SLM is the confinement.
+- **No performance numbers** are published, by design.
+
+## Provenance
+
+| Component | Author | Version | URL | License | Used for |
+|---|---|---|---|---|---|
+| Micro XRCE-DDS Agent | eProsima | v2.4.3 (`73622810`) | https://github.com/eProsima/Micro-XRCE-DDS-Agent | Apache-2.0 | ported, patched, tested |
+| Micro XRCE-DDS Client | eProsima | v2.4.3 (`d44dc3fa`) | https://github.com/eProsima/Micro-XRCE-DDS-Client | Apache-2.0 | ported, patched, tested; used by ros2fs and mcu_sim |
+| Micro-CDR | eProsima | v2.0.1 (`3d1b1770`) | https://github.com/eProsima/Micro-CDR | Apache-2.0 | dependency |
+| Fast-DDS (QNX branch) | eProsima, QNX | `qnx_v2.14.4` (`d86d43d8`) | https://github.com/qnx-ports/Fast-DDS | Apache-2.0 | DDS for the Agent and dds_echo |
+| Fast-CDR | eProsima | v2.2.5 | https://github.com/eProsima/Fast-CDR | Apache-2.0 | dependency |
+| foonathan_memory_vendor | eProsima (foonathan/memory) | v1.3.1 | https://github.com/eProsima/foonathan_memory_vendor | Apache-2.0 (memory: Zlib) | dependency |
+| asio (QNX branch) | Christopher Kohlhoff, QNX | `qnx-asio-1-29-0` | https://github.com/qnx-ports/asio | BSL-1.0 | dependency |
+| tinyxml2 (QNX branch) | Lee Thomason, QNX | `qnx_10.0.0` | https://github.com/qnx-ports/tinyxml2 | Zlib | dependency |
+| spdlog | Gabi Melman | v1.9.2 | https://github.com/gabime/spdlog | MIT | the Agent's logger |
+| googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
+| qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | build recipes and toolchain files used as-is; port layout followed |
+
+Every archive is fetched at a pinned commit and checked against its sha256
+(`scripts/deps.sha256`). Nothing third-party is vendored here: the
+repository holds only our code, our patches and the logs.
+
+## License
+
+Our code is Apache-2.0 ([LICENSE](LICENSE)). The patches to eProsima's
+projects keep their Apache-2.0 license.
+
+AI disclosure: built with an AI-native process.
