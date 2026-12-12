@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the host-side pieces with WSL Ubuntu-24.04's own gcc and cmake:
-# Micro-CDR and the XRCE-DDS Client for Linux (the same pinned archives as the
-# QNX build, no patches needed) and the simulated microcontroller, mcu_sim.
+# Micro-CDR and the XRCE-DDS Client for Linux (the same pinned archives and
+# patches as the QNX build) and the simulated microcontroller, mcu_sim.
 # Run it from Git Bash (it re-runs itself inside WSL) or inside WSL.
 # Output: build/host/.
 set -euo pipefail
@@ -24,6 +24,11 @@ for n in Micro-CDR Micro-XRCE-DDS-Client; do
   rm -rf "$H/src/$n"
   mkdir -p "$H/src/$n"
   tar -xzf "$T/$n.tar.gz" -C "$H/src/$n" --strip-components=1
+done
+# The same QNX patches as the QNX build: this also shows they build and run
+# on Linux unchanged.
+for p in "$ROOT/packaging/build-files/ports/Micro-XRCE-DDS-Client/patches"/*.patch; do
+  patch -s -p1 -d "$H/src/Micro-XRCE-DDS-Client" <"$p"
 done
 
 cmake -S "$H/src/Micro-CDR" -B "$H/build/Micro-CDR" -G Ninja -DCMAKE_BUILD_TYPE=Release \

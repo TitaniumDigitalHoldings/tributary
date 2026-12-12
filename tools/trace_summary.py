@@ -2,7 +2,8 @@
 
 For every thread of each named process it counts the scheduling states the
 thread entered (THRUNNING, THREPLY, ...). The point is which states appear,
-not how long they lasted: no timings are printed.
+not how long they lasted: no timings are printed. It does not record which
+server a REPLY state was waiting on.
 
     python3 trace_summary.py trace.txt ros2fs writer_load
 """
@@ -39,10 +40,24 @@ MEANING = {
 def main(path, names):
     pids = {}
     pending_pid = None
+    in_create = False
     states = collections.defaultdict(collections.Counter)
     priorities = collections.defaultdict(set)
     with open(path, encoding="utf-8", errors="replace") as trace:
         for line in trace:
+            if line.startswith("t:"):
+                # Names come only from process-creation events: other events
+                # (memory mappings, for one) also carry pid and name lines.
+                in_create = ":PROCCREATE_NAME" in line
+                pending_pid = None
+            if not in_create:
+                match = STATE.search(line)
+                if match:
+                    key = (int(match.group(2)), int(match.group(3)))
+                    states[key][match.group(1)] += 1
+                    if match.group(4):
+                        priorities[key].add(int(match.group(4)))
+                continue
             match = PID.match(line)
             if match:
                 pending_pid = int(match.group(1))
@@ -53,13 +68,6 @@ def main(path, names):
                 if base in names:
                     pids[pending_pid] = base
                 pending_pid = None
-                continue
-            match = STATE.search(line)
-            if match:
-                key = (int(match.group(2)), int(match.group(3)))
-                states[key][match.group(1)] += 1
-                if match.group(4):
-                    priorities[key].add(int(match.group(4)))
     for name in names:
         found = [pid for pid, n in pids.items() if n == name]
         if not found:

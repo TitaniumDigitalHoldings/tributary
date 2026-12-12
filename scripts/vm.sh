@@ -8,7 +8,7 @@
 #   scripts/vm.sh run     boot it; QEMU stays in the foreground (run this as a
 #                         background task, see QNX-SETUP-READY.md trap 1)
 #   scripts/vm.sh wait    wait until ssh answers
-#   scripts/vm.sh stop    stop this VM only (by its own pid file)
+#   scripts/vm.sh stop    stop this VM only (found by its own MAC address)
 #   scripts/vm.sh status  say whether this VM is running
 # The second UART is wired to 127.0.0.1:5402 in WSL for tools/mcu_sim.c.
 set -euo pipefail

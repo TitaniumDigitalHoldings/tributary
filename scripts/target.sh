@@ -7,7 +7,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 VM_IP=192.168.122.40
-SSH_OPTS="-i /root/.ssh/qnx_vm_ed25519 -o UserKnownHostsFile=/root/.ssh/known_hosts_qnxvm_c -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=5"
+# The VM's host key was recorded on first contact (scripts/vm.sh wait); from
+# here on a changed key is refused.
+SSH_OPTS="-i /root/.ssh/qnx_vm_ed25519 -o UserKnownHostsFile=/root/.ssh/known_hosts_qnxvm_c -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=5"
 export MSYS_NO_PATHCONV=1
 
 wslpath_of() {
