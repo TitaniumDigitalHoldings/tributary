@@ -54,7 +54,7 @@ request, and this hackathon's entries: nobody had ported it.
   - Agent: QNX uses its POSIX transports, plus termios fixes.
 - **Packaging:** qnx-ports build-files ports and APKBUILDs, so QNX's
   open-source program can take it in.
-- **ros2fs:** about 600 lines of C on QNX's resource-manager framework and the
+- **ros2fs:** about 1,000 lines of C, headers included, on QNX's resource-manager framework and the
   XRCE-DDS Client. A fixed queue sits between the receiving thread and the
   publisher thread.
 
