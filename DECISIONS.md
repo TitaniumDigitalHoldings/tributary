@@ -489,44 +489,58 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   microcontroller on the serial line, and an Agent restart. It recorded
   every ability, path registration and channel connection each type used.
 - Two generation runs, each on a freshly built image, gave the same 542
-  lines (`results/qnx/secpol-generated-run1.txt`,
-  `results/qnx/secpol-generated.txt`; the log of the second run is
-  `results/qnx/secpol-generate.log`).
+  lines (`results/qnx/secpol-generated-run1.txt` and `-run2.txt`, logs
+  `results/qnx/secpol-generate-run1.log` and `-run2.log`).
 - The policy is that output, for the whole system, with one change by
   hand, listed in its header: the stranger type was used once so that it
   exists, and its connection to ros2fs was taken out.
-  `scripts/secpol.sh enforce` checks that the committed policy differs from
-  the generator's output in that change only.
+- `scripts/secpol.sh enforce` checks that the policy's header is comments
+  only, that the rest differs from the generator's output in that change
+  only, and that the policy in force on the VM (`/proc/boot/secpol.bin`) is
+  this file compiled, byte for byte.
 
 **Found on the way.**
 
 - ros2fs checks that it cannot become root again after giving root up
   (D14). The development image grants any ability asked for, so the check
-  failed there, and the generator would have written `setuid:0` into the
-  policy. So ros2fs has `-x`, which skips the check; the generation run
-  alone uses it. On the enforcing image the check runs, and passes: the
-  policy lets `ros2fs_t` set its user only to 1001 (and its group to 0 or
-  1001), and only while it is still root (the rule has no `nonroot`).
+  fails there: each generation log ends with ros2fs, run without `-x`
+  after the policy was saved, stopping with "root could be regained". Run
+  that way during recording, the generator would have written `setuid:0`
+  into the policy. So ros2fs has `-x`, which skips the check and says so in
+  its output; the generation runs alone use it. On the enforcing image the
+  check runs and passes.
 - Denying and locking the abilities in the process (`procmgr_ability`) did
   not stop the development image from granting them, so that was not kept.
-- The first two generation runs disagreed about ros2fs's network rules:
-  the publisher thread opened its UDP socket sometimes before ros2fs gave up
-  root and sometimes after. ros2fs now opens it before, in the caller, and
-  the runs agree.
+  No log of that attempt was kept.
+- Earlier generation runs disagreed about ros2fs's network rules: the
+  publisher thread opened its UDP socket sometimes before ros2fs gave up
+  root and sometimes after. The record is the policy's history
+  (`git diff 449f4a9 64d9a4a -- qnx/micro-ros.secpol`). ros2fs now opens it
+  before, in the caller, and the two stamped runs agree.
 
-**What it enforces** (`results/qnx/secpol.log`, 17 checks):
+**What it enforces** (`results/qnx/secpol.log`, 24 checks):
 
 - The bridge runs as before: both Agents as user 1000 under their types,
   ros2fs as 1001 under `ros2fs_t`; a writer's messages reach a reader, also
   after an Agent restart, and the microcontroller's readings arrive.
-- A program of the UDP Agent's type, run as the same user as the allowed
-  writer, is refused `/dev/ros2/chatter` with `EPERM`. So is a program of
-  the stranger type. The kernel refuses the connection before ros2fs sees a
-  message, so a compromised Agent cannot fill ros2fs's queue.
-- Only `ros2fs_t` may register `/dev/ros2`. A second ros2fs of the stranger
-  type, run as root, cannot even create its channel; root's own ssh shell,
-  in its login type, is refused the registration.
-- ros2fs may set its user to 1001 only, and only while it is root.
+- `on -T <type> -u 1000:1000` gives a process that type and user; the log
+  shows it for the writer's, both Agents' and the stranger's types.
+- A program of either Agent's type, or of the stranger type, run as the
+  same user as the allowed writer, is refused `/dev/ros2/chatter` with
+  `EPERM`. Nothing in ros2fs returns `EPERM`, so the kernel refused the
+  connection before ros2fs saw a message: a compromised Agent cannot write
+  to the bridge.
+- A second ros2fs of the stranger type, run as root, cannot create the
+  channel it would serve from ("dispatch_create_channel: Operation not
+  permitted"); root's own ssh shell, in its login type, is refused the
+  registration of `/dev/ros2` ("Permission denied").
+- ros2fs's own check that root cannot be regained passes.
+
+**What the policy text says, not exercised by a test.** `ros2fs_t` may set
+its user only to 1001 and its group to 0 or 1001, and only while it is
+still root (the rule has no `nonroot`). Only `ros2_writer_t` and root's
+login type may connect to `ros2fs_t`, and only `ros2fs_t` may register
+`/dev/ros2`.
 
 **Limits.**
 
@@ -537,6 +551,13 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
 - Root's login type may still connect to ros2fs's channel (the scenario
   reads `/dev/ros2/.status` from it) and may start programs under the
   bridge's types, as it must to start the bridge. Root stays trusted.
+- In root's login type, the generated rules also let a non-root process
+  set its user or group back to 0 (`setuid:0`, `setgid:0` in its `nonroot`
+  rule). So on this image `on -u` without `-T` is not a real drop of
+  privilege; the bridge's programs are started with their own types.
+- A compromised Agent cannot write to the bridge, but it is still the
+  bridge's session peer: it can stop confirming deliveries, and then
+  ros2fs's queue fills with the writers' messages.
 - It governs abilities, path registrations and channel connections, not
   file permissions.
 - It was generated, not written rule by rule; a production policy would be
@@ -565,27 +586,42 @@ written in a clean room. Nothing is built until he says so.
   for the dependencies as fetched archives, which are not in this
   repository.
 
-**How, so it is a real clean room.**
+**How, so it is as clean a room as we can make it.**
 
-1. Room C writes a specification in plain words: the targets
-   (`all`, `install`, `clean`), the CPU folders, the CMake options each
-   project needs (the ones `scripts/xrce.sh` passes), where files install,
-   and how QNX's `make` must be able to run it. The specification copies no
-   text from build-files or from our current files.
-2. A fresh agent that has never seen build-files or our current port files
-   writes the new files from the specification and public documents only:
-   QNX's "Conventions for Recursive Makefiles and Directories" (SDP 8.0
-   Programmer's Guide), CMake's "Cross Compiling for QNX"
-   (cmake-toolchains(7)), and eProsima's build instructions
-   (micro-xrce-dds.docs.eprosima.com, "Installation") and each project's
-   own CMake options. It works in a folder that holds neither.
-3. Room C checks the result with the existing checks:
+1. Room C writes a specification in plain words: the targets (`all`,
+   `install`, `clean`), the CPU folders, the CMake options each project
+   needs (the ones `scripts/xrce.sh` passes), where files install, and how
+   QNX's `make` must be able to run it. It copies no text from
+   build-files or from our current files.
+2. Room C saves the public documents the writer may use as files: QNX's
+   "Conventions for Recursive Makefiles and Directories" (SDP 8.0
+   Programmer's Guide) and its sub-pages, CMake's "Cross Compiling for QNX"
+   (cmake-toolchains(7)), eProsima's "Installation" page
+   (micro-xrce-dds.docs.eprosima.com) and each project's own list of CMake
+   options.
+3. A fresh agent writes the new files in an empty folder that holds only
+   the specification and those documents. It has no network access, no
+   access to this repository or its history, and no copy of build-files.
+4. Room C checks the result with the existing checks:
    `scripts/package-test.sh` (QNX's `make` builds the three ports, and the
    packaged Agent carries a message on QNX) and `scripts/qnx-tests.sh
-   port-agent` and `port-client` (the port-built tests on QNX).
-4. The README's provenance row for build-files changes to "conventions
+   port-agent` and `port-client` (the port-built tests on QNX). When a check
+   fails, the writer gets only the failing check's own output (compiler and
+   `make` messages), never excerpts of build-files or of our old files.
+5. The README's provenance row for build-files changes to "conventions
    followed, no files used", and the build-files pull request draft is
    rewritten to match.
+
+**What it cannot promise.**
+
+- A language model may have seen qnx-ports/build-files in its training
+  data; a fresh session's context does not change that. A person who has
+  not read build-files, writing from the same specification, is the
+  stronger clean room.
+- The derived files stay in this repository's git history. Publishing
+  without them means publishing a new history; that is the owner's call.
+- `project_hooks.cmake` is ours (written for the Windows-hosted SDP's
+  include folder, D4) and stays.
 
 **How long.** About three hours: the specification about half an hour, the
 clean-room files one to two hours, the checks and docs about an hour. It

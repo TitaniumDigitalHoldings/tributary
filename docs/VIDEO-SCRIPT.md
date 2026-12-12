@@ -79,8 +79,8 @@ the bridge opens a new session by itself. Now kill the bridge. SLM brings
 the thread that answers writes only receives and runs, at the writer's
 priority. A QNX security policy, on a second image, keeps the network-facing
 Agents away from /dev/ros2: same user as a writer, wrong type, refused.
-Valgrind on QNX found an upstream bug, now patched, and the patches and
-packaging are drafted for upstream."
+Valgrind on QNX found an upstream bug, which our patch fixes, and the
+patches and packaging are drafted for upstream."
 
 ## 2:45 to 2:58: close
 

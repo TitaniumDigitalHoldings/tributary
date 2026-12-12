@@ -44,11 +44,12 @@ found no port (the searches are listed in DECISIONS.md D1).
 - **Robust:** QNX's System Launch and Monitor starts it all and restarts any
   piece that dies. Kill the Agent with `kill -9` and the bridge reconnects
   by itself.
-- **Locked down:** a QNX security policy, generated from the bridge's own
-  scenario and enforced on a second image, gives every piece its own type.
-  The network-facing Agents cannot reach `/dev/ros2` even as the same user
-  as an allowed writer, and only ros2fs's type may register the path, not
-  even root's shell.
+- **A security policy:** a QNX security policy, generated from the
+  bridge's own scenario and enforced on a second image, gives every piece
+  its own type. The network-facing Agents cannot write to `/dev/ros2` even
+  as the same user as an allowed writer, and neither a stranger-typed copy
+  of ros2fs nor root's own shell can take over the path. It is generated,
+  not yet reviewed rule by rule.
 
 ## How we built it
 

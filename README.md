@@ -49,7 +49,7 @@ came from; `results/check-all-summary.log` lists the last full run.
 | With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
 | `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on; the video's demo, run end to end with the guide's pauses, does the same with the microcontroller on the serial Agent | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh`, `scripts/demo-check.sh` | `results/qnx/slm.log`, `results/qnx/demo.log` |
 | The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
-| A QNX security policy, generated from the scenario and enforced on a second image: the bridge runs as before, while a program of an Agent's type, or a stranger type, is refused `/dev/ros2` with the same user as the allowed writer, and only ros2fs's type may register `/dev/ros2` (not even root's shell) | Security policies (secpol): `secpolgenerate`, `SLM:type`, `on -T`, mkqnximage `--secpol=secure` | `qnx/micro-ros.secpol`, `qnx/slm-micro-ros.xml`, `scripts/secpol.sh` | `results/qnx/secpol.log`, `results/qnx/secpol-generate.log` |
+| A QNX security policy, generated from the scenario and enforced on a second image: the bridge runs as before, while a program of either Agent's type, or a stranger type, is refused `/dev/ros2` with the same user as the allowed writer, and neither a second ros2fs of the stranger type nor root's own shell can serve `/dev/ros2` | Security policies (secpol): `secpolgenerate`, `SLM:type`, `on -T`, mkqnximage `--secpol=secure` | `qnx/micro-ros.secpol`, `qnx/slm-micro-ros.xml`, `scripts/secpol.sh` | `results/qnx/secpol.log`, `results/qnx/secpol-generate-run1.log`, `-run2.log` |
 | UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15) | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh` | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
 | Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from the Client's participant, topic and data-writer creation; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind-0004-*.log`, `results/qnx/valgrind.log` |
 | The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
@@ -131,7 +131,8 @@ VM_KIND=secpol bash scripts/vm.sh run &
 VM_KIND=secpol bash scripts/vm.sh wait
 bash scripts/secpol.sh enforce      # the scenario, and what the policy refuses
 VM_KIND=secpol bash scripts/vm.sh stop
-# (to make the policy again: VM_SECPOL=develop for the image, then scripts/secpol.sh generate)
+# To make the policy again: a fresh VM_SECPOL=develop image, GEN_RUN=1 scripts/secpol.sh generate,
+# then another fresh develop image and GEN_RUN=2; both runs must write the same policy.
 ```
 
 Micro-CDR's own tests are not built: they need its superbuild. The Client's
@@ -232,8 +233,9 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 Every archive is fetched at a pinned commit and checked against its sha256
 (`scripts/deps.sha256`). No third-party source is vendored here, with one
 exception: the files under `packaging/build-files/ports/*/` other than our
-patches and READMEs (`Makefile`, `common.mk`, the `nto-*` folders and the
-toolchain files) follow and adapt the templates of qnx-ports/build-files,
+patches, READMEs and `project_hooks.cmake` (`Makefile`, `common.mk`, the
+`nto-*` folders and the toolchain files) follow and adapt the templates of
+qnx-ports/build-files,
 which has no license file. They are meant to go back to that repository as
 a pull request.
 
