@@ -1,0 +1,98 @@
+# the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: f11cbab
+# command: scripts/demo-check.sh
+# host time: 2026-12-12 12:45:11 CST
+== setup
+SLM started the bridge
+== who
+91144214          0 slm               
+91164695       1000 MicroXRCEAgent    
+91164696       1000 MicroXRCEAgent    
+91164697       1001 ros2fs            
+== reader (Terminal B), in the background
+== say hello from QNX
+written to /dev/ros2/chatter
+== mcu
+mcu_sim: 49 43.03 C
+mcu_sim: 50 42.91 C
+== kill-agent
+kill -9 91164695 (the UDP Agent)
+SLM restarted it: 91402263
+== say after the Agent restart
+written to /dev/ros2/chatter
+== kill-ros2fs
+kill -9 91164697 (ros2fs)
+SLM restarted it: 91549721
+== say after the ros2fs restart
+written to /dev/ros2/chatter
+== status
+agent: connected
+sessions: 1
+topics: 1
+queued: 0
+accepted: 1
+refused: 0
+published: 1
+lost: 0
+== stop
+nothing left running
+== what the reader printed (Terminal B)
+/chatter: hello from QNX
+/mcu/temperature: 41.00
+/mcu/temperature: 41.15
+/mcu/temperature: 41.30
+/mcu/temperature: 41.45
+/mcu/temperature: 41.60
+/mcu/temTerminated 
+.74
+/mcu/temperature: 41.89
+/mcu/temperature: 42.03
+/mcu/temperature: 42.17
+/mcu/temperature: 42.30
+/mcu/temperature: 42.44
+/mcu/temperature: 42.57
+/mcu/temperature: 42.69
+/mcu/temperature: 42.82
+/mcu/temperature: 42.93
+/mcu/temperature: 43.04
+/mcu/temperature: 43.15
+/mcu/temperature: 43.25
+/mcu/temperature: 43.35
+/mcu/temperature: 43.44
+/mcu/temperature: 43.52
+/mcu/temperature: 43.60
+/mcu/temperature: 43.67
+/mcu/temperature: 43.74
+/mcu/temperature: 43.80
+/mcu/temperature: 43.85
+/mcu/temperature: 43.89
+/mcu/temperature: 43.93
+/mcu/temperature: 43.96
+/mcu/temperature: 43.98
+/mcu/temperature: 43.99
+/mcu/temperature: 44.00
+/mcu/temperature: 44.00
+/mcu/temperature: 43.99
+/mcu/temperature: 43.97
+/mcu/temperature: 43.95
+/mcu/temperature: 43.92
+/mcu/temperature: 43.88
+/mcu/temperature: 43.84
+/mcu/temperature: 43.79
+/mcu/temperature: 43.73
+/mcu/temperature: 43.66
+/mcu/temperature: 43.59
+/mcu/temperature: 43.51
+/mcu/temperature: 43.43
+/mcu/temperature: 43.33
+/mcu/temperature: 43.24
+/mcu/temperature: 43.13
+/mcu/temperature: 43.03
+/mcu/temperature: 42.91
+/chatter: after the Agent restart
+/chatter: after the ros2fs restart
+demo-check.sh: ok: the reader printed /chatter: hello from QNX
+demo-check.sh: ok: the reader printed /chatter: after the Agent restart
+demo-check.sh: ok: the reader printed /chatter: after the ros2fs restart
+demo-check.sh: the reader printed 49 of the microcontroller's 50 readings
+demo-check.sh: passed

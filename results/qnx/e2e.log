@@ -1,7 +1,7 @@
 # end-to-end on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 5fe32d6
+# commit: f11cbab
 # command: scripts/e2e.sh
-# host time: 2026-12-12 12:08:33 CST
+# host time: 2026-12-12 12:44:09 CST
 QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 == start: Agent on UDP 8888, Agent on /dev/ser2, ros2fs, two dds_echo readers
 -- /dev/ros2/.status
@@ -79,31 +79,38 @@ ros2fs: session open with the Agent
 ros2fs: the Agent stopped answering; reopening the session
 ros2fs: session open with the Agent
 -- Agent (UDP), first run
-[1797098316.017579] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-[1797098317.511503] info     | Root.cpp           | create_client            | create                 | client_key: 0x5232001A, session_id: 0x81
-[1797098317.511565] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x5232001A, address: 127.0.0.1:4404
-[1797098317.517622] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x5232001A, participant_id: 0x001(1)
-[1797098319.374153] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x5232001A, topic_id: 0x001(2), participant_id: 0x001(1)
-[1797098319.374218] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x5232001A, publisher_id: 0x001(3), participant_id: 0x001(1)
-[1797098319.375299] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x5232001A, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[1797100273.722250] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+[1797100275.311015] info     | Root.cpp           | create_client            | create                 | client_key: 0x5232601A, session_id: 0x81
+[1797100275.311126] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x5232601A, address: 127.0.0.1:44442
+[1797100275.316277] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x5232601A, participant_id: 0x001(1)
+[1797100277.109548] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x5232601A, topic_id: 0x001(2), participant_id: 0x001(1)
+[1797100277.109635] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x5232601A, publisher_id: 0x001(3), participant_id: 0x001(1)
+[1797100277.110808] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x5232601A, datawriter_id: 0x001(5), publisher_id: 0x001(3)
 -- Agent (UDP), after the restart
-[1797098327.084455] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
-[1797098327.652049] info     | Root.cpp           | create_client            | create                 | client_key: 0x5232001A, session_id: 0x81
-[1797098327.652118] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x5232001A, address: 127.0.0.1:4404
-[1797098327.656753] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x5232001A, participant_id: 0x001(1)
-[1797098327.656927] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x5232001A, topic_id: 0x001(2), participant_id: 0x001(1)
-[1797098327.656967] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x5232001A, publisher_id: 0x001(3), participant_id: 0x001(1)
-[1797098327.658264] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x5232001A, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[1797100284.869572] info     | UDPv4AgentLinux.cpp | init                     | running...             | port: 8888
+[1797100285.403303] info     | Root.cpp           | create_client            | create                 | client_key: 0x5232601A, session_id: 0x81
+[1797100285.403389] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x5232601A, address: 127.0.0.1:44442
+[1797100285.408534] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x5232601A, participant_id: 0x001(1)
+[1797100285.408737] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x5232601A, topic_id: 0x001(2), participant_id: 0x001(1)
+[1797100285.408765] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x5232601A, publisher_id: 0x001(3), participant_id: 0x001(1)
+[1797100285.410145] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x5232601A, datawriter_id: 0x001(5), publisher_id: 0x001(3)
 -- Agent (serial)
-[1797098316.017402] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
-[1797098321.500299] info     | Root.cpp           | create_client            | create                 | client_key: 0x4D435530, session_id: 0x81
-[1797098321.500388] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x4D435530, address: 1
-[1797098321.555086] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x4D435530, participant_id: 0x001(1)
-[1797098321.555143] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x4D435530, topic_id: 0x001(2), participant_id: 0x001(1)
-[1797098321.555174] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x4D435530, publisher_id: 0x001(3), participant_id: 0x001(1)
-[1797098321.556598] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x4D435530, datawriter_id: 0x001(5), publisher_id: 0x001(3)
-[1797098323.724499] info     | SessionManager.hpp | destroy_session          | session closed         | client_key: 0x4D435530, address: 1
+[1797100273.722639] info     | TermiosAgentLinux.cpp | init                     | running...             | fd: 3
+[1797100279.234980] info     | Root.cpp           | create_client            | create                 | client_key: 0x4D435530, session_id: 0x81
+[1797100279.235221] info     | SessionManager.hpp | establish_session        | session established    | client_key: 0x4D435530, address: 1
+[1797100279.292810] info     | ProxyClient.cpp    | create_participant       | participant created    | client_key: 0x4D435530, participant_id: 0x001(1)
+[1797100279.292869] info     | ProxyClient.cpp    | create_topic             | topic created          | client_key: 0x4D435530, topic_id: 0x001(2), participant_id: 0x001(1)
+[1797100279.292908] info     | ProxyClient.cpp    | create_publisher         | publisher created      | client_key: 0x4D435530, publisher_id: 0x001(3), participant_id: 0x001(1)
+[1797100279.293985] info     | ProxyClient.cpp    | create_datawriter        | datawriter created     | client_key: 0x4D435530, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[1797100281.466308] info     | SessionManager.hpp | destroy_session          | session closed         | client_key: 0x4D435530, address: 1
 == stop everything on QNX
 nothing left running
+== 4. facts for DECISIONS.md D14
+-- ls -l /dev/ser2
+crw-rw-rw-  1 root root 3,   2 2026-12-12 18:31 /dev/ser2
+shm-probe 1000: 1 lines mention segment_name
+[37;1m2026-12-12 18:31:35.456 [31;1m[[37;1mRTPS_MSG_OUT[31;1m Error] [37merror: couldn't generate segment_name[34;1m -> Function [36minit[m
+shm-probe root: 0 lines mention segment_name
 e2e.sh: the reader got 6 of 6 /chatter messages and 10 of 10 /mcu/temperature readings
+e2e.sh: /dev/ser2 is world-writable; Fast-DDS shared memory fails as qnxuser and works as root
 e2e.sh: passed

@@ -1,7 +1,7 @@
 # build-files ports built with QNX's make
-# commit: 5fe32d6
+# commit: f11cbab
 # command: scripts/package-test.sh
-# host time: 2026-12-12 12:03:04 CST
+# host time: 2026-12-12 12:37:11 CST
 == port Micro-CDR
 C:/Users/user/qnx800/host/win64/x86_64/usr/bin/make.exe  -Cnto-x86_64-o -fMakefile clean
 make[1]: Entering directory 'C:/Users/user/qnx-hackathon/micro-ros-bridge/packaging/build-files/ports/Micro-CDR/nto-x86_64-o'
@@ -78,7 +78,7 @@ CMake Deprecation Warning at test/transport/serial_comm/CMakeLists.txt:19 (cmake
   to work with policies introduced by <max> or earlier.
 
 
--- Configuring done (2.1s)
+-- Configuring done (2.2s)
 -- Generating done (0.1s)
 -- Build files have been written to: C:/Users/user/qnx-hackathon/micro-ros-bridge/packaging/build-files/ports/Micro-XRCE-DDS-Client/nto-x86_64-o/build
 [1/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/stream/input_best_effort_stream.c.o
@@ -89,18 +89,18 @@ CMake Deprecation Warning at test/transport/serial_comm/CMakeLists.txt:19 (cmake
 [6/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/stream/stream_storage.c.o
 [7/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/stream/seq_num.c.o
 [8/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/submessage.c.o
-[9/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/object_id.c.o
-[10/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/session_info.c.o
-[11/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/serialization/xrce_header.c.o
-[12/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/serialization/xrce_subheader.c.o
+[9/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/session_info.c.o
+[10/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/object_id.c.o
+[11/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/serialization/xrce_subheader.c.o
+[12/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/serialization/xrce_header.c.o
 [13/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/util/time.c.o
 [14/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/session.c.o
 [15/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/util/ping.c.o
 [16/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/common_create_entities.c.o
 [17/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/create_entities_ref.c.o
 [18/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/create_entities_xml.c.o
-[19/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/read_access.c.o
-[20/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/create_entities_bin.c.o
+[19/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/create_entities_bin.c.o
+[20/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/read_access.c.o
 [21/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/core/session/write_access.c.o
 [22/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/ip/udp/udp_transport.c.o
 [23/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/stream_framing/stream_framing_protocol.c.o
@@ -109,8 +109,8 @@ CMake Deprecation Warning at test/transport/serial_comm/CMakeLists.txt:19 (cmake
 [26/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/ip/tcp/tcp_transport.c.o
 [27/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/ip/tcp/tcp_transport_posix.c.o
 [28/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/serial/serial_transport.c.o
-[29/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/serial/serial_transport_posix.c.o
-[30/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/ip/ip_posix.c.o
+[29/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/ip/ip_posix.c.o
+[30/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/serial/serial_transport_posix.c.o
 [31/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/discovery/discovery.c.o
 [32/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/discovery/transport/udp_transport_datagram_posix.c.o
 [33/66] Building C object CMakeFiles/microxrcedds_client.dir/src/c/profile/transport/custom/custom_transport.c.o
@@ -302,7 +302,8 @@ C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtes
 [50/66] Linking CXX executable test\unitary\InputBestEffortStream
 [51/66] Linking CXX executable test\unitary\OutputBestEffortStream
 [52/66] Linking CXX executable test\unitary\CommonReliableStream
-[53/66] Building CXX object test/transport/custom_comm/CMakeFiles/custom_transport_test.dir/CustomComm.cpp.o
+[53/66] Linking CXX executable test\unitary\InputReliableStream
+[54/66] Building CXX object test/transport/custom_comm/CMakeFiles/custom_transport_test.dir/CustomComm.cpp.o
 In file included from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtest-matchers.h:48,
                  from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/internal/gtest-death-test-internal.h:47,
                  from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtest-death-test.h:43,
@@ -368,13 +369,14 @@ C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtes
 C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtest-printers.h:544:9: warning: conversion from 'int32_t' {aka 'int'} to 'float' may change value [-Wconversion]
   544 |     if (static_cast<int32_t>(val / divfor6 + 0.5) * divfor6 == val) return 6;
       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-[54/66] Linking CXX executable test\unitary\InputReliableStream
 [55/66] Linking CXX executable test\unitary\OutputReliableStream
 [56/66] Linking CXX executable test\unitary\StreamStorage
 [57/66] Linking CXX executable test\unitary\ObjectId
 [58/66] Linking CXX executable test\unitary\Submessage
 [59/66] Linking CXX executable test\unitary\SessionInfo
-[60/66] Building CXX object test/unitary/CMakeFiles/Session.dir/session/Session.cpp.o
+[60/66] Linking CXX executable test\unitary\WriteReadAccess
+[61/66] Linking CXX executable test\unitary\Utils
+[62/66] Building CXX object test/unitary/CMakeFiles/Session.dir/session/Session.cpp.o
 In file included from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtest-matchers.h:48,
                  from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/internal/gtest-death-test-internal.h:47,
                  from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/prefix/include/gtest/gtest-death-test.h:43,
@@ -409,8 +411,6 @@ C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/Micro-XRCE-DDS-Client
 C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/Micro-XRCE-DDS-Client/test/unitary/session/Session.cpp:385:13: note: 'buffer' declared here
   385 |     uint8_t buffer[MTU];
       |             ^~~~~~
-[61/66] Linking CXX executable test\unitary\WriteReadAccess
-[62/66] Linking CXX executable test\unitary\Utils
 [63/66] Linking CXX executable test\transport\custom_comm\custom_transport_test
 [64/66] Linking CXX executable test\unitary\Session
 [65/66] Building CXX object test/transport/serial_comm/CMakeFiles/serial_comm_transport_test.dir/SerialComm.cpp.o
@@ -600,8 +600,8 @@ make[1]: Entering directory 'C:/Users/user/qnx-hackathon/micro-ros-bridge/packag
 [11/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/object/XRCEObject.cpp.o
 [12/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/datareader/DataReader.cpp.o
 [13/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/requester/Requester.cpp.o
-[14/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/replier/Replier.cpp.o
-[15/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/types/MessageHeader.cpp.o
+[14/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/types/MessageHeader.cpp.o
+[15/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/replier/Replier.cpp.o
 [16/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/types/SubMessageHeader.cpp.o
 [17/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/utils/ArgumentParser.cpp.o
 [18/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/message/InputMessage.cpp.o
@@ -624,8 +624,7 @@ make[1]: Entering directory 'C:/Users/user/qnx-hackathon/micro-ros-bridge/packag
 [35/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/types/TopicPubSubType.cpp.o
 [36/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/xmlobjects/xmlobjects.cpp.o
 [37/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/fast/FastEntities.cpp.o
-[38/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/fast/FastMiddleware.cpp.o
-[39/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/fastdds/FastDDSEntities.cpp.o
+[38/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/fastdds/FastDDSEntities.cpp.o
 In file included from C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/__memory/construct_at.h:23,
                  from C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/__exception/exception_ptr.h:16,
                  from C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/exception:82,
@@ -671,6 +670,7 @@ C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/new: In function 'void eprosi
 C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/new:207:66: note: in a call to allocation function 'void* operator new(size_t)' declared here
   207 | _LIBCPP_NODISCARD_AFTER_CXX17 _LIBCPP_OVERRIDABLE_FUNC_VIS void* operator new(std::size_t __sz) _THROW_BAD_ALLOC;
       |                                                                  ^~~~~~~~
+[39/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/fast/FastMiddleware.cpp.o
 [40/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/ced/CedEntities.cpp.o
 [41/111] Building CXX object CMakeFiles/MicroXRCEAgent.dir/microxrce_agent.cpp.o
 [42/111] Building CXX object CMakeFiles/microxrcedds_agent.dir/src/cpp/middleware/ced/CedMiddleware.cpp.o
@@ -695,8 +695,8 @@ C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/new:207:66: note: in a call t
 [61/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/Root.cpp.o
 [62/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/datawriter/DataWriter.cpp.o
 [63/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/datareader/DataReader.cpp.o
-[64/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/client/ProxyClient.cpp.o
-[65/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/object/XRCEObject.cpp.o
+[64/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/object/XRCEObject.cpp.o
+[65/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/client/ProxyClient.cpp.o
 [66/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/requester/Requester.cpp.o
 [67/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/replier/Replier.cpp.o
 [68/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/types/TopicPubSubType.cpp.o
@@ -754,8 +754,8 @@ C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/new:207:66: note: in a call t
 [75/111] Building CXX object test/unittest/middleware/ced/CMakeFiles/ced-middleware-unit-tests.dir/CedMiddlewareTests.cpp.o
 [76/111] Building CXX object test/unittest/middleware/ced/CMakeFiles/ced-middleware-unit-tests.dir/__/__/__/__/src/cpp/middleware/ced/CedMiddleware.cpp.o
 [77/111] Building CXX object test/blackbox/tree/CMakeFiles/tree_test.dir/__/__/__/src/cpp/middleware/fastdds/FastDDSMiddleware.cpp.o
-[78/111] Building CXX object test/unittest/middleware/ced/CMakeFiles/ced-middleware-unit-tests.dir/__/__/__/__/src/cpp/middleware/ced/CedEntities.cpp.o
-[79/111] Building CXX object test/unittest/utils/CMakeFiles/test-seq-num.dir/SeqNumUnitTests.cpp.o
+[78/111] Building CXX object test/unittest/utils/CMakeFiles/test-seq-num.dir/SeqNumUnitTests.cpp.o
+[79/111] Building CXX object test/unittest/middleware/ced/CMakeFiles/ced-middleware-unit-tests.dir/__/__/__/__/src/cpp/middleware/ced/CedEntities.cpp.o
 [80/111] Building CXX object test/unittest/utils/CMakeFiles/test-token-bucket.dir/TokenBucketTest.cpp.o
 [81/111] Building CXX object test/unittest/types/CMakeFiles/test-xrce-types.dir/__/Common.cpp.o
 [82/111] Building CXX object test/unittest/types/CMakeFiles/test-xrce-types.dir/__/__/__/src/cpp/types/MessageHeader.cpp.o
@@ -780,11 +780,11 @@ C:/Users/user/qnx800/target/qnx/usr/include/c++/v1/new:207:66: note: in a call t
 [101/111] Building CXX object test/unittest/client/session/stream/CMakeFiles/test-input-stream.dir/__/__/__/__/__/src/cpp/message/OutputMessage.cpp.o
 [102/111] Linking CXX executable test\unittest\middleware\ced\ced-middleware-unit-tests
 [103/111] Linking CXX executable test\unittest\utils\test-token-bucket
-[104/111] Building CXX object test/unittest/client/session/stream/CMakeFiles/test-input-stream.dir/__/__/__/__/__/src/cpp/message/InputMessage.cpp.o
-[105/111] Linking CXX executable test\unittest\utils\test-seq-num
-[106/111] Linking CXX executable test\unittest\types\test-xrce-types
-[107/111] Linking CXX executable test\unittest\client\session\stream\test-output-stream
-[108/111] Linking CXX executable test\blackbox\tree\tree_test
+[104/111] Linking CXX executable test\unittest\utils\test-seq-num
+[105/111] Building CXX object test/unittest/client/session/stream/CMakeFiles/test-input-stream.dir/__/__/__/__/__/src/cpp/message/InputMessage.cpp.o
+[106/111] Linking CXX executable test\blackbox\tree\tree_test
+[107/111] Linking CXX executable test\unittest\types\test-xrce-types
+[108/111] Linking CXX executable test\unittest\client\session\stream\test-output-stream
 [109/111] Linking CXX executable test\unittest\transport\serial\test-baud-rate-conversion
 [110/111] Building CXX object test/unittest/client/session/stream/CMakeFiles/test-input-stream.dir/__/__/__/__/__/src/cpp/types/XRCETypes.cpp.o
 [111/111] Linking CXX executable test\unittest\client\session\stream\test-input-stream
@@ -1088,8 +1088,8 @@ make[1]: Leaving directory 'C:/Users/user/qnx-hackathon/micro-ros-bridge/packagi
 == the port-built Agent on QNX
 dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
 /chatter: from the packaged Agent
-	libmicroxrcedds_agent.so.2.4 => /data/xrce/pkg/libmicroxrcedds_agent.so.2.4 (0x35d4e86000)
-	libc++.so.2 => /data/xrce/lib/libc++.so.2 (0x35d5ca6000)
-	libssl.so.3 => /data/xrce/lib/libssl.so.3 (0x35d5f00000)
+	libmicroxrcedds_agent.so.2.4 => /data/xrce/pkg/libmicroxrcedds_agent.so.2.4 (0x2337efc000)
+	libc++.so.2 => /data/xrce/lib/libc++.so.2 (0x2338d1c000)
+	libssl.so.3 => /data/xrce/lib/libssl.so.3 (0x2338f76000)
 stopped
 package-test.sh: passed

@@ -1,7 +1,10 @@
-# integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 5fe32d6
+# unit tests and integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: f11cbab
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 12:07:16 CST
+# host time: 2026-12-12 12:41:24 CST
+-- unit tests
+unit exit 0
+[  PASSED  ] 15 tests.
 -- integration test, as user1 (1001), without write access (first, while topic slots are free)
 PASS this check runs as a user other than root
 PASS a new topic without write access gets EACCES
@@ -28,6 +31,16 @@ PASS the seventeenth topic gets ENOSPC
 PASS the status file says connected
 up: 0 failed
 exit 0
+-- /dev/ros2/.status after the Agent-up test
+agent: connected
+sessions: 1
+topics: 16
+queued: 0
+accepted: 4
+refused: 0
+published: 4
+lost: 0
+up-delivered: yes
 -- integration test, Agent down
 PASS a topic opens while the Agent is down
      64 writes accepted before the first refusal
@@ -42,16 +55,19 @@ topics: 16
 queued: 64
 accepted: 68
 refused: 1
-published: 3
-lost: 1
+published: 4
+lost: 0
 -- stop ros2fs with SIGTERM
 ros2fs exited
 -- ros2fs output
 ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
-ros2fs: the Agent did not confirm a message; reopening the session
+ros2fs: the Agent stopped answering; reopening the session
 ros2fs: signal 15, closing the session
+-- ok: unit tests
 -- ok: integration test with the Agent up
 -- ok: integration test without write access
 -- ok: integration test with the Agent down
+-- ok: everything accepted with the Agent up was published, nothing lost
+-- ok: ros2fs took SIGTERM and closed its session
 -- ok: ros2fs stopped on SIGTERM

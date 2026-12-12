@@ -1,18 +1,16 @@
 # AddressSanitizer (ros2fs and its tests built with -fsanitize=address, ASLR off) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 5fe32d6
+# commit: f11cbab
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 12:07:49 CST
--- unit tests
-exit 1
+# host time: 2026-12-12 12:42:04 CST
+-- unit tests, all (one starts a second thread; see D15)
+all-unit exit 1
 [ RUN      ] Msgq.HandsOverBetweenThreads
 AddressSanitizer:DEADLYSIGNAL
 =================================================================
 AddressSanitizer:DEADLYSIGNAL
 AddressSanitizer: nested bug in the same thread, aborting.
 -- unit tests without the one test that starts a second thread
-exit 0
-[----------] Global test environment tear-down
-[==========] 14 tests from 3 test suites ran. (57 ms total)
+single-threaded-unit exit 0
 [  PASSED  ] 14 tests.
 -- integration test, as user1 (1001), without write access (first, while topic slots are free)
 Could not access process control handle!
@@ -30,12 +28,76 @@ FAIL a name starting with a digit gets ENOENT
 FAIL reading a topic gets EACCES
 FAIL read-write on a topic gets EACCES
 FAIL a namespaced topic is accepted
-PASS the status file cannot be written
+FAIL the status file cannot be written
 FAIL topics beyond sixteen are refused
 FAIL the seventeenth topic gets ENOSPC
 FAIL the status file says connected
-up: 15 failed
+up: 16 failed
 exit 1
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+-- /dev/ros2/.status after the Agent-up test
+cat: /dev/ros2/.status: No such file or directory
+grep: /dev/ros2/.status: No such file or directory
+up-delivered: no
 -- integration test, Agent down
 FAIL a topic opens while the Agent is down
      0 writes accepted before the first refusal

@@ -1,12 +1,18 @@
-# scripts/check-all.sh: one line per step (full output was build/check-all.log, not kept)
-# commit: 5fe32d6
-# finished: Sat Dec 12 12:10 CST 2026 (host time)
+# scripts/check-all.sh: one line per step (full output: build/check-all.log, not kept)
+# commit: f11cbab
+# command: scripts/check-all.sh
+# host time: 2026-12-12 12:33:16 CST
+# qcc target:  12.2.0,gcc_ntox86_64 (default)
+# QEMU: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+# QNX: QNX 8.0.0 2026/10/30-09:10:05EDT
 PASS  rebuild: Micro-CDR, Client and Agent
+PASS  rebuild: the Client without patch 0004 (evidence only)
 PASS  rebuild: our code (release)
 PASS  rebuild: our code (UBSan)
 PASS  rebuild: our code (ASan)
+PASS  rebuild: our code against the Client without patch 0004
 PASS  rebuild: host Client and mcu_sim
-PASS  host checks (format, tidy, cppcheck, sanitizers, fuzzing)
+PASS  host checks (format, tidy, cppcheck, sanitizers, classifier, fuzzing)
 PASS  APKBUILD checks
 PASS  build-files ports with QNX's make, packaged Agent on QNX
 PASS  Agent upstream tests on QNX
@@ -14,9 +20,11 @@ PASS  Client upstream tests on QNX
 PASS  FIFO probe and the fatigue test on QNX
 PASS  port-built Agent tests on QNX
 PASS  port-built Client tests on QNX
-PASS  integration, UBSan, Valgrind, ASan on QNX
+PASS  unit, integration, UBSan, Valgrind (with and without patch 0004), ASan on QNX
 PASS  end to end on QNX
 PASS  SLM recovery on QNX
+PASS  the video demo on QNX
 PASS  kernel traces on QNX
 PASS  codelab, every step on QNX
+# finished: 2026-12-12 12:46:35 CST
 check-all: every check passed

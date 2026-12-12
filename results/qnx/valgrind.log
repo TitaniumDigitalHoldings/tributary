@@ -1,14 +1,23 @@
 # Valgrind memcheck (release build with debug info) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 5fe32d6
+# commit: f11cbab
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 12:07:36 CST
+# host time: 2026-12-12 12:41:50 CST
+-- the _poll_param entry of /usr/lib/valgrind/default.supp
+   _poll_param
+   Memcheck:Param
+   MsgSendv(siov[0])
+   fun:MsgSendv
+   ...
+   fun:_poll
+   ...
+}
 -- unit tests under Valgrind
-exit 0
+unit exit 0
 [  PASSED  ] 15 tests.
-==70692885==    definitely lost: 0 bytes in 0 blocks
-==70692885==    indirectly lost: 0 bytes in 0 blocks
-==70692885== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
-==70692885== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+==85717013==    definitely lost: 0 bytes in 0 blocks
+==85717013==    indirectly lost: 0 bytes in 0 blocks
+==85717013== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+==85717013== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
 -- integration test, as user1 (1001), without write access (first, while topic slots are free)
 PASS this check runs as a user other than root
 PASS a new topic without write access gets EACCES
@@ -35,6 +44,16 @@ PASS the seventeenth topic gets ENOSPC
 PASS the status file says connected
 up: 0 failed
 exit 0
+-- /dev/ros2/.status after the Agent-up test
+agent: connected
+sessions: 1
+topics: 16
+queued: 0
+accepted: 4
+refused: 0
+published: 4
+lost: 0
+up-delivered: yes
 -- integration test, Agent down
 PASS a topic opens while the Agent is down
      64 writes accepted before the first refusal
@@ -54,40 +73,45 @@ lost: 0
 -- stop ros2fs with SIGTERM
 ros2fs exited
 -- ros2fs output
-==70754328== Memcheck, a memory error detector
-==70754328== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
-==70754328== Using Valgrind-3.17.0.GIT and LibVEX; rerun with -h for copyright info
-==70754328== Command: ./ros2fs
-==70754328== 
 ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
 ros2fs: the Agent stopped answering; reopening the session
 ros2fs: signal 15, closing the session
-==70754328== 
-==70754328== HEAP SUMMARY:
-==70754328==     in use at exit: 20,036 bytes in 13 blocks
-==70754328==   total heap usage: 170 allocs, 157 frees, 25,860 bytes allocated
-==70754328== 
-==70754328== LEAK SUMMARY:
-==70754328==    definitely lost: 0 bytes in 0 blocks
-==70754328==    indirectly lost: 0 bytes in 0 blocks
-==70754328==      possibly lost: 0 bytes in 0 blocks
-==70754328==    still reachable: 18,996 bytes in 11 blocks
-==70754328==         suppressed: 1,040 bytes in 2 blocks
-==70754328== Reachable blocks (those to which a pointer was found) are not shown.
-==70754328== To see them, rerun with: --leak-check=full --show-leak-kinds=all
-==70754328== 
-==70754328== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 24 from 2)
---70754328-- 
---70754328-- used_suppression:      1 pthread_key_create /usr/lib/valgrind/default.supp:201 suppressed: 1,024 bytes in 1 blocks
---70754328-- used_suppression:      1 init_locks /usr/lib/valgrind/default.supp:219 suppressed: 16 bytes in 1 blocks
---70754328-- used_suppression:     22 _poll_param /usr/lib/valgrind/default.supp:562
---70754328-- used_suppression:      2 connect_extra_3 /usr/lib/valgrind/default.supp:74
-==70754328== 
-==70754328== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 24 from 2)
+-- Valgrind output for ros2fs
+==85786648== Memcheck, a memory error detector
+==85786648== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==85786648== Using Valgrind-3.17.0.GIT and LibVEX; rerun with -h for copyright info
+==85786648== Command: ./ros2fs
+==85786648== Parent PID: 85786647
+==85786648== 
+==85786648== 
+==85786648== HEAP SUMMARY:
+==85786648==     in use at exit: 20,036 bytes in 13 blocks
+==85786648==   total heap usage: 190 allocs, 177 frees, 26,540 bytes allocated
+==85786648== 
+==85786648== LEAK SUMMARY:
+==85786648==    definitely lost: 0 bytes in 0 blocks
+==85786648==    indirectly lost: 0 bytes in 0 blocks
+==85786648==      possibly lost: 0 bytes in 0 blocks
+==85786648==    still reachable: 18,996 bytes in 11 blocks
+==85786648==         suppressed: 1,040 bytes in 2 blocks
+==85786648== Reachable blocks (those to which a pointer was found) are not shown.
+==85786648== To see them, rerun with: --leak-check=full --show-leak-kinds=all
+==85786648== 
+==85786648== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 25 from 2)
+--85786648-- 
+--85786648-- used_suppression:      1 pthread_key_create /usr/lib/valgrind/default.supp:201 suppressed: 1,024 bytes in 1 blocks
+--85786648-- used_suppression:      1 init_locks /usr/lib/valgrind/default.supp:219 suppressed: 16 bytes in 1 blocks
+--85786648-- used_suppression:     23 _poll_param /usr/lib/valgrind/default.supp:562
+--85786648-- used_suppression:      2 connect_extra_3 /usr/lib/valgrind/default.supp:74
+==85786648== 
+==85786648== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 25 from 2)
 -- ok: Valgrind reports 0 errors for the unit tests and for ros2fs
 -- ok: no memory definitely lost, in either run
+-- ok: unit tests under Valgrind
 -- ok: integration test with the Agent up
 -- ok: integration test without write access
 -- ok: integration test with the Agent down
+-- ok: everything accepted with the Agent up was published, nothing lost
+-- ok: ros2fs took SIGTERM and closed its session
 -- ok: ros2fs stopped on SIGTERM
