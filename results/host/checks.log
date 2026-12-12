@@ -1,0 +1,74 @@
+# host checks, commit e361bbf-dirty, 2026-12-12 10:14:39 CST
+# Ubuntu clang version 18.1.3 (1ubuntu1); Cppcheck 2.13.0
+== clang-format
+-- clang-format: PASS
+== clang-tidy (portable files)
+[1/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/topic_name.c.
+921 warnings generated.
+[2/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/msgq.c.
+3559 warnings generated.
+[3/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/topics.c.
+6125 warnings generated.
+[4/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/tools/mcu_sim.c.
+14314 warnings generated.
+-- clang-tidy (portable files): PASS
+== clang-tidy (QNX files, QNX target)
+[1/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/ros2fs.c.
+12302 warnings generated.
+[2/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/publisher.c.
+16706 warnings generated.
+-- clang-tidy (QNX files, QNX target): PASS
+== cppcheck
+-- cppcheck: PASS
+== unit tests with ASan and UBSan
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 14 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from Msgq
+[ RUN      ] Msgq.KeepsOrderAndContent
+[       OK ] Msgq.KeepsOrderAndContent (0 ms)
+[ RUN      ] Msgq.RefusesWhenFullWithoutWaiting
+[       OK ] Msgq.RefusesWhenFullWithoutWaiting (0 ms)
+[ RUN      ] Msgq.WrapsAroundTheRing
+[       OK ] Msgq.WrapsAroundTheRing (0 ms)
+[ RUN      ] Msgq.EnforcesTheSizeLimit
+[       OK ] Msgq.EnforcesTheSizeLimit (0 ms)
+[ RUN      ] Msgq.PopTimesOutWhenEmpty
+[       OK ] Msgq.PopTimesOutWhenEmpty (50 ms)
+[ RUN      ] Msgq.HandsOverBetweenThreads
+[       OK ] Msgq.HandsOverBetweenThreads (4 ms)
+[----------] 6 tests from Msgq (55 ms total)
+
+[----------] 5 tests from TopicName
+[ RUN      ] TopicName.AcceptsRos2Names
+[       OK ] TopicName.AcceptsRos2Names (0 ms)
+[ RUN      ] TopicName.RejectsBadNames
+[       OK ] TopicName.RejectsBadNames (0 ms)
+[ RUN      ] TopicName.EnforcesTheLengthLimit
+[       OK ] TopicName.EnforcesTheLengthLimit (0 ms)
+[ RUN      ] TopicName.MapsToTheRos2WireName
+[       OK ] TopicName.MapsToTheRos2WireName (0 ms)
+[ RUN      ] TopicName.RefusesASmallBufferOrABadName
+[       OK ] TopicName.RefusesASmallBufferOrABadName (0 ms)
+[----------] 5 tests from TopicName (0 ms total)
+
+[----------] 3 tests from Topics
+[ RUN      ] Topics.AddsOnceAndFindsAgain
+[       OK ] Topics.AddsOnceAndFindsAgain (0 ms)
+[ RUN      ] Topics.RefusesInvalidNamesAndAFullTable
+[       OK ] Topics.RefusesInvalidNamesAndAFullTable (0 ms)
+[ RUN      ] Topics.NameLookupChecksBounds
+[       OK ] Topics.NameLookupChecksBounds (0 ms)
+[----------] 3 tests from Topics (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 3 test suites ran. (55 ms total)
+[  PASSED  ] 14 tests.
+-- unit tests with ASan and UBSan: PASS
+== libFuzzer (60 s per target)
+Done 81991970 runs in 61 second(s)
+stat::number_of_executed_units: 81991970
+Done 141984 runs in 61 second(s)
+stat::number_of_executed_units: 141984
+-- libFuzzer (60 s per target): PASS
+== all host checks PASS

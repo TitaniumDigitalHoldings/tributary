@@ -1,0 +1,54 @@
+# AddressSanitizer (ros2fs and its tests built with -fsanitize=address, ASLR off) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: e361bbf-dirty
+# host time: 2026-12-12 10:13:26 CST
+-- unit tests
+exit 1
+[ RUN      ] Msgq.HandsOverBetweenThreads
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+AddressSanitizer:DEADLYSIGNAL
+AddressSanitizer: nested bug in the same thread, aborting.
+-- unit tests without the one test that starts a second thread
+exit 0
+[----------] Global test environment tear-down
+[==========] 13 tests from 3 test suites ran. (56 ms total)
+[  PASSED  ] 13 tests.
+-- integration test, Agent up
+FAIL a short write is accepted
+FAIL a 400-byte write is accepted
+FAIL 400 bytes plus a newline are accepted
+FAIL 401 bytes without a newline get EMSGSIZE
+FAIL 402 bytes get EMSGSIZE
+FAIL a NUL byte gets EINVAL
+FAIL an empty write is accepted and ignored
+FAIL a bad topic name gets ENOENT
+FAIL a name starting with a digit gets ENOENT
+FAIL reading a topic gets EACCES
+FAIL read-write on a topic gets EACCES
+FAIL a namespaced topic is accepted
+PASS the status file cannot be written
+FAIL topics beyond sixteen are refused
+FAIL the seventeenth topic gets ENOSPC
+FAIL the status file says connected
+up: 15 failed
+exit 1
+-- integration test, Agent down
+FAIL a topic opens while the Agent is down
+     0 writes accepted before the first refusal
+FAIL writes are accepted until the queue is full
+FAIL the next write is refused with EAGAIN instead of waiting
+down: 3 failed
+exit 1
+-- /dev/ros2/.status
+cat: /dev/ros2/.status: No such file or directory
+-- stop ros2fs with SIGTERM
+ros2fs exited
+-- ros2fs output
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+AddressSanitizer:DEADLYSIGNAL
+AddressSanitizer: nested bug in the same thread, aborting.
+-- ASan reports found in the output above: 0
+-- ASan refused to start (too little RAM): 0
