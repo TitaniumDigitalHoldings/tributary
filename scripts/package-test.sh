@@ -46,10 +46,11 @@ port() {
 } | tee "$LOG"
 
 # The port-built Agent (shared libmicroxrcedds_agent) on the VM: one write
-# through ros2fs reaches /chatter. Skipped when the VM does not answer.
+# through ros2fs reaches /chatter. Fails when the VM does not answer.
 D=/data/xrce/pkg
 if ! bash "$ROOT/scripts/target.sh" run true 2>/dev/null; then
-  echo "== the port-built Agent on QNX: SKIPPED, the VM does not answer" | tee -a "$LOG"
+  echo "== the port-built Agent on QNX: NOT RUN, the VM does not answer" | tee -a "$LOG"
+  exit 1
 else
   {
     echo "== the port-built Agent on QNX"
@@ -68,3 +69,8 @@ ldd ./MicroXRCEAgent 2>/dev/null | grep -i xrce || true
 slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1; echo stopped"
   } 2>&1 | tee -a "$LOG"
 fi
+grep -q '^/chatter: from the packaged Agent' "$LOG" || {
+  echo "package-test.sh: the packaged Agent did not carry the message" | tee -a "$LOG"
+  exit 1
+}
+echo "package-test.sh: passed" | tee -a "$LOG"

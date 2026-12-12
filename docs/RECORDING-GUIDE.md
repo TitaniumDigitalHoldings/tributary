@@ -39,7 +39,7 @@ CT): it runs a VM.
 |---|---|---|---|---|
 | 0:00 | editor | (README) | the first screen | |
 | 0:20 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
-| 0:45 | A | `bash scripts/demo.sh who` | slm, two MicroXRCEAgent and ros2fs; the last three with user 1000 | 2 s |
+| 0:45 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
 | 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open | keep open |
 | 1:00 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
 | 1:20 | A | `bash scripts/demo.sh mcu` | A: 50 readings; B: `/mcu/temperature: ...` lines | 6 s |

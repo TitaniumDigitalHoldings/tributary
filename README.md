@@ -59,7 +59,7 @@ Video times for each shot are added once the video is recorded.
  ---------------            -------------------------------------       -----
  mcu_sim (XRCE client) ---> /dev/ser2 ---> MicroXRCEAgent (serial) --+
                                                                      +--> DDS --> /mcu/temperature
- any QNX process:                                                    |           /chatter
+ a QNX process allowed to write:                                     |           /chatter
    echo ... > /dev/ros2/chatter                                      |
         |  write() = QNX message                                     |
         v                                                            |
@@ -131,11 +131,16 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   answering, at most one message already taken off the queue is lost and
   counted. Writes made while it is down wait in a 64-message queue, and
   beyond that get `EAGAIN`.
-- **The first message on a new writer** (a topic's first write, or the first
-  after a reconnect) is held back one second, so DDS discovery can match
-  readers first. With the ROS 2 default (volatile) QoS, a reader misses what
-  is sent before it has matched. On a slow network one second may not be
-  enough (DECISIONS.md D10).
+- **A one-second discovery grace** (DECISIONS.md D10). After a topic's
+  first write, and after each reconnect, the publisher waits one second
+  before publishing, so DDS discovery can match readers first. With the ROS 2
+  default (volatile) QoS, a reader misses what is sent before it has
+  matched.
+  - During that second nothing leaves the queue, on any topic. Writers still
+    never wait, but more than 64 writes in that second get `EAGAIN`.
+  - After a reconnect, every topic seen so far is re-created first, so the
+    pause is one second in all, not one per topic.
+  - On a slow network one second may not be enough.
 - **The ROS 2 side** is read with `tools/dds_echo.cpp`, a Fast-DDS reader of
   the exact ROS 2 topic name and type. That proves the data is on the ROS 2
   wire; it is not `ros2 topic echo`. Running a standard ROS 2 tool needs

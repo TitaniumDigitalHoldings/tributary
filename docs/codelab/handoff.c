@@ -56,7 +56,8 @@ static void *drain(void *arg)
         msg[len] = '\0';
         printf("handoff: drained \"%s\"\n", msg);
         fflush(stdout);
-        nanosleep(&slow, NULL);
+        /* A signal may cut the sleep short; draining sooner is harmless. */
+        (void)nanosleep(&slow, NULL);
     }
     return NULL;
 }

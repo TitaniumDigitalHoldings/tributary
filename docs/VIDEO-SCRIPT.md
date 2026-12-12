@@ -27,19 +27,19 @@ Jazzy uses, built with QNX's own recipes and QNX's own Fast-DDS. The Agent's
 own test suite runs on QNX 8.0: all ten programs pass. Every patch is small,
 and drafted as a pull request back to eProsima."
 
-## 0:45 to 1:20: any QNX process can talk to ROS 2
+## 0:45 to 1:20: a plain write becomes a ROS 2 message
 
 **Show:**
 
 - **Terminal A:** `scripts/demo.sh who`; the Agents and ros2fs, started by
-  SLM, running as user 1000.
+  SLM: the Agents as user 1000, ros2fs as user1 (1001).
 - **Terminal B:** `scripts/demo.sh reader`, which stays open.
 - **Terminal A:** `scripts/demo.sh say hello from QNX`. Terminal B prints
   `/chatter: hello from QNX`.
 
 **Say:** "We added a QNX-native way in. A resource manager serves
-/dev/ros2, so any process, even a shell echo, publishes to a ROS 2 topic with
-a plain write. The thread that answers a write only copies it and replies.
+/dev/ros2, so any process allowed to write there, even a shell echo, publishes
+to a ROS 2 topic with a plain write. The thread that answers a write only copies it and replies.
 The network is someone else's job, so a real-time writer never waits on it."
 
 ## 1:20 to 1:40: a microcontroller on a serial line

@@ -131,8 +131,8 @@ test macros (`#ifdef CRTSCTS`) before OS names where that reads cleanly.
   - Only an open for writing by a client allowed to write takes a topic
     slot. ros2fs checks access (`iofunc_check_access`) before adding the
     topic. A refused open, or a `stat()`, never uses one up.
-  - Names follow a stricter subset of the ROS 2 rules: no hidden names
-    (a token starting with `_`) and no trailing `_`.
+  - Names follow a stricter subset of the ROS 2 rules: at most 63 bytes,
+    no hidden names (a token starting with `_`), and no token ending in `_`.
 - Each `write()` publishes one `std_msgs/msg/String`. One trailing newline is
   dropped, so `echo hello` publishes `hello`.
 - Limits, each a named constant:
@@ -179,10 +179,11 @@ In both runs:
   request. By design it can also wait briefly for the queue's mutex, which
   the publisher holds only to copy one message; the codelab's trace shows
   such a wait.
-- The writer's waits were REPLY (its writes, plus its open and its output)
-  and NANOSLEEP (its own period). There were also two mutex hand-offs
-  (MUON_MUTEX) inside its own process. `tools/trace_summary.py` does not
-  record which server each REPLY waited on.
+- The writer's waits were REPLY (its writes, plus its open and its output),
+  NANOSLEEP (its own period) and, in some runs, a few mutex hand-offs
+  (MUON_MUTEX) inside its own process, which has one thread; the count
+  changes from run to run. `tools/trace_summary.py` does not record which
+  server each REPLY waited on.
 - Every network wait (REPLY to the network stack, condition variable, mutex)
   belongs to the publisher thread.
 - The load processes (`cpu_hog`) appear in the loaded run's summary.
@@ -205,15 +206,22 @@ Agent stops answering are counted as lost, not retried.
 - Writes made while the Agent is down wait in the queue. They are published
   after the new session opens and reach the ROS 2 reader (`results/qnx/e2e.log`
   checks that all six /chatter messages arrive).
-- **A one-second discovery grace.** After it creates a topic's data writer,
-  the publisher waits 1 s before publishing on it.
+- **A one-second discovery grace.** The publisher waits 1 s before
+  publishing on new data writers: once when a session opens (after it has
+  re-created the writers of every topic seen so far, together), and once
+  when a topic gets its first writer.
   - Why: the first full check run showed that, after an Agent restart, the
     three queued messages were confirmed by the new Agent, but never reached
     the reader. With the ROS 2 default (volatile) QoS, a reader misses what
     is sent before it has matched a new writer.
-  - Cost: the first message on a topic, and the first after every reconnect,
-    goes out a second late. Writers are not affected; they only see the
-    queue.
+  - Cost: nothing leaves the queue during that second, on any topic. Writers
+    still never wait: their writes queue, and beyond 64 they get `EAGAIN`.
+    The independent re-check found this. In an earlier version the grace was
+    taken per topic, so a reconnect with N topics paused for N seconds, and a
+    trace whose writer started on a new topic recorded 27 of 200 writes
+    refused (the summary at commit 1b22b37). Now a reconnect pauses once,
+    and `scripts/trace.sh` makes one warm-up write first, so its traces show
+    the steady state.
   - Limit: one second is a margin, not a guarantee. On a slow or busy network,
     discovery can take longer.
 - Each run of ros2fs uses its own session key: "R2" plus its process ID.
@@ -238,7 +246,7 @@ Trade-off: two copies through the network stack on the same machine.
   wired to the robot computer. It speaks XRCE-DDS over the VM's second UART,
   which QNX sees as `/dev/ser2`. That way the Agent's serial transport, and
   our termios patches, carry real bytes. It is built for Linux from the same
-  pinned Client, unpatched.
+  pinned Client, with our Client patches applied (`scripts/host-build.sh`).
 - **ROS 2 reader:** `tools/dds_echo.cpp` reads a ROS 2 topic straight from DDS
   with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. It proves the
   data is on the ROS 2 wire. It is not `ros2 topic echo`. A standard ROS 2
@@ -313,9 +321,12 @@ Monitor:
   service account for all ROS 2 programs.
 
 Not done: a QNX security policy (secpol) for these programs. Rooms A and B
-show secpol on their entries. Here the separate non-root users limit what a
-compromised Agent could do to ros2fs, but they do not replace a policy.
-Candidate for later.
+show secpol on their entries. Here the separate non-root users keep a
+compromised Agent from signalling ros2fs or reading its memory. They do not
+protect the topics: with `-m 0222` any local user, an Agent included, can
+open all 16 topic slots and keep the queue full. A tighter mode (the default
+0220 with a writers' group) or a policy would close that. Candidate for
+later.
 
 ## D15. What the checkers cover, and where they stop
 

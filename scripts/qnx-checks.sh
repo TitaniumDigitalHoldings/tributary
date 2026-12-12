@@ -48,10 +48,10 @@ scenario() {
 ($D/bin/MicroXRCEAgent udp4 -p 8888 -v 3 > /tmp/chk-agent.log 2>&1 &)
 ($prefix ./ros2fs > /tmp/chk-ros2fs.log 2>&1 &)
 i=0; while [ \$i -lt 60 ] && ! grep -q 'session open' /tmp/chk-ros2fs.log; do sleep 1; i=\$((i+1)); done
+echo '-- integration test, as user1 (1001), without write access (first, while topic slots are free)'
+on -u 1001:1001 $test_prefix ./ros2fs_integration noperm; echo \"exit \$?\"
 echo '-- integration test, Agent up'
 $test_prefix ./ros2fs_integration up; echo \"exit \$?\"
-echo '-- integration test, as user1 (1001), without write access'
-on -u 1001:1001 $test_prefix ./ros2fs_integration noperm; echo \"exit \$?\"
 sleep 2
 slay -f -s KILL MicroXRCEAgent >/dev/null 2>&1
 i=0; while [ \$i -lt 30 ] && ! grep -qE 'stopped answering|did not confirm' /tmp/chk-ros2fs.log; do sleep 1; i=\$((i+1)); done
@@ -119,9 +119,10 @@ grep -E 'PASSED|FAILED|ERROR SUMMARY|definitely lost|indirectly lost' /tmp/chk-v
     scenario release "$VG"
   } 2>&1 | tee "$RESULTS/valgrind.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit)|ERROR SUMMARY|definitely lost'
   {
-    # With -s, Valgrind prints its summary twice per run (two runs here).
-    if [ "$(grep -c 'ERROR SUMMARY: 0 errors' "$RESULTS/valgrind.log")" -ge 2 ] &&
-      ! grep -E 'ERROR SUMMARY: [1-9]' "$RESULTS/valgrind.log" >/dev/null; then
+    # Two runs (unit tests, ros2fs), each with its own process ID; with -s
+    # Valgrind prints each run's summary twice.
+    runs="$(grep -oE '^==[0-9]+== ERROR SUMMARY: 0 errors' "$RESULTS/valgrind.log" | cut -d= -f3 | sort -u | wc -l)"
+    if [ "$runs" -eq 2 ] && ! grep -E 'ERROR SUMMARY: [1-9]' "$RESULTS/valgrind.log" >/dev/null; then
       echo "-- ok: Valgrind reports 0 errors for the unit tests and for ros2fs"
     else
       echo "-- FAIL: Valgrind reported errors"

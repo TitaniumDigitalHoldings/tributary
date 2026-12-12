@@ -3,10 +3,12 @@
 # any file outside results/ differed from it (untracked files included), and
 # the exact command.
 stamp() {
-  local root sha dirty=""
+  local root sha status dirty=""
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  sha="$(git -C "$root" rev-parse --short HEAD)"
-  if [ -n "$(git -C "$root" status --porcelain -uall -- . ':!results' 2>/dev/null)" ]; then
+  sha="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  if ! status="$(git -C "$root" status --porcelain -uall -- . ':!results' 2>/dev/null)"; then
+    dirty="-unknown-state"
+  elif [ -n "$status" ]; then
     dirty="-dirty"
   fi
   echo "# commit: $sha$dirty"

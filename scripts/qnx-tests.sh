@@ -47,7 +47,9 @@ data_files() {
   find "$1" -maxdepth 1 -type f \( -name '*.refs' -o -name '*.xml' \)
 }
 
-KNOWN_FAILURES="serial_comm_transport_test"
+# The one known failure, as program:test (DECISIONS.md D7).
+KNOWN_FAILURE_PROGRAM="serial_comm_transport_test"
+KNOWN_FAILURE_TEST="SerialComm.FatigueTest"
 
 run_suite() {
   local suite="$1" dir="$2"
@@ -89,13 +91,21 @@ echo \"=== SUMMARY $suite: \$pass programs passed, \$fail failed\"
 "
   } 2>&1 | tee "$log" | grep -E '^=== (PROGRAM|SUMMARY)|^\[  (PASSED|FAILED)' || true
   echo "qnx-tests.sh: log in $log"
-  local failed unexpected=()
+  local failed unexpected=() ran failed_tests
   grep -q "^=== SUMMARY $suite:" "$log" || die "the run did not finish; see $log"
+  ran="$(grep -c '^=== RUN PROGRAM ' "$log")"
+  [ "$ran" -eq ${#names[@]} ] || die "$ran of ${#names[@]} programs ran; see $log"
   for failed in $(sed -n 's/^=== PROGRAM FAILED \([^ ]*\).*/\1/p' "$log"); do
-    case " $KNOWN_FAILURES " in
-      *" $failed "*) echo "qnx-tests.sh: $failed failed as recorded in DECISIONS.md D7" ;;
-      *) unexpected+=("$failed") ;;
-    esac
+    if [ "$failed" = "$KNOWN_FAILURE_PROGRAM" ]; then
+      # Excused only if the known test is the one and only failing test.
+      failed_tests="$(awk "/^=== RUN PROGRAM $failed\$/,/^=== PROGRAM FAILED $failed /" "$log" |
+        sed -n 's/^\[  FAILED  \] \([A-Za-z0-9_.]*\) (.*/\1/p' | sort -u)"
+      if [ "$failed_tests" = "$KNOWN_FAILURE_TEST" ]; then
+        echo "qnx-tests.sh: only $KNOWN_FAILURE_TEST failed in $failed, as recorded in DECISIONS.md D7"
+        continue
+      fi
+    fi
+    unexpected+=("$failed")
   done
   [ ${#unexpected[@]} -eq 0 ] || die "unexpected failures: ${unexpected[*]}"
 }

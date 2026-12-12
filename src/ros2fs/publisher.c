@@ -21,11 +21,13 @@
 #define IDLE_WAIT_MS 250
 /* With nothing to publish, ping the Agent every this many idle waits. */
 #define PING_EVERY_IDLE 4
-/* After a topic's data writer is created, wait this long before publishing
- * on it, so DDS discovery can match the readers first. With the ROS 2
- * default (volatile) QoS, a reader misses anything sent before it matched:
- * messages queued while the Agent was down reached the restarted Agent but
- * not the reader (DECISIONS.md D10). */
+/* After creating data writers, wait this long before publishing on them, so
+ * DDS discovery can match the readers first. With the ROS 2 default
+ * (volatile) QoS a reader misses anything sent before it matched: messages
+ * queued while the Agent was down reached the restarted Agent but not the
+ * reader (DECISIONS.md D10). Taken once when a session opens (for every topic
+ * seen so far, together) and once when a new topic gets its writer. Nothing
+ * leaves the queue meanwhile; writers still never wait. */
 #define DISCOVERY_GRACE_MS 1000
 
 #define ROS2_STRING_TYPE "std_msgs::msg::dds_::String_"
@@ -110,6 +112,28 @@ static bool create_topic(struct ros2fs_publisher *p, struct link *l, unsigned in
     return uxr_run_session_until_all_status(&l->session, CREATE_TIMEOUT_MS, requests, status, 3);
 }
 
+/* Creates the entities of every topic seen so far, right after a session
+ * opens, so one discovery grace covers them all (D10). Returns how many it
+ * created, or -1 if one failed. */
+static int recreate_topics(struct ros2fs_publisher *p, struct link *l)
+{
+    char name[ROS2FS_TOPIC_MAX + 1];
+    int created = 0;
+    unsigned i;
+
+    for (i = 0; i < ROS2FS_TOPICS_MAX; ++i) {
+        if (!ros2fs_topics_name(p->topics, i, name, sizeof(name))) {
+            break;
+        }
+        l->created[i] = create_topic(p, l, i);
+        if (!l->created[i]) {
+            return -1;
+        }
+        ++created;
+    }
+    return created;
+}
+
 static bool publish(struct link *l, const struct ros2fs_msg *m)
 {
     /* A CDR string carries its terminating NUL, so copy into a C string. */
@@ -160,6 +184,17 @@ static void *publisher_main(void *arg)
             if (!open_session(p, &l)) {
                 sleep_ms(RETRY_DELAY_MS);
                 continue;
+            }
+            int recreated = recreate_topics(p, &l);
+
+            if (recreated < 0) {
+                (void)uxr_delete_session_retries(&l.session, 1);
+                note("could not re-create the topics; reopening the session");
+                sleep_ms(RETRY_DELAY_MS);
+                continue;
+            }
+            if (recreated > 0) {
+                sleep_ms(DISCOVERY_GRACE_MS);
             }
             atomic_store(&p->stats->connected, true);
             atomic_fetch_add(&p->stats->sessions, 1U);

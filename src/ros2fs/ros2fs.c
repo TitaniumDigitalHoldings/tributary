@@ -58,27 +58,29 @@ static int topic_index_of(const iofunc_attr_t *attr)
     return (int)(attr - &topic_attr[0]);
 }
 
-/* True if the client sending this open may write a topic: checked against
- * a topic's ownership and mode before a new topic is given a slot, so a
- * client without write access cannot use up the table. */
-static bool may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
+/* EOK if the client sending this open may write a topic, else an errno:
+ * checked against a topic's ownership and mode before a new topic is given a
+ * slot, so a client without write access cannot use up the table. */
+static int may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
 {
     struct _client_info *info = NULL;
-    bool allowed;
+    int status;
 
-    if (iofunc_client_info_ext(ctp, (int)msg->connect.ioflag, &info, IOFUNC_CLIENTINFO_GETGROUPS) !=
-        EOK) {
-        return false;
+    status =
+        iofunc_client_info_ext(ctp, (int)msg->connect.ioflag, &info, IOFUNC_CLIENTINFO_GETGROUPS);
+    if (status != EOK) {
+        return status;
     }
-    allowed = iofunc_check_access(ctp, &topic_attr[0], S_IWRITE, info) == EOK;
+    status = iofunc_check_access(ctp, &topic_attr[0], S_IWRITE, info);
     (void)iofunc_client_info_ext_free(&info);
-    return allowed;
+    return status;
 }
 
 static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
 {
     const char *path = msg->connect.path;
     int index;
+    int status;
 
     (void)handle;
     if (path[0] == '\0') {
@@ -101,8 +103,9 @@ static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *h
         if ((msg->connect.ioflag & _IO_FLAG_WR) == 0) {
             return ENOENT;
         }
-        if (!may_write_topic(ctp, msg)) {
-            return EACCES;
+        status = may_write_topic(ctp, msg);
+        if (status != EOK) {
+            return status;
         }
         index = ros2fs_topics_find_or_add(&topics, path);
         if (index < 0) {
@@ -268,7 +271,10 @@ static void *signal_main(void *arg)
     int sig = 0;
 
     while (sigwait(set, &sig) != 0) {
-        /* sigwait only fails for a bad set; keep waiting rather than exit. */
+        /* sigwait fails only for a bad set, which this code never passes;
+         * keep waiting rather than exit without closing the session. */
+        (void)fprintf(stderr, "ros2fs: sigwait failed, waiting again\n");
+        (void)sleep(1);
     }
     (void)fprintf(stderr, "ros2fs: signal %d, closing the session\n", sig);
     ros2fs_publisher_stop(&publisher);

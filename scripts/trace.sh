@@ -5,7 +5,8 @@
 #   loaded:  the Agent is killed (the bridge has no network peer and keeps
 #            retrying) and four busy loops (tools/cpu_hog.c) at priority 10
 #            load every CPU.
-# In each, tools/writer_load.c writes 200 messages to /dev/ros2/chatter,
+# In each, after one warm-up write that creates the topic's writer,
+# tools/writer_load.c writes 200 messages to /dev/ros2/chatter,
 # one every 10 ms, at priority 60, while tracelogger records 4 seconds
 # (from 1 s before the writer starts).
 # Output: raw traces results/qnx/trace/<run>.kev.gz, and the states each
@@ -32,6 +33,10 @@ slay -f MicroXRCEAgent ros2fs writer_load >/dev/null 2>&1; sleep 1; rm -f /tmp/$
 (./MicroXRCEAgent udp4 -p 8888 -v 2 > /tmp/tr-agent.log 2>&1 &)
 (./ros2fs > /tmp/tr-ros2fs.log 2>&1 &)
 i=0; while [ \$i -lt 30 ] && ! grep -q 'session open' /tmp/tr-ros2fs.log; do sleep 1; i=\$((i+1)); done
+# One write first, so the topic's writer exists and its one-second discovery
+# grace (DECISIONS.md D10) is over before the trace starts.
+echo warm-up > /dev/ros2/chatter
+i=0; while [ \$i -lt 10 ] && ! grep -q 'published: 1' /dev/ros2/.status; do sleep 1; i=\$((i+1)); done
 if [ $agent = down ]; then slay -f -s KILL MicroXRCEAgent >/dev/null 2>&1; sleep 3; fi
 rm -f /tmp/hogs.pid
 # Busy loops at priority 10, the same as ros2fs's publisher.
@@ -63,3 +68,41 @@ slay -f MicroXRCEAgent ros2fs >/dev/null 2>&1; true"
   run control up off
   run loaded down on
 } 2>&1 | tee "$R/summary.log"
+
+# What the traces must show (DECISIONS.md D9), checked on the summary.
+python -X utf8 - "$R/summary.log" <<'PY' | tee -a "$R/summary.log"
+import re
+import sys
+
+text = open(sys.argv[1], encoding="utf-8").read()
+ok = True
+
+
+def check(cond, what):
+    global ok
+    print(("-- ok: " if cond else "-- FAIL: ") + what)
+    ok = ok and cond
+
+
+runs = dict(re.findall(r"== run: (\w+) .*?\n(.*?)(?=== run: |\Z)", text, re.S))
+allowed = {"RECEIVE", "RUNNING", "READY", "MUTEX", "MUON_MUTEX", "CREATE"}
+for name in ("control", "loaded"):
+    block = runs.get(name, "")
+    writer = re.search(r"(\d+) accepted, (\d+) refused with EAGAIN", block)
+    if name == "control":
+        check(writer is not None and writer.group(2) == "0",
+              "control run: every write accepted (Agent up, no load)")
+    else:
+        check(writer is not None and int(writer.group(1)) in (64, 65) and int(writer.group(2)) > 0,
+              "loaded run: the queue fills, then writes are refused")
+    server = re.search(r"ros2fs \(pid \d+\)\n  thread 1 \(priority ([\d,]+)\):\n((?:    .*\n)+)", block)
+    states = set(re.findall(r"^    (\w+)", server.group(2), re.M)) if server else set()
+    check(server is not None and states <= allowed,
+          f"{name} run: ros2fs thread 1 only received, ran, was ready or took the queue's mutex ({', '.join(sorted(states))})")
+    check(server is not None and "60" in server.group(1).split(","),
+          f"{name} run: ros2fs thread 1 ran at the writer's priority 60")
+    if name == "loaded":
+        check(len(re.findall(r"^cpu_hog \(pid", block, re.M)) == 4, "loaded run: four cpu_hog processes in the trace")
+print("trace.sh: passed" if ok else "trace.sh: FAILED")
+sys.exit(0 if ok else 1)
+PY

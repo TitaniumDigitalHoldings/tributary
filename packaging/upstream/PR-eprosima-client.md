@@ -33,7 +33,11 @@ issue.
 
 - QNX SDP 8.0, GCC 12.2, x86_64, QEMU/KVM. Unit and transport tests run on
   the target.
-- Valgrind memcheck on QNX: 0 errors after change 4.
+- Valgrind memcheck on QNX: change 4 removes the uninitialised-padding
+  reports. One run right after it still reported 21 uninitialised-byte
+  errors from one place on our application's publisher thread. The three
+  runs after that, with origin tracking, and every run since reported 0. We
+  could not reproduce it (our DECISIONS.md D15).
 - Raw logs and scripts: [link to the public repository, to be added].
 
 ## Notes for reviewers

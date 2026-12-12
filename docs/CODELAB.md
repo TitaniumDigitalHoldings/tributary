@@ -6,7 +6,7 @@ a small ring and answered at once. A second thread drains the ring slowly,
 standing in for a network or a disk. When the ring is full, the writer gets
 `EAGAIN` immediately instead of waiting.
 
-**Then you prove it:** a kernel trace shows that the thread answering writes
+**Then you check it:** a kernel trace shows that the thread answering writes
 never waits on the slow work, and that it runs at the writer's priority.
 
 **What you learn:**
