@@ -119,7 +119,8 @@ grep -E 'PASSED|FAILED|ERROR SUMMARY|definitely lost|indirectly lost' /tmp/chk-v
     scenario release "$VG"
   } 2>&1 | tee "$RESULTS/valgrind.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit)|ERROR SUMMARY|definitely lost'
   {
-    if [ "$(grep -c 'ERROR SUMMARY: 0 errors' "$RESULTS/valgrind.log")" -eq 2 ] &&
+    # With -s, Valgrind prints its summary twice per run (two runs here).
+    if [ "$(grep -c 'ERROR SUMMARY: 0 errors' "$RESULTS/valgrind.log")" -ge 2 ] &&
       ! grep -E 'ERROR SUMMARY: [1-9]' "$RESULTS/valgrind.log" >/dev/null; then
       echo "-- ok: Valgrind reports 0 errors for the unit tests and for ros2fs"
     else
