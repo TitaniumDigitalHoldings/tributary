@@ -35,6 +35,8 @@ exports keeps working when another port finds it there.
 ## Tests
 
 Build with `BUILD_TESTING=ON`, copy the test programs from `nto-<cpu>/build/test`
-to the target and run each one. On QNX 8.0 x86_64 (QEMU), 15 of 16 programs
-pass (144 of 145 tests). `SerialComm.FatigueTest` loses 2 of 8597 frames, the
-same 2 every run; the explanation is in this repository's DECISIONS.md (D7).
+to the target and run each one. On QNX 8.0 x86_64 (QEMU), the port-built tests
+pass 15 of 16 programs (`results/qnx/port-client-unit-tests.log` in this
+repository). `SerialComm.FatigueTest` loses 2 of 8597 frames, the same 2 every
+run; this repository's DECISIONS.md D7 has what we found. The root cause is
+not proven.

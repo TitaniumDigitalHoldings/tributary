@@ -34,8 +34,9 @@ request, and this hackathon's entries: nobody had ported it.
   micro-ROS Jazzy pins, now build and run on QNX OS 8.0, with their own test
   suites passing there. The Agent's serial transport learned QNX's termios,
   so a microcontroller on a UART reaches ROS 2 through QNX's serial driver.
-- **ros2fs:** a QNX resource manager at `/dev/ros2`. Any process, even a shell
-  `echo`, publishes to a ROS 2 topic with a plain `write()`. The thread that
+- **ros2fs:** a QNX resource manager at `/dev/ros2`. Any process allowed to
+  write there, even a shell `echo`, publishes to a ROS 2 topic with a plain
+  `write()`. The thread that
   answers a write only copies it and replies; the network is handled
   elsewhere, so a real-time writer never waits on it.
 - **Robust:** QNX's System Launch and Monitor starts it all and restarts any
@@ -65,9 +66,9 @@ request, and this hackathon's entries: nobody had ported it.
 - Valgrind on QNX found that the upstream Client sent uninitialised stack
   bytes on the wire with every entity creation (CDR padding). We fixed it and
   drafted the upstream PR.
-- One upstream test fails on QNX by 2 frames in 8597. We traced the cause and
-  wrote a probe showing QNX's FIFO behaves as POSIX requires. It is drafted
-  as an upstream issue rather than hidden.
+- One upstream test fails on QNX by 2 frames in 8597. We analysed it and
+  wrote a probe showing QNX's FIFO behaves as POSIX requires. The root cause
+  is not proven, so it is drafted as an upstream question rather than hidden.
 
 ## Accomplishments
 
@@ -75,8 +76,8 @@ request, and this hackathon's entries: nobody had ported it.
   the Client passes 15 of 16.
 - **End to end on QNX:** a shell echo, a simulated microcontroller over a
   real serial path, and a killed and restarted Agent.
-- **A kernel trace proves the design.** With the Agent dead and every CPU
-  busy, the thread that answers writes only receives and runs, at the
+- **Kernel traces back the design.** With the Agent dead and every CPU busy,
+  the thread that answers writes only received, ran and was ready, at the
   writer's priority.
 
 ## What we learned

@@ -43,4 +43,6 @@ exports keeps working when another port finds it there.
 
 Build with `BUILD_TESTING=ON`. Copy each test program from `nto-<cpu>/build/test`
 to the target together with the `agent.refs` file next to it, and run it in
-that folder. On QNX 8.0 x86_64 (QEMU), all 10 programs pass (107 tests).
+that folder, with `libmicroxrcedds_agent.so` on `LD_LIBRARY_PATH`. On QNX 8.0
+x86_64 (QEMU), all 10 port-built programs pass
+(`results/qnx/port-agent-unit-tests.log` in this repository).

@@ -15,8 +15,11 @@ Agent. This entry ports it to QNX OS 8.0:
 - packaging for QNX's open-source program, and upstream patches drafted.
 
 It also adds **ros2fs**, a QNX-native way in. A resource manager serves
-`/dev/ros2`, so any QNX process, even a shell `echo`, publishes to a ROS 2
-topic with a plain `write()`:
+`/dev/ros2`, so any QNX process allowed to write there, even a shell `echo`,
+publishes to a ROS 2 topic with a plain `write()`. The topic files' mode is
+set with `-m`: 0220 by default, 0222 under SLM.
+
+Example:
 
 ```sh
 echo "hello from QNX" > /dev/ros2/chatter    # appears on the ROS 2 topic /chatter
@@ -36,16 +39,16 @@ log records the command and the commit it came from.
 
 | Claim | QNX technology | Files | Proof on QNX |
 |---|---|---|---|
-| The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log` |
-| The Client's own tests: 15 of 16 programs, 144 of 145 tests (one explained failure) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
+| The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests, both as our static build and as the port builds them | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log`, `results/qnx/port-agent-unit-tests.log` |
+| The Client's own tests: 15 of 16 programs, 144 of 145 tests (one failure, analysed in DECISIONS.md D7, root cause not proven) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
 | `echo` into `/dev/ros2/chatter` reaches the ROS 2 topic `/chatter` | Resource manager (`resmgr_attach`, `iofunc`), message passing | `src/ros2fs/ros2fs.c`, `src/ros2fs/publisher.c` | `results/qnx/e2e.log` |
 | A simulated microcontroller on the VM's UART publishes through the Agent's serial transport | `devc-ser8250` (`/dev/ser2`), QNX termios | `tools/mcu_sim.c`, Agent patches 0002 and 0004 | `results/qnx/e2e.log` |
-| A writer never waits on the network: the thread that answers writes only receives, runs and replies, at the writer's priority | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
-| With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full | Resource manager errno replies | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
+| A writer never waits on the network: in both recorded traces the thread that answers writes only received, ran and was ready, at the writer's priority (by design it may also wait briefly for the queue's mutex) | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
+| With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
 | `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh` | `results/qnx/slm.log` |
-| The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` | Path registration, `setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
-| Our code is clean under UBSan and Valgrind on QNX; Valgrind found an upstream bug, now patched | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh`, Client patch 0004 | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
-| The ports build with QNX's own recursive make, and the packaged Agent runs on QNX | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log` |
+| The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
+| Our code shows no UBSan report and 0 Valgrind errors on QNX in the recorded runs (one earlier, unreproduced Valgrind report is in DECISIONS.md D15); Valgrind found an upstream bug, now patched | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh`, Client patch 0004 | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
+| The ports build with QNX's own recursive make; the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
 
 Video times for each shot are added once the video is recorded.
 
@@ -112,8 +115,9 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 - **QNX's termios differs from Linux's,** and the Agent's serial transport
   did not set the line speed on QNX. Agent patches 0002 and 0004.
 - **One Client test fails on QNX:** `SerialComm.FatigueTest`, 2 frames of 8597.
-  QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). The test
-  depends on how full its FIFO gets. Drafted as an upstream issue.
+  QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). Our reading is
+  that the result depends on how full the test's FIFO gets, but the root cause
+  is not proven. Drafted as an upstream question.
 - **Fast-DDS shared memory does not work across users on QNX** in our setup.
   Every DDS program that talks to the Agents runs as the same user
   (DECISIONS.md D14).
@@ -139,10 +143,12 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   are drafted and checked, but not built: abuild runs on QNX Developer
   Desktop, which we did not have.
 - **AddressSanitizer** runs on QNX only for the single-threaded tests. ros2fs
-  and the threaded test stop inside ASan's own runtime. Valgrind and UBSan
-  cover them on QNX, and ASan covers the portable code on the host.
-- **No security policy (secpol)** for these programs yet; the user split
-  under SLM is the confinement.
+  and the threaded test stop with ASan's "nested bug" message and no report;
+  we have no stack trace and did not find the cause. Valgrind and UBSan cover
+  them on QNX, and ASan covers the portable code on the host.
+- **No security policy (secpol)** for these programs yet. Under SLM, the
+  Agents and ros2fs run as separate non-root users; that limits, but does not
+  replace, a policy.
 - **No performance numbers** are published, by design.
 
 ## Provenance

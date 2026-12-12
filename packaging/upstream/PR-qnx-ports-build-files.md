@@ -26,9 +26,9 @@ Fast-DDS from this repository's own `qnx_v2.14.4` recipe.
 ## Testing
 
 - **Builds:** built with the SDP's own `make` for x86_64, including the tests.
-- **On QNX 8.0 in QEMU:**
+- **On QNX 8.0 in QEMU, the port-built tests:**
   - Agent: 10 of 10 test programs pass.
-  - Client: 15 of 16 pass; the fatigue test is explained in its README.
-  - The packaged Agent (shared `libmicroxrcedds_agent`) carried a ROS 2 topic
-    end to end.
+  - Client: 15 of 16 pass; the fatigue test is discussed in its README.
+- **End to end:** the packaged Agent (shared `libmicroxrcedds_agent`) carried
+  a ROS 2 topic.
 - aarch64 is wired up but not built or run here.

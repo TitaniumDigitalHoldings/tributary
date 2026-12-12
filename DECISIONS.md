@@ -128,6 +128,11 @@ test macros (`#ifdef CRTSCTS`) before OS names where that reads cleanly.
 
 - A resource manager registers `/dev/ros2` as a directory. Opening
   `/dev/ros2/<name>` for writing adds the topic `/<name>`.
+  - Only an open for writing by a client allowed to write takes a topic
+    slot. ros2fs checks access (`iofunc_check_access`) before adding the
+    topic. A refused open, or a `stat()`, never uses one up.
+  - Names follow a stricter subset of the ROS 2 rules: no hidden names
+    (a token starting with `_`) and no trailing `_`.
 - Each `write()` publishes one `std_msgs/msg/String`. One trailing newline is
   dropped, so `echo hello` publishes `hello`.
 - Limits, each a named constant:
@@ -139,7 +144,9 @@ test macros (`#ifdef CRTSCTS`) before OS names where that reads cleanly.
   - longer writes: `EMSGSIZE`;
   - NUL bytes: `EINVAL`;
   - opening a topic for reading: `EACCES`;
-  - names that are not ROS 2 names: `ENOENT`.
+  - names outside the accepted subset, and `stat()` of a topic that does
+    not exist: `ENOENT`;
+  - a new topic for a client without write access: `EACCES`.
 - `/dev/ros2/.status` reports the counters: connected, sessions, accepted,
   refused, published, lost.
 
@@ -169,13 +176,21 @@ In both runs:
 
 - ros2fs's resource-manager thread entered only RECEIVE, RUNNING and READY,
   at the writer's priority 60. It never waited on anything but the next
-  request.
-- The writer entered only REPLY (its write to ros2fs) and NANOSLEEP (its own
-  period).
+  request. By design it can also wait briefly for the queue's mutex, which
+  the publisher holds only to copy one message; the codelab's trace shows
+  such a wait.
+- The writer's waits were REPLY (its writes, plus its open and its output)
+  and NANOSLEEP (its own period). There were also two mutex hand-offs
+  (MUON_MUTEX) inside its own process. `tools/trace_summary.py` does not
+  record which server each REPLY waited on.
 - Every network wait (REPLY to the network stack, condition variable, mutex)
   belongs to the publisher thread.
+- The load processes (`cpu_hog`) appear in the loaded run's summary.
 
 No timings are published, by design.
+
+Lock order: the queue's lock and the topic table's lock are never held at
+the same time, so there is no order to get wrong.
 
 Trade-off: when the Agent is gone for long, new writes are refused rather
 than buffered without bound. Messages already taken off the queue when the
@@ -260,9 +275,16 @@ Monitor:
   and the serial line, and need no privileges (port 8888 is above 1024,
   `/dev/ser2` is world-writable in this image).
 - **ros2fs starts as root and gives it up:** registering a path under `/dev`
-  needs root; after `resmgr_attach` it switches to qnxuser (`-U 1000:1000`).
-  Its topics are world-writable in this setup (`-m 0222`), matching "any QNX
-  process can publish". The default mode stays 0220.
+  needs root.
+  - After `resmgr_attach` it drops its supplementary groups, then its group,
+    then its user (`setgroups`, `setgid`, `setuid`).
+  - It then checks that root cannot be regained, and refuses a user or
+    group of 0.
+  - Under SLM it runs as `user1` (`-U 1001:1001`), apart from the Agents.
+  - Its publisher thread is started before the drop, so `-P` can set any
+    priority.
+  - Its topics are world-writable in this setup (`-m 0222`); the default
+    mode stays 0220.
 
 **Finding: Fast-DDS shared memory across users.**
 
@@ -279,7 +301,8 @@ Monitor:
   service account for all ROS 2 programs.
 
 Not done: a QNX security policy (secpol) for these programs. Rooms A and B
-show secpol on their entries; here the user split above is the confinement.
+show secpol on their entries. Here the separate non-root users limit what a
+compromised Agent could do to ros2fs, but they do not replace a policy.
 Candidate for later.
 
 ## D15. What the checkers cover, and where they stop
@@ -294,10 +317,14 @@ Candidate for later.
 - **ASan on QNX** needs at least 3 GiB of RAM, so the VM has 4 GiB, and ASLR
   off (`on -ad`). Under it:
   - the single-threaded unit tests pass;
-  - the test that starts a second thread, and ros2fs itself, stop inside
-    ASan's own runtime ("nested bug in the same thread"). Rooms A and B saw
-    the same.
+  - the test that starts a second thread, and ros2fs itself, stop with
+    "AddressSanitizer:DEADLYSIGNAL ... nested bug in the same thread" and no
+    ASan report. We have no stack trace and did not find the cause. Rooms A
+    and B saw the same message.
   - ASan coverage of the portable code comes from the host run instead.
+- **Valgrind's suppressions:** the logs list the suppressions Valgrind
+  applied (`-s`). They come from the suppression file shipped with QNX's
+  Valgrind, not from us.
 - **On the host (WSL, clang 18):**
   - clang-format, clang-tidy (the QNX-only files with clang's QNX target and
     the SDP's headers), cppcheck;

@@ -1,6 +1,6 @@
 # Draft issue: eProsima/Micro-XRCE-DDS-Client
 
-**Title:** SerialComm.FatigueTest: a frame that meets a full FIFO is left half-written
+**Title:** SerialComm.FatigueTest loses 2 frames on QNX: half-written frames at a full FIFO?
 
 ## What happens
 
@@ -14,7 +14,7 @@ Expected equality of these values:
     Which is: 8597
 ```
 
-## What we know
+## What we found (a likely explanation, not proven)
 
 - The stream framing writes each frame in pieces of `sizeof(wb)`, 42 bytes
   (`uxr_framing_write_transport`). If the FIFO fills up in the middle of a

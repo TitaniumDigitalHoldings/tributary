@@ -38,5 +38,12 @@ issue.
 
 ## Notes for reviewers
 
-- No behaviour changes on Linux, macOS or Windows; change 4 adds a `memset`
-  of `sizeof(CREATE_Payload)` per entity creation.
+- **Where it was built:**
+  - built and tested on QNX 8.0;
+  - built on Linux (Ubuntu 24.04, GCC 13), where a client using it worked
+    over a serial line;
+  - not built on macOS, Windows, Zephyr or NuttX.
+- **Change 2** includes `<sys/socket.h>` on every POSIX platform. It is a
+  POSIX header, but please check it on the RTOS targets.
+- **Change 4** adds a `memset` of `sizeof(CREATE_Payload)` per entity
+  creation.
