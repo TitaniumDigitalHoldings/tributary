@@ -58,6 +58,23 @@ static int topic_index_of(const iofunc_attr_t *attr)
     return (int)(attr - &topic_attr[0]);
 }
 
+/* True if the client sending this open may write a topic: checked against
+ * a topic's ownership and mode before a new topic is given a slot, so a
+ * client without write access cannot use up the table. */
+static bool may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
+{
+    struct _client_info *info = NULL;
+    bool allowed;
+
+    if (iofunc_client_info_ext(ctp, msg->connect.ioflag, &info, IOFUNC_CLIENTINFO_GETGROUPS) !=
+        EOK) {
+        return false;
+    }
+    allowed = iofunc_check_access(ctp, &topic_attr[0], S_IWRITE, info) == EOK;
+    (void)iofunc_client_info_ext_free(&info);
+    return allowed;
+}
+
 static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
 {
     const char *path = msg->connect.path;
@@ -77,9 +94,20 @@ static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *h
         /* Topics are write-only; reading a ROS 2 topic is not offered. */
         return EACCES;
     }
-    index = ros2fs_topics_find_or_add(&topics, path);
+    index = ros2fs_topics_find(&topics, path);
     if (index < 0) {
-        return ENOSPC;
+        /* Only an open for writing, by a client allowed to write, adds a
+         * topic: stat() and refused opens never take a slot. */
+        if ((msg->connect.ioflag & _IO_FLAG_WR) == 0) {
+            return ENOENT;
+        }
+        if (!may_write_topic(ctp, msg)) {
+            return EACCES;
+        }
+        index = ros2fs_topics_find_or_add(&topics, path);
+        if (index < 0) {
+            return ENOSPC;
+        }
     }
     return iofunc_open_default(ctp, msg, &topic_attr[index], extra);
 }
@@ -185,12 +213,13 @@ static int ros2fs_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
 
 static void usage(const char *prog)
 {
-    (void)fprintf(stderr,
-                  "usage: %s [-a agent_ip] [-p agent_port] [-d domain_id] [-k session_key]\n"
-                  "          [-m topic_mode] [-P publisher_priority] [-U uid:gid]\n"
-                  "defaults: -a 127.0.0.1 -p 8888 -d 0 -k 0x5232<pid> -m 0220 -P 10\n"
-                  "-U: after registering /dev/ros2, give up root and run as uid:gid\n",
-                  prog);
+    (void)fprintf(
+        stderr,
+        "usage: %s [-a agent_ip] [-p agent_port] [-d domain_id] [-k session_key]\n"
+        "          [-m topic_mode] [-P publisher_priority] [-U uid:gid]\n"
+        "defaults: -a 127.0.0.1 -p 8888 -d 0 -k 0x5232<pid> -m 0220 -P 10\n"
+        "-U: after registering /dev/ros2, give up root and run as uid:gid (both non-zero)\n",
+        prog);
 }
 
 static bool parse_ulong(const char *text, unsigned long max, unsigned long *out)
@@ -225,7 +254,7 @@ static bool parse_ids(const char *text, uid_t *uid, gid_t *gid)
     }
     *colon = '\0';
     if (!parse_ulong(buf, 0x7fffffffUL, &u) || !parse_ulong(colon + 1, 0x7fffffffUL, &g) ||
-        u == 0) {
+        u == 0 || g == 0) {
         return false;
     }
     *uid = (uid_t)u;
@@ -238,7 +267,9 @@ static void *signal_main(void *arg)
     sigset_t *set = arg;
     int sig = 0;
 
-    (void)sigwait(set, &sig);
+    while (sigwait(set, &sig) != 0) {
+        /* sigwait only fails for a bad set; keep waiting rather than exit. */
+    }
     (void)fprintf(stderr, "ros2fs: signal %d, closing the session\n", sig);
     ros2fs_publisher_stop(&publisher);
     exit(EXIT_SUCCESS);
@@ -363,15 +394,25 @@ int main(int argc, char **argv)
         (void)fprintf(stderr, "ros2fs: cannot register %s: %s\n", MOUNT_POINT, strerror(errno));
         return EXIT_FAILURE;
     }
-    /* Registering the path needs root; serving it does not. */
-    if (drop_root && (setgid(run_gid) != 0 || setuid(run_uid) != 0)) {
-        (void)fprintf(stderr, "ros2fs: cannot give up root: %s\n", strerror(errno));
-        return EXIT_FAILURE;
-    }
+    /* The publisher thread starts first, so its priority (-P) is set while
+     * the process may still choose any priority. */
     rc = ros2fs_publisher_start(&publisher);
     if (rc != 0) {
         (void)fprintf(stderr, "ros2fs: cannot start the publisher thread: %s\n", strerror(rc));
         return EXIT_FAILURE;
+    }
+    /* Registering the path needs root; serving it does not. Supplementary
+     * groups go first, then the group, then the user; afterwards root must
+     * not be reachable again. */
+    if (drop_root) {
+        if (setgroups(0, NULL) != 0 || setgid(run_gid) != 0 || setuid(run_uid) != 0) {
+            (void)fprintf(stderr, "ros2fs: cannot give up root: %s\n", strerror(errno));
+            return EXIT_FAILURE;
+        }
+        if (setuid(0) == 0 || setgid(0) == 0) {
+            (void)fprintf(stderr, "ros2fs: root could be regained; stopping\n");
+            return EXIT_FAILURE;
+        }
     }
     (void)fprintf(stderr, "ros2fs: serving %s, Agent at %s:%s\n", MOUNT_POINT,
                   publisher.config.agent_ip, publisher.config.agent_port);

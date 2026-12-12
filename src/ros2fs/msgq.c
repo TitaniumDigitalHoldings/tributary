@@ -61,15 +61,20 @@ bool ros2fs_msgq_push(struct ros2fs_msgq *q, uint16_t topic, const void *data, s
     return pushed;
 }
 
-static void deadline_after(struct timespec *ts, unsigned timeout_ms)
+/* Sets *TS to TIMEOUT_MS from now on CLOCK_MONOTONIC; false if the clock
+ * cannot be read. */
+static bool deadline_after(struct timespec *ts, unsigned timeout_ms)
 {
-    (void)clock_gettime(CLOCK_MONOTONIC, ts);
+    if (clock_gettime(CLOCK_MONOTONIC, ts) != 0) {
+        return false;
+    }
     ts->tv_sec += (time_t)(timeout_ms / 1000U);
     ts->tv_nsec += (long)(timeout_ms % 1000U) * 1000000L;
     if (ts->tv_nsec >= 1000000000L) {
         ts->tv_nsec -= 1000000000L;
         ++ts->tv_sec;
     }
+    return true;
 }
 
 bool ros2fs_msgq_pop(struct ros2fs_msgq *q, struct ros2fs_msg *out, unsigned timeout_ms)
@@ -77,8 +82,7 @@ bool ros2fs_msgq_pop(struct ros2fs_msgq *q, struct ros2fs_msg *out, unsigned tim
     struct timespec deadline;
     bool popped = false;
 
-    deadline_after(&deadline, timeout_ms);
-    if (pthread_mutex_lock(&q->lock) != 0) {
+    if (!deadline_after(&deadline, timeout_ms) || pthread_mutex_lock(&q->lock) != 0) {
         return false;
     }
     while (q->count == 0) {

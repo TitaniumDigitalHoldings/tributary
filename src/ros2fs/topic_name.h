@@ -12,10 +12,12 @@
 
 /*
  * True if NAME (a path under /dev/ros2, such as "chatter" or "robot/status")
- * is a valid ROS 2 topic name: one or more tokens separated by single '/',
- * each token starting with a letter and holding only letters, digits and
- * single underscores. Rejects empty names, leading or trailing '/', "//",
- * "__", a trailing '_' in a token, and anything longer than ROS2FS_TOPIC_MAX.
+ * is in the subset of ROS 2 topic names /dev/ros2 accepts: one or more tokens
+ * separated by single '/', each token starting with a letter and holding only
+ * letters, digits and single underscores. Stricter than ROS 2 itself: hidden
+ * names (a token starting with '_') and a trailing '_' are refused too, as are
+ * empty names, leading or trailing '/', "//", "__", and anything longer than
+ * ROS2FS_TOPIC_MAX.
  */
 bool ros2fs_topic_name_valid(const char *name);
 

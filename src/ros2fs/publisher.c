@@ -55,7 +55,9 @@ static bool open_session(struct ros2fs_publisher *p, struct link *l)
     uint8_t status;
 
     uxr_init_session(&l->session, &l->transport.comm, p->config.session_key);
-    if (!uxr_create_session(&l->session)) {
+    /* One attempt per call: the loop retries, and a stop request is seen
+     * between attempts instead of after the Client's ten. */
+    if (!uxr_create_session_retries(&l->session, 1)) {
         return false;
     }
     l->out = uxr_create_output_reliable_stream(&l->session, l->out_buffer, sizeof(l->out_buffer),

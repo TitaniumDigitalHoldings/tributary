@@ -43,3 +43,13 @@ TEST_F(Topics, NameLookupChecksBounds)
     EXPECT_FALSE(ros2fs_topics_name(&t, 0, name, sizeof(name)));
     EXPECT_FALSE(ros2fs_topics_name(&t, 0, nullptr, 64));
 }
+
+TEST_F(Topics, FindNeverAdds)
+{
+    EXPECT_EQ(ros2fs_topics_find(&t, "chatter"), -1);
+    EXPECT_EQ(ros2fs_topics_find(&t, nullptr), -1);
+    ASSERT_EQ(ros2fs_topics_find_or_add(&t, "chatter"), 0);
+    EXPECT_EQ(ros2fs_topics_find(&t, "chatter"), 0);
+    EXPECT_EQ(ros2fs_topics_find(&t, "other"), -1);
+    EXPECT_EQ(t.count, 1u);
+}

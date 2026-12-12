@@ -27,6 +27,9 @@ struct ros2fs_topics {
 int ros2fs_topics_init(struct ros2fs_topics *t);
 void ros2fs_topics_destroy(struct ros2fs_topics *t);
 
+/* Index of NAME, or -1 if the table does not hold it. */
+int ros2fs_topics_find(struct ros2fs_topics *t, const char *name);
+
 /* Index of NAME, adding it if it is new. Returns -1 if NAME is not a valid
  * topic name or the table is full. */
 int ros2fs_topics_find_or_add(struct ros2fs_topics *t, const char *name);
