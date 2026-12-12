@@ -34,6 +34,12 @@ elf_executables() {
   done
 }
 
+# data_files DIR: the files a test reads from its working folder, which
+# CMake copies next to the test (for example the Agent's agent.refs).
+data_files() {
+  find "$1" -maxdepth 1 -type f \( -name '*.refs' -o -name '*.xml' \)
+}
+
 run_suite() {
   local suite="$1" dir="$2"
   local log="$RESULTS/$suite-unit-tests.log"
@@ -42,20 +48,26 @@ run_suite() {
   [ ${#tests[@]} -gt 0 ] || die "no test executables in $dir"
   push_runtime
   bash "$ROOT/scripts/target.sh" run "rm -rf $TARGET_DIR/tests/$suite && mkdir -p $TARGET_DIR/tests/$suite"
-  bash "$ROOT/scripts/target.sh" push "$TARGET_DIR/tests/$suite/" "${tests[@]}"
-  local names=() t
-  for t in "${tests[@]}"; do names+=("$(basename "$t")"); done
+  local names=() t n extra=()
+  for t in "${tests[@]}"; do
+    n="$(basename "$t")"
+    names+=("$n")
+    mapfile -t extra < <(data_files "$(dirname "$t")")
+    bash "$ROOT/scripts/target.sh" run "mkdir -p $TARGET_DIR/tests/$suite/$n"
+    bash "$ROOT/scripts/target.sh" push "$TARGET_DIR/tests/$suite/$n/" "$t" "${extra[@]}"
+  done
   {
     echo "# $suite upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
     echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo '-dirty')"
     echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
     echo "# programs: ${names[*]}"
+    echo "# each program runs in its own folder with the data files CMake put next to it"
     bash "$ROOT/scripts/target.sh" run "
 uname -a
-cd $TARGET_DIR/tests/$suite
 export LD_LIBRARY_PATH=$TARGET_DIR/lib
 pass=0; fail=0
 for t in ${names[*]}; do
+  cd $TARGET_DIR/tests/$suite/\$t
   echo \"=== RUN PROGRAM \$t\"
   if ./\$t; then pass=\$((pass+1)); echo \"=== PROGRAM PASSED \$t\"; else rc=\$?; fail=\$((fail+1)); echo \"=== PROGRAM FAILED \$t (exit \$rc)\"; fi
 done

@@ -1,0 +1,867 @@
+# agent upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: b3fa6ac-dirty
+# host time: 2026-12-12 09:42:15 CST
+# programs: tree_test agent-unit-tests test-input-stream test-output-stream ced-middleware-unit-tests test-root test-baud-rate-conversion test-xrce-types test-seq-num test-token-bucket
+# each program runs in its own folder with the data files CMake put next to it
+QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+=== RUN PROGRAM tree_test
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from TreeTests
+[ RUN      ] TreeTests.XMLTree
+[35m[1797090075.523591][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090075.532181][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.532236][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.532255][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF1F2F3F4, publisher_id: 0x001(3), participant_id: 0x000(1)
+[35m[1797090075.533158][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.533174][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xF1F2F3F4, subscriber_id: 0x001(4), participant_id: 0x000(1)
+[35m[1797090075.533428][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.533783][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xF1F2F3F4, requester_id: 0x001(7), participant_id: 0x000(1)
+[35m[1797090075.534230][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xF1F2F3F4, requester_id: 0x001(7), participant_id: 0x000(1)
+[       OK ] TreeTests.XMLTree (13 ms)
+[ RUN      ] TreeTests.REFTree
+[35m[1797090075.536489][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090075.540712][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.540745][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.540764][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF1F2F3F4, publisher_id: 0x001(3), participant_id: 0x000(1)
+[35m[1797090075.540849][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.540884][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xF1F2F3F4, subscriber_id: 0x001(4), participant_id: 0x000(1)
+[35m[1797090075.540940][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.541083][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xF1F2F3F4, requester_id: 0x001(7), participant_id: 0x000(1)
+[35m[1797090075.541252][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xF1F2F3F4, requester_id: 0x001(7), participant_id: 0x000(1)
+[       OK ] TreeTests.REFTree (6 ms)
+[ RUN      ] TreeTests.CreationModeXMLTree
+[35m[1797090075.543079][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090075.546751][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.552518][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.558411][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.563728][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.569728][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.575089][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.575190][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575222][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575242][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575273][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575298][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575358][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.575376][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF1F2F3F4, publisher_id: 0x001(3), participant_id: 0x000(1)
+[35m[1797090075.575476][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.575610][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.575723][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.576069][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.576165][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.576446][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.576476][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xF1F2F3F4, subscriber_id: 0x001(4), participant_id: 0x000(1)
+[35m[1797090075.576577][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.576670][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.576765][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.576834][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.576911][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.577054][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[       OK ] TreeTests.CreationModeXMLTree (35 ms)
+[ RUN      ] TreeTests.CreationModeREFTree
+[35m[1797090075.579003][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090075.582757][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.588155][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.593781][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.600333][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.606462][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.613086][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xF1F2F3F4, participant_id: 0x000(1)
+[35m[1797090075.613122][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613133][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613159][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613173][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613178][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613201][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xF1F2F3F4, topic_id: 0x002(2), participant_id: 0x000(1)
+[35m[1797090075.613222][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xF1F2F3F4, publisher_id: 0x001(3), participant_id: 0x000(1)
+[35m[1797090075.613321][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.613503][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.613659][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.613780][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.613928][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.614263][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xF1F2F3F4, datawriter_id: 0x001(5), publisher_id: 0x001(3)
+[35m[1797090075.614289][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xF1F2F3F4, subscriber_id: 0x001(4), participant_id: 0x000(1)
+[35m[1797090075.614470][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.614531][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.614593][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.614670][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.614703][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[35m[1797090075.614837][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xF1F2F3F4, datareader_id: 0x001(6), subscriber_id: 0x001(4)
+[       OK ] TreeTests.CreationModeREFTree (37 ms)
+[----------] 4 tests from TreeTests (93 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (93 ms total)
+[  PASSED  ] 4 tests.
+=== PROGRAM PASSED tree_test
+=== RUN PROGRAM agent-unit-tests
+[==========] Running 34 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 34 tests from AgentUnitTestsParams/AgentUnitTests
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateClient/0
+[35m[1797090075.633428][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.633673][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateClient/0 (0 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateClient/1
+[35m[1797090075.633719][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.633739][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateClient/1 (0 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.DeleteClient/0
+[35m[1797090075.633777][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.633804][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.633808][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [32mdelete[m                 | client_key: 0xAABBCCDD
+[35m[1797090075.633811][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [31munknown client[m         | client_key: 0xAABBCCDD
+[       OK ] AgentUnitTestsParams/AgentUnitTests.DeleteClient/0 (0 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.DeleteClient/1
+[35m[1797090075.633861][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.633869][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.633875][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [32mdelete[m                 | client_key: 0xAABBCCDD
+[35m[1797090075.633883][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [31munknown client[m         | client_key: 0xAABBCCDD
+[       OK ] AgentUnitTestsParams/AgentUnitTests.DeleteClient/1 (0 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByRef/0
+[35m[1797090075.633927][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.633972][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.643099][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.643153][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.643170][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.643187][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.643205][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.645035][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.648430][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.650376][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.653974][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.654000][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.656000][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.659611][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.661738][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.661 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillParticipantAttributes[m
+[35m[1797090075.661903][m debug    | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [31mDDS error[m              | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByRef/0 (28 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByRef/1
+[35m[1797090075.661957][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.661969][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.665693][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.665720][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.665737][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.665752][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.665762][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.668325][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.672050][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.674109][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.678206][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.678258][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.680197][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.685699][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.687357][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.687403][m debug    | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [31mDDS error[m              | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[37;1m[       OK ] 2026-12-12 15:41:15.687AgentUnitTestsParams/AgentUnitTests.CreateParticipantByRef/1 (25 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByXml/0
+ [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillParticipantAttributes[m
+[35m[1797090075.687480][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.687509][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.691399][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.691416][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.691433][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.691466][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.691477][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.692819][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.696490][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.698038][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.701445][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.701510][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.703002][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.706612][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.708198][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.708229][m debug    | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [31mDDS error[m              | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[37;1m2026-12-12 15:41:15.708 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByXml/0 (20 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByXml/1
+[35m[1797090075.708293][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.708318][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.711996][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.712014][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.712029][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.712056][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.712075][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.714146][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.717830][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.719306][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.722866][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.722919][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.724874][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.728836][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.730950][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.730 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.731016][m debug    | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [31mDDS error[m              | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateParticipantByXml/1 (22 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByRef/0
+[35m[1797090075.731083][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.731117][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.734704][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.734808][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.734827][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734833][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734899][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734904][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734926][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734952][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.734965][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734969][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.734973][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.734981][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.735022][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.735089][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.735 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillTopicAttributes[m
+[*** LOG ERROR #0001 ***] [2026-12-12 15:41:15] [] {argument not found}
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByRef/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByRef/1
+[35m[1797090075.737594][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.737604][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.742601][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.742662][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.742680][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742683][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742688][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742692][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742699][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742704][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.742707][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742711][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.742714][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742727][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.742737][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.742745][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.742 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillTopicAttributes[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByRef/1 (7 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByXml/0
+[35m[1797090075.744805][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.744846][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.748357][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.748408][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.748461][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748485][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748543][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748618][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748635][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748681][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.748695][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748729][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.748758][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748792][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.748812][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.748815][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.748 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByXml/0 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByXml/1
+[35m[1797090075.750735][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.750757][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.755239][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.755321][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.755332][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755343][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755364][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755376][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755395][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755455][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.755558][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755606][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.755634][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755651][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.755666][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.755681][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.755 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateTopicByXml/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreatePublisherByXml/0
+[35m[1797090075.757617][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.757642][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.761413][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.761428][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.761439][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761451][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761454][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761466][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761474][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.761480][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761494][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.761498][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.761510][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreatePublisherByXml/0 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreatePublisherByXml/1
+[35m[1797090075.763097][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.763123][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.767738][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.767892][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.767905][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.767 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.767927][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.767942][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.767956][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.768015][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[37;1m[35m[1797090075.768023][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+2026-12-12 15:41:15.767 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[37;1m2026-12-12 15:41:15.768 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.768093][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.768107][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.768145][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreatePublisherByXml/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateSubscriberByXml/0
+[35m[1797090075.769854][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.769877][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.773376][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.773396][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.773403][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773422][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773425][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773434][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773442][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.773445][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773447][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.773456][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.773468][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateSubscriberByXml/0 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateSubscriberByXml/1
+[35m[1797090075.775267][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.775288][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.778838][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.778900][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.778914][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.778 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.778940][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.778945][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.778967][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.778 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.779019][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.779052][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.779 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.779096][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.779122][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.779168][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateSubscriberByXml/1 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByRef/0
+[35m[1797090075.780821][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.780833][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.784494][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.784536][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.784567][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.786576][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.786592][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786608][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786628][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786652][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786705][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786761][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.786799][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.786980][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.787011][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.787042][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.787135][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.787234][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.787 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillPublisherAttributes[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByRef/0 (8 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByRef/1
+[35m[1797090075.789587][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.789645][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.793676][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.793706][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.793750][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[37;1m2026-12-12 15:41:15.793 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.793825][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.793834][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.793845][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.793865][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.793883][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.793917][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.794023][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.794079][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.794184][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.794191][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.794239][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.794300][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.794370][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.794 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillPublisherAttributes[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByRef/1 (7 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByXml/0
+[35m[1797090075.797030][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.797046][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.800990][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.801020][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.801024][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[35m[1797090075.801115][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.801127][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801143][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801200][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801226][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801270][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801330][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.801409][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801515][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.801556][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801609][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.801716][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.801794][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.801 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByXml/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByXml/1
+[35m[1797090075.803619][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.803630][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.807179][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.807222][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.807263][m info     | [34mProxyClient.cpp   [m | [37mcreate_publisher        [m | [32mpublisher created[m      | client_key: 0xAABBCCDD, publisher_id: 0x000(3), participant_id: 0x000(1)
+[37;1m2026-12-12 15:41:15.807 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.807373][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.807380][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807408][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807511][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807572][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807614][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807709][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.807761][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.807884][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.807976][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.808117][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.808196][m info     | [34mProxyClient.cpp   [m | [37mcreate_datawriter       [m | [32mdatawriter created[m     | client_key: 0xAABBCCDD, datawriter_id: 0x000(5), publisher_id: 0x000(3)
+[35m[1797090075.808263][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.808 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataWriterByXml/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByRef/0
+[35m[1797090075.810502][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.810538][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.814437][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.814465][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.814470][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.814523][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.814526][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814529][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814534][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814565][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814604][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814677][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.814705][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814774][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.814782][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814851][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.814891][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.814921][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.814 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillSubscriberAttributes[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByRef/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByRef/1
+[35m[1797090075.816792][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.816802][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.820428][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.820460][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.820484][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[37;1m2026-12-12 15:41:15.820 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.820574][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.820665][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.820711][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.820738][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.820752][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.820788][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.820875][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.820928][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.821000][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.821030][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.821064][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.821151][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.821179][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.821 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mProfile 'error' not found[34;1m -> Function [36mfillSubscriberAttributes[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByRef/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByXml/0
+[35m[1797090075.822979][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.823010][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.826895][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.826925][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[35m[1797090075.826934][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.827046][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.827074][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827087][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827120][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827170][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827206][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827260][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.827280][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827364][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.827455][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827517][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.827580][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.827606][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.827 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByXml/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByXml/1
+[35m[1797090075.829684][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.829728][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.833599][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.833646][m info     | [34mProxyClient.cpp   [m | [37mcreate_topic            [m | [32mtopic created[m          | client_key: 0xAABBCCDD, topic_id: 0x000(2), participant_id: 0x000(1)
+[37;1m2026-12-12 15:41:15.833 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[35m[1797090075.833735][m info     | [34mProxyClient.cpp   [m | [37mcreate_subscriber       [m | [32msubscriber created[m     | client_key: 0xAABBCCDD, subscriber_id: 0x000(4), participant_id: 0x000(1)
+[35m[1797090075.833905][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.833938][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.833949][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31malready exists[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834068][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834094][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [31mobjects mismatch[m       | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834141][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834234][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.834281][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834364][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.834393][m debug    | [34mProxyClient.cpp   [m | [37mcreate_object           [m | [32mobjects matched[m        | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834489][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[35m[1797090075.834608][m info     | [34mProxyClient.cpp   [m | [37mcreate_datareader       [m | [32mdatareader created[m     | client_key: 0xAABBCCDD, datareader_id: 0x000(6), subscriber_id: 0x000(4)
+[35m[1797090075.834684][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[37;1m2026-12-12 15:41:15.834 [31;1m[[37;1mXMLPARSER[31;1m Error] [37mError parsing XML buffer[34;1m -> Function [36mloadXML[m
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateDataReaderByXml/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByRef/0
+[35m[1797090075.836555][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.836600][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.841073][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.841200][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByRef/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByRef/1
+[35m[1797090075.842991][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.843017][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.847101][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.847236][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByRef/1 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByXML/0
+[35m[1797090075.848853][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.848886][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.852463][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.852632][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByXML/0 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByXML/1
+[35m[1797090075.854459][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.854498][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.858128][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.858285][m info     | [34mProxyClient.cpp   [m | [37mcreate_requester        [m | [32mrequester created[m      | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateRequesterByXML/1 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByRef/0
+[35m[1797090075.860099][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.860124][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.863810][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.863964][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByRef/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByRef/1
+[35m[1797090075.866607][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.866640][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.871484][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.871643][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByRef/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByXML/0
+[35m[1797090075.873424][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.873452][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.877298][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.877487][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByXML/0 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByXML/1
+[35m[1797090075.879909][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.879922][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.884473][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.884727][m info     | [34mProxyClient.cpp   [m | [37mcreate_replier          [m | [32mreplier created[m        | client_key: 0xAABBCCDD, requester_id: 0x000(7), participant_id: 0x000(1)
+[       OK ] AgentUnitTestsParams/AgentUnitTests.CreateReplierByXML/1 (6 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.RegisterCallbackFunctions/0
+[35m[1797090075.886810][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.886845][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.890357][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.892015][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.RegisterCallbackFunctions/0 (5 ms)
+[ RUN      ] AgentUnitTestsParams/AgentUnitTests.RegisterCallbackFunctions/1
+[35m[1797090075.892046][m info     | [34mRoot.cpp          [m | [37mset_verbose_level       [m | [32mlogger setup[m           | verbose_level: 6
+[35m[1797090075.892054][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xAABBCCDD, session_id: 0x01
+[35m[1797090075.896453][m info     | [34mProxyClient.cpp   [m | [37mcreate_participant      [m | [32mparticipant created[m    | client_key: 0xAABBCCDD, participant_id: 0x000(1)
+[35m[1797090075.898737][m debug    | [34mProxyClient.cpp   [m | [37mdelete_object_unlock    [m | [32mobject deleted[m         | client_key: 0xAABBCCDD, object_id: 0x0000
+[       OK ] AgentUnitTestsParams/AgentUnitTests.RegisterCallbackFunctions/1 (6 ms)
+[----------] 34 tests from AgentUnitTestsParams/AgentUnitTests (265 ms total)
+
+[----------] Global test environment tear-down
+[==========] 34 tests from 1 test suite ran. (266 ms total)
+[  PASSED  ] 34 tests.
+=== PROGRAM PASSED agent-unit-tests
+=== RUN PROGRAM test-input-stream
+[==========] Running 17 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from NoneInputStreamTest
+[ RUN      ] NoneInputStreamTest.PushMessage
+[       OK ] NoneInputStreamTest.PushMessage (0 ms)
+[ RUN      ] NoneInputStreamTest.EmplaceMessage
+[       OK ] NoneInputStreamTest.EmplaceMessage (0 ms)
+[ RUN      ] NoneInputStreamTest.PopMessage
+[       OK ] NoneInputStreamTest.PopMessage (0 ms)
+[ RUN      ] NoneInputStreamTest.Reset
+[       OK ] NoneInputStreamTest.Reset (0 ms)
+[----------] 4 tests from NoneInputStreamTest (0 ms total)
+
+[----------] 5 tests from BestEffortInputStreamTest
+[ RUN      ] BestEffortInputStreamTest.PushMessage
+[       OK ] BestEffortInputStreamTest.PushMessage (0 ms)
+[ RUN      ] BestEffortInputStreamTest.EmplaceMessage
+[       OK ] BestEffortInputStreamTest.EmplaceMessage (0 ms)
+[ RUN      ] BestEffortInputStreamTest.PopMessage
+[       OK ] BestEffortInputStreamTest.PopMessage (0 ms)
+[ RUN      ] BestEffortInputStreamTest.Reset
+[       OK ] BestEffortInputStreamTest.Reset (0 ms)
+[ RUN      ] BestEffortInputStreamTest.BorderCases
+[       OK ] BestEffortInputStreamTest.BorderCases (0 ms)
+[----------] 5 tests from BestEffortInputStreamTest (0 ms total)
+
+[----------] 8 tests from ReliableInputStreamTest
+[ RUN      ] ReliableInputStreamTest.PushMessage
+[       OK ] ReliableInputStreamTest.PushMessage (0 ms)
+[ RUN      ] ReliableInputStreamTest.EmplaceMessage
+[       OK ] ReliableInputStreamTest.EmplaceMessage (0 ms)
+[ RUN      ] ReliableInputStreamTest.PopMessage
+[       OK ] ReliableInputStreamTest.PopMessage (0 ms)
+[ RUN      ] ReliableInputStreamTest.PushPopMessage
+[       OK ] ReliableInputStreamTest.PushPopMessage (0 ms)
+[ RUN      ] ReliableInputStreamTest.Reset
+[       OK ] ReliableInputStreamTest.Reset (0 ms)
+[ RUN      ] ReliableInputStreamTest.BorderCases
+[       OK ] ReliableInputStreamTest.BorderCases (0 ms)
+[ RUN      ] ReliableInputStreamTest.UpdateFromHeartbeat
+[       OK ] ReliableInputStreamTest.UpdateFromHeartbeat (0 ms)
+[ RUN      ] ReliableInputStreamTest.FillAcknack
+[       OK ] ReliableInputStreamTest.FillAcknack (0 ms)
+[----------] 8 tests from ReliableInputStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 17 tests from 3 test suites ran. (0 ms total)
+[  PASSED  ] 17 tests.
+=== PROGRAM PASSED test-input-stream
+=== RUN PROGRAM test-output-stream
+[==========] Running 11 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from NoneOutputStreamTest
+[ RUN      ] NoneOutputStreamTest.StreamCapacity
+[       OK ] NoneOutputStreamTest.StreamCapacity (0 ms)
+[ RUN      ] NoneOutputStreamTest.MessageCapacity
+[2026-12-12 15:41:16.017] [error] [OutputMessage.cpp:23] [31mserialization error[m    | buffer: 
+0000: 01 00 00 00 AA BB CC DD 07 01 F5 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0040: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0060: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00A0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00C0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00E0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0120: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0140: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0160: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01A0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01C0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01E0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[       OK ] NoneOutputStreamTest.MessageCapacity (0 ms)
+[----------] 2 tests from NoneOutputStreamTest (0 ms total)
+
+[----------] 2 tests from BestEffortOutputStreamTest
+[ RUN      ] BestEffortOutputStreamTest.StreamCapacity
+[       OK ] BestEffortOutputStreamTest.StreamCapacity (0 ms)
+[ RUN      ] BestEffortOutputStreamTest.MaximumMessageSize
+[2026-12-12 15:41:16.017] [error] [OutputMessage.cpp:23] [31mserialization error[m    | buffer: 
+0000: 01 01 01 00 AA BB CC DD 07 01 F5 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0020: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0040: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0060: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00A0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00C0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00E0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0120: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0140: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0160: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01A0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01C0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+01E0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[       OK ] BestEffortOutputStreamTest.MaximumMessageSize (0 ms)
+[----------] 2 tests from BestEffortOutputStreamTest (0 ms total)
+
+[----------] 7 tests from ReliableOutputStreamTest
+[ RUN      ] ReliableOutputStreamTest.StreamCapacity
+[       OK ] ReliableOutputStreamTest.StreamCapacity (541 ms)
+[ RUN      ] ReliableOutputStreamTest.MaximumMessageSize
+[       OK ] ReliableOutputStreamTest.MaximumMessageSize (0 ms)
+[ RUN      ] ReliableOutputStreamTest.Fragmentation
+[       OK ] ReliableOutputStreamTest.Fragmentation (0 ms)
+[ RUN      ] ReliableOutputStreamTest.InitialCondition
+[       OK ] ReliableOutputStreamTest.InitialCondition (0 ms)
+[ RUN      ] ReliableOutputStreamTest.PushMessages
+[       OK ] ReliableOutputStreamTest.PushMessages (0 ms)
+[ RUN      ] ReliableOutputStreamTest.GetMessages
+[       OK ] ReliableOutputStreamTest.GetMessages (0 ms)
+[ RUN      ] ReliableOutputStreamTest.UpdateFromAcknack
+[       OK ] ReliableOutputStreamTest.UpdateFromAcknack (0 ms)
+[----------] 7 tests from ReliableOutputStreamTest (541 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 3 test suites ran. (542 ms total)
+[  PASSED  ] 11 tests.
+=== PROGRAM PASSED test-output-stream
+=== RUN PROGRAM ced-middleware-unit-tests
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from CedMiddlewareUnitTests
+[ RUN      ] CedMiddlewareUnitTests.CreateParticipantByRef
+[       OK ] CedMiddlewareUnitTests.CreateParticipantByRef (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateParticipantByXml
+[       OK ] CedMiddlewareUnitTests.CreateParticipantByXml (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeleteParticipant
+[       OK ] CedMiddlewareUnitTests.DeleteParticipant (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateTopicByRef
+[       OK ] CedMiddlewareUnitTests.CreateTopicByRef (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateTopicByXML
+[       OK ] CedMiddlewareUnitTests.CreateTopicByXML (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeleteTopic
+[       OK ] CedMiddlewareUnitTests.DeleteTopic (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreatePublisherByXML
+[       OK ] CedMiddlewareUnitTests.CreatePublisherByXML (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeletePublisher
+[       OK ] CedMiddlewareUnitTests.DeletePublisher (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateSubscriberByXML
+[       OK ] CedMiddlewareUnitTests.CreateSubscriberByXML (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeleteSubscriber
+[       OK ] CedMiddlewareUnitTests.DeleteSubscriber (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateDataWriterByRef
+[       OK ] CedMiddlewareUnitTests.CreateDataWriterByRef (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateDataWriterByXML
+[       OK ] CedMiddlewareUnitTests.CreateDataWriterByXML (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeleteDataWriter
+[       OK ] CedMiddlewareUnitTests.DeleteDataWriter (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateDataReaderByRef
+[       OK ] CedMiddlewareUnitTests.CreateDataReaderByRef (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.CreateDataReaderByXML
+[       OK ] CedMiddlewareUnitTests.CreateDataReaderByXML (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.DeleteDataReader
+[       OK ] CedMiddlewareUnitTests.DeleteDataReader (0 ms)
+[ RUN      ] CedMiddlewareUnitTests.WriteReadData
+[       OK ] CedMiddlewareUnitTests.WriteReadData (209 ms)
+[----------] 17 tests from CedMiddlewareUnitTests (210 ms total)
+
+[----------] Global test environment tear-down
+[==========] 17 tests from 1 test suite ran. (210 ms total)
+[  PASSED  ] 17 tests.
+=== PROGRAM PASSED ced-middleware-unit-tests
+=== RUN PROGRAM test-root
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from RootTests
+[ RUN      ] RootTests.CreateClientOk
+[35m[1797090076.785016][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[       OK ] RootTests.CreateClientOk (0 ms)
+[ RUN      ] RootTests.CreateClientBadCookie
+[35m[1797090076.785411][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [31minvalid cookie[m         | client_key: 0xF1F2F3F4
+[       OK ] RootTests.CreateClientBadCookie (0 ms)
+[ RUN      ] RootTests.CreateClientCompatibleVersion
+[35m[1797090076.785454][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[       OK ] RootTests.CreateClientCompatibleVersion (0 ms)
+[ RUN      ] RootTests.CreateClientIncompatibleVersion
+[35m[1797090076.785493][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [31mincompatible version[m   | client_key: 0xF1F2F3F4
+[       OK ] RootTests.CreateClientIncompatibleVersion (0 ms)
+[ RUN      ] RootTests.DeleteExistingClient
+[35m[1797090076.785542][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090076.785562][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [32mdelete[m                 | client_key: 0xF1F2F3F4
+[       OK ] RootTests.DeleteExistingClient (0 ms)
+[ RUN      ] RootTests.DeleteOnEmptyAgent
+[35m[1797090076.785624][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [31munknown client[m         | client_key: 0xF1F2F3F4
+[       OK ] RootTests.DeleteOnEmptyAgent (0 ms)
+[ RUN      ] RootTests.DeleteNoExistingClient
+[35m[1797090076.785734][m info     | [34mRoot.cpp          [m | [37mcreate_client           [m | [32mcreate[m                 | client_key: 0xF1F2F3F4, session_id: 0x00
+[35m[1797090076.785759][m info     | [34mRoot.cpp          [m | [37mdelete_client           [m | [31munknown client[m         | client_key: 0xFAFBFCFD
+[       OK ] RootTests.DeleteNoExistingClient (0 ms)
+[----------] 7 tests from RootTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 7 tests.
+=== PROGRAM PASSED test-root
+=== RUN PROGRAM test-baud-rate-conversion
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from BaudRateTableUnitTests
+[ RUN      ] BaudRateTableUnitTests.CreateClientOk
+Warning: Custom baud rate set to: 230400
+Warning: Custom baud rate set to: 460800
+Warning: Custom baud rate set to: 500000
+Warning: Custom baud rate set to: 576000
+Warning: Custom baud rate set to: 921600
+Warning: Custom baud rate set to: 1000000
+Warning: Custom baud rate set to: 1152000
+Warning: Custom baud rate set to: 1500000
+Warning: Custom baud rate set to: 2000000
+Warning: Custom baud rate set to: 2500000
+Warning: Custom baud rate set to: 3000000
+Warning: Custom baud rate set to: 3500000
+Warning: Custom baud rate set to: 4000000
+Warning: Custom baud rate set to: 11
+[       OK ] BaudRateTableUnitTests.CreateClientOk (0 ms)
+[----------] 1 test from BaudRateTableUnitTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+=== PROGRAM PASSED test-baud-rate-conversion
+=== RUN PROGRAM test-xrce-types
+[==========] Running 9 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 9 tests from SerializerDeserializerTests
+[ RUN      ] SerializerDeserializerTests.MessageHeader
+[       OK ] SerializerDeserializerTests.MessageHeader (0 ms)
+[ RUN      ] SerializerDeserializerTests.SubmessageHeader
+[       OK ] SerializerDeserializerTests.SubmessageHeader (0 ms)
+[ RUN      ] SerializerDeserializerTests.CreateSubMessage
+[       OK ] SerializerDeserializerTests.CreateSubMessage (0 ms)
+[ RUN      ] SerializerDeserializerTests.ResourceStatusSubmessage
+[       OK ] SerializerDeserializerTests.ResourceStatusSubmessage (0 ms)
+[ RUN      ] SerializerDeserializerTests.ReadDataSubmessageNoFilter
+[       OK ] SerializerDeserializerTests.ReadDataSubmessageNoFilter (0 ms)
+[ RUN      ] SerializerDeserializerTests.ReadDataSubmessageFilter
+[       OK ] SerializerDeserializerTests.ReadDataSubmessageFilter (0 ms)
+[ RUN      ] SerializerDeserializerTests.WriteDataSubmessage
+[       OK ] SerializerDeserializerTests.WriteDataSubmessage (0 ms)
+[ RUN      ] SerializerDeserializerTests.DataSubmessage
+[       OK ] SerializerDeserializerTests.DataSubmessage (0 ms)
+[ RUN      ] SerializerDeserializerTests.DeleteSubmessage
+[       OK ] SerializerDeserializerTests.DeleteSubmessage (0 ms)
+[----------] 9 tests from SerializerDeserializerTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 9 tests.
+=== PROGRAM PASSED test-xrce-types
+=== RUN PROGRAM test-seq-num
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from SeqNumUnitTests
+[ RUN      ] SeqNumUnitTests.AdditionOperations
+[       OK ] SeqNumUnitTests.AdditionOperations (0 ms)
+[ RUN      ] SeqNumUnitTests.ComparisonOperations
+[       OK ] SeqNumUnitTests.ComparisonOperations (0 ms)
+[----------] 2 tests from SeqNumUnitTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 2 tests.
+=== PROGRAM PASSED test-seq-num
+=== RUN PROGRAM test-token-bucket
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from TokenBucketTest
+[ RUN      ] TokenBucketTest.initial_condition
+[       OK ] TokenBucketTest.initial_condition (0 ms)
+[ RUN      ] TokenBucketTest.capacity
+[       OK ] TokenBucketTest.capacity (0 ms)
+[ RUN      ] TokenBucketTest.timeout
+[       OK ] TokenBucketTest.timeout (2065 ms)
+[ RUN      ] TokenBucketTest.rate_with_full_bucket
+Testing getting 300 tokens at a rate of 100 tokens per second, reading by 50
+[       OK ] TokenBucketTest.rate_with_full_bucket (2000 ms)
+[ RUN      ] TokenBucketTest.rate_with_empty_bucket
+Testing getting 300 tokens at a rate of 100 tokens per second, reading by 50
+[       OK ] TokenBucketTest.rate_with_empty_bucket (3000 ms)
+[----------] 5 tests from TokenBucketTest (7066 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (7066 ms total)
+[  PASSED  ] 5 tests.
+=== PROGRAM PASSED test-token-bucket
+=== SUMMARY agent: 10 programs passed, 0 failed
