@@ -1,91 +1,78 @@
-# Video script (under 3:00)
+# Video script: timed shot list (2:53)
 
-The owner records it with `docs/RECORDING-GUIDE.md`.
+The video for [ENTRY NAME], under 2:55. Each shot says what is on screen, the
+exact command typed, and the narration it carries. The times, the lines and
+the captions all come from one timing file in the recording kit, so this
+list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
 
-- **Screen:** two terminals, nothing else; no third-party logos.
-- **Narration:** in plain words, read from the "Say" lines.
-- **Commands:** each one is a `scripts/demo.sh` step, so every shot shows one
-  short command.
-- **Times:** targets. The edit keeps the total under 3:00.
+- **Screen:** two terminals (A and B, Git Bash in the repository) and a text
+  editor showing a file. Nothing else; no logos.
+- **Commands:** each is one `scripts/demo.sh` step. The whole sequence runs
+  start to end, with the guide's pauses, in `scripts/demo-check.sh`; its last
+  run is `results/qnx/demo.log`.
+- **The reader in Terminal B** is `tools/dds_echo.cpp`, a Fast-DDS reader on
+  QNX of the exact ROS 2 topic name and type. The boxes marked
+  **[ROS 2 TOOL]** say what changes if a standard ROS 2 tool
+  (`ros2 topic echo`) is approved and installed.
+- **Live failure and recovery:** shot S5 kills the Agent and then the bridge
+  with `kill -9` on QNX and shows both come back.
 
-## 0:00 to 0:20: the problem
+| Time | Shot | On screen | Narration |
+|---|---|---|---|
+| 0:00 to 0:04 | Intro card | [ENTRY NAME]; "micro-ROS's bridge, ported to QNX, with a plain write() into ROS 2"; "Built on QNX OS 8.0" | (none) |
+| 0:04 to 0:20 | S1 | Editor: the README's first screen | N1, N2 |
+| 0:20 to 0:44 | S2 | Terminal A: `bash scripts/demo.sh qnx` (QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program). Then the editor: `results/qnx/agent-unit-tests.log`, its last line "10 programs passed, 0 failed" | N3, N4 |
+| 0:44 to 1:18 | S3 | Terminal A: `bash scripts/demo.sh who`. Terminal B: `bash scripts/demo.sh reader` (stays open). Terminal A: `bash scripts/demo.sh say hello from QNX`; Terminal B prints `/chatter: hello from QNX` | N5, N6, N7 |
+| 1:18 to 1:36 | S4 | Terminal A: `bash scripts/demo.sh mcu`; Terminal B prints `/mcu/temperature: ...` lines | N8 |
+| 1:36 to 2:12 | S5 | Terminal A: `bash scripts/demo.sh kill-agent` (old and new process ID), `bash scripts/demo.sh say after the Agent restart` (B prints it), `bash scripts/demo.sh kill-ros2fs`, `bash scripts/demo.sh say after the ros2fs restart` (B prints it) | N9, N10, N11 |
+| 2:12 to 2:39 | S6 | Editor: `results/qnx/trace/summary.log` (ros2fs thread 1, loaded run), then `results/qnx/secpol.log` (the `-- ok:` lines for the refusals), then `packaging/upstream/README.md` | N12, N13, N14 |
+| 2:39 to 2:47 | S7 | Editor: the README's evidence table | N15 |
+| 2:47 to 2:53 | Outro card | [ENTRY NAME]; "Every claim has a test or a log from QNX in the repository."; "Built on QNX OS 8.0" | N16 |
 
-**Show:** the README's first screen.
+**[ROS 2 TOOL] in S3, S4 and S5:** Terminal B would run
+`ros2 topic echo /chatter std_msgs/msg/String` (and, for S4,
+`ros2 topic echo /mcu/temperature std_msgs/msg/Float32`) in WSL with ROS 2
+Jazzy, reading the VM over the virtual network. Before it replaces the
+Fast-DDS reader, it has to be run and logged like every other claim. The
+narration stays the same either way.
 
-**Say:** "A robot is more than its main computer. Its motor drivers and
-sensor boards are microcontrollers, and micro-ROS is how they join ROS 2. QNX
-runs ROS 2 Jazzy, but not micro-ROS's bridge, the Agent. So we ported it."
+## The lines
 
-## 0:20 to 0:45: the port, checked by its own tests
+The owner's voice, one breath each; the word count is of the words as spoken.
+Captions show the same words as written (`/dev/ros2`, `kill -9`).
 
-**Show:** `results/qnx/agent-unit-tests.log`, scrolled to the end:
-"SUMMARY agent: 10 programs passed, 0 failed". Then the first line:
-`QNX qnxvm-c 8.0.0`.
+| Line | Time | Words | Line |
+|---|---|---|---|
+| N1 | 0:05 to 0:12 | 17 | A robot is more than its main computer. Its motor drivers and sensor boards are small microcontrollers. |
+| N2 | 0:12 to 0:19 | 18 | micro-ROS is how they join ROS 2, through a bridge called the Agent. QNX did not have it. |
+| N3 | 0:21 to 0:31 | 21 | So we ported it: the Agent and its client, the versions micro-ROS Jazzy uses, built with QNX's own toolchain and Fast-DDS. |
+| N4 | 0:32 to 0:43 | 21 | Here is QNX 8.0 in a virtual machine. The Agent's own test suite runs on it, and all ten programs pass. |
+| N5 | 0:45 to 0:54 | 15 | SLM starts everything: the two Agents as one user, and our bridge, ros2fs, as another. |
+| N6 | 0:55 to 1:05 | 21 | Now a plain shell echo into /dev/ros2/chatter. It comes out on the ROS 2 topic chatter. |
+| N7 | 1:06 to 1:17 | 24 | The thread that answers the write only copies it and replies. The network is another thread's job, so the writer never waits on it. |
+| N8 | 1:19 to 1:35 | 26 | This is a simulated sensor board on the VM's serial port, talking to the Agent the way micro-ROS firmware does. Its readings arrive on ROS 2. |
+| N9 | 1:37 to 1:48 | 22 | Now kill the Agent with kill -9. SLM starts a new one, and the bridge opens a new session by itself. |
+| N10 | 1:50 to 1:58 | 6 | The next message still gets through. |
+| N11 | 2:00 to 2:11 | 16 | Now kill the bridge itself. SLM brings /dev/ros2 back, and writing works again. |
+| N12 | 2:13 to 2:24 | 25 | With the Agent dead and every CPU busy, a kernel trace shows the thread that answers writes only receives and runs, at the writer's priority. |
+| N13 | 2:25 to 2:32 | 17 | A security policy keeps the Agents away from /dev/ros2. Same user, wrong type, refused. |
+| N14 | 2:33 to 2:38 | 11 | Valgrind found an upstream bug. Every patch is drafted for upstream. |
+| N15 | 2:39 to 2:46 | 17 | Every claim here has a log from QNX in the repository, and there is a tested codelab. |
+| N16 | 2:48 to 2:52 | 5 | [ENTRY NAME]. Built on QNX. |
 
-**Say:** "This is eProsima's Agent and Client, the exact versions micro-ROS
-Jazzy uses, built with QNX's own recipes and QNX's own Fast-DDS. The Agent's
-own test suite runs on QNX 8.0: all ten programs pass. Every patch is small,
-and drafted as a pull request back to eProsima."
+## Where each line's claim is shown
 
-## 0:45 to 1:20: a plain write becomes a ROS 2 message
-
-**Show:**
-
-- **Terminal A:** `scripts/demo.sh who`; the Agents and ros2fs, started by
-  SLM: the Agents as user 1000, ros2fs as user1 (1001).
-- **Terminal B:** `scripts/demo.sh reader`, which stays open.
-- **Terminal A:** `scripts/demo.sh say hello from QNX`. Terminal B prints
-  `/chatter: hello from QNX`.
-
-**Say:** "We added a QNX-native way in. A resource manager serves
-/dev/ros2, so any process allowed to write there, even a shell echo, publishes
-to a ROS 2 topic with a plain write. The thread that answers a write only copies it and replies.
-The network is someone else's job, so a real-time writer never waits on the
-network."
-
-## 1:20 to 1:40: a microcontroller on a serial line
-
-**Show:** Terminal A, `scripts/demo.sh mcu`. Terminal B prints
-`/mcu/temperature: 41.00`, `41.15`, and so on.
-
-**Say:** "Here is a simulated motor driver on the VM's serial port, speaking
-XRCE-DDS like real firmware. QNX's serial driver and the Agent's serial
-transport, which we fixed for QNX's termios, put its temperature on ROS 2."
-
-## 1:40 to 2:15: kill it, and watch it come back
-
-**Show:**
-
-- **Terminal A:** `scripts/demo.sh kill-agent`, which prints the old and new
-  process IDs. Then `scripts/demo.sh say after the Agent restart`; Terminal B
-  prints it.
-- **Terminal A:** `scripts/demo.sh kill-ros2fs`, then
-  `scripts/demo.sh say after the ros2fs restart`; Terminal B prints it.
-
-**Say:** "kill -9 the Agent. QNX's System Launch and Monitor restarts it, and
-the bridge opens a new session by itself. Now kill the bridge. SLM brings
-/dev/ros2 back, and the next write goes through."
-
-## 2:15 to 2:45: the evidence
-
-**Show:**
-
-- `results/qnx/trace/summary.log`, the `ros2fs` thread 1 lines: RECEIVE,
-  RUNNING, READY at priority 60.
-- Then `results/qnx/secpol.log`, the `-- ok:` lines for the refusals.
-- Then `packaging/upstream/README.md`.
-
-**Say:** "A kernel trace shows it: with the Agent dead and every CPU busy,
-the thread that answers writes only receives and runs, at the writer's
-priority. A QNX security policy, on a second image, keeps the network-facing
-Agents away from /dev/ros2: same user as a writer, wrong type, refused.
-Valgrind on QNX found an upstream bug, which our patch fixes, and the
-patches and packaging are drafted for upstream."
-
-## 2:45 to 2:58: close
-
-**Show:** the README's evidence table.
-
-**Say:** "micro-ROS's bridge, on QNX 8.0. Every claim in the evidence table
-has a log in this repository, and there is a tested codelab on writing a resource manager
-that never makes its clients wait on slow work."
+| Line | Where |
+|---|---|
+| N2 | The searches recorded in DECISIONS.md D1 (December 12, 2026) |
+| N3 | `scripts/deps.sh`, `scripts/xrce.sh`, DECISIONS.md D2 and D3 |
+| N4 | `results/qnx/agent-unit-tests.log`; the qnx step in `results/qnx/demo.log` |
+| N5 | `results/qnx/demo.log`, `results/qnx/slm.log` (users 1000 and 1001) |
+| N6 | `results/qnx/demo.log`, `results/qnx/e2e.log` |
+| N7 | `results/qnx/trace/summary.log`; DECISIONS.md D9 |
+| N8 | `results/qnx/demo.log` (50 of 50 readings), `results/qnx/e2e.log` |
+| N9 to N11 | `results/qnx/demo.log`, `results/qnx/slm.log` |
+| N12 | `results/qnx/trace/summary.log` (the loaded run, checked by `scripts/trace.sh`) |
+| N13 | `results/qnx/secpol.log` |
+| N14 | `results/qnx/valgrind_unpatched.log`, `packaging/upstream/` |
+| N15 | `results/check-all-summary.log`, `results/qnx/codelab.log` |

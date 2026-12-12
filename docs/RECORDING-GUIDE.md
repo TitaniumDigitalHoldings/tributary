@@ -37,20 +37,25 @@ CT): it runs a VM.
 
 | Time | Window | Type | What appears | Runs for |
 |---|---|---|---|---|
-| 0:00 | editor | (README) | the first screen | |
-| 0:20 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
-| 0:45 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
-| 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open | keep open |
-| 1:00 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
-| 1:20 | A | `bash scripts/demo.sh mcu` | A: 50 readings; B: `/mcu/temperature: ...` lines | 6 s |
-| 1:40 | A | `bash scripts/demo.sh kill-agent` | `kill -9 <pid>`, then "SLM restarted it: <new pid>" | 4 s |
+| 0:04 | editor | (README) | the first screen | |
+| 0:20 | A | `bash scripts/demo.sh qnx` | QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program | 3 s |
+| 0:32 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
+| 0:44 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
+| 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open [ROS 2 TOOL] | keep open |
+| 0:55 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
+| 1:18 | A | `bash scripts/demo.sh mcu` | A: 50 readings; B: `/mcu/temperature: ...` lines | 6 s |
+| 1:36 | A | `bash scripts/demo.sh kill-agent` | `kill -9 <pid>`, then "SLM restarted it: <new pid>" | 4 s |
 | 1:50 | A | `bash scripts/demo.sh say after the Agent restart` | B prints it | 2 s |
-| 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `.status` | 4 s |
+| 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `/dev/ros2` listed | 4 s |
 | 2:08 | A | `bash scripts/demo.sh say after the ros2fs restart` | B prints it | 2 s |
-| 2:15 | editor | (`results/qnx/trace/summary.log`) | the loaded run, `ros2fs` thread 1 | |
+| 2:12 | editor | (`results/qnx/trace/summary.log`) | the loaded run, `ros2fs` thread 1 | |
 | 2:25 | editor | (`results/qnx/secpol.log`) | the `-- ok:` lines for the refusals | |
-| 2:35 | editor | (`packaging/upstream/README.md`) | the drafted pull requests | |
-| 2:45 | editor | (README) | the evidence table | |
+| 2:33 | editor | (`packaging/upstream/README.md`) | the drafted pull requests | |
+| 2:39 | editor | (README) | the evidence table | |
+
+The times are where each shot sits in the final cut (`docs/VIDEO-SCRIPT.md`);
+the recording itself can run longer, since the edit cuts each shot to its
+slot. **[ROS 2 TOOL]:** see `docs/VIDEO-SCRIPT.md`.
 
 - **Wait a beat after a restart:** after `kill-agent`, give the bridge about 3
   seconds before the next `say`, because it reopens its session first.
