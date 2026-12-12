@@ -170,6 +170,12 @@ Agent stops answering are counted as lost, not retried.
   publisher and data writer, using `UXR_REPLACE`.
 - Writes made while the Agent is down wait in the queue, and are published
   after the new session opens (proved in `results/qnx/e2e.log`).
+- Each run of ros2fs uses its own session key: "R2" plus its process ID.
+  - Why: with one fixed key, a ros2fs restarted by SLM reached the Agent and
+    its messages were confirmed, but a reader that had matched the first run
+    never got them.
+  - What a new key costs: the old client's entities stay in the Agent until
+    its client dead time (30 s by default) runs out.
 
 ## D11. UDP on the loopback between ros2fs and the Agent
 
@@ -192,3 +198,67 @@ Trade-off: two copies through the network stack on the same machine.
   data is on the ROS 2 wire. It is not `ros2 topic echo`. A standard ROS 2
   tool needs either QNX's ros2-jazzy package, which is not publicly
   downloadable, or a ROS 2 install on the host, which is the owner's call.
+
+## D14. SLM, and who runs as whom
+
+`qnx/slm-micro-ros.xml` runs the bridge under QNX's System Launch and
+Monitor:
+
+- **Start order:** both Agents first, then ros2fs, which SLM waits for until
+  `/dev/ros2` exists.
+- **Repair:** every component is restarted if it dies, at most 10 times a
+  minute (`slm -R 10/min`). ros2fs depends on the UDP Agent "stateless", so
+  restarting the Agent leaves ros2fs running; it reopens its own session
+  (D10). Proved with `kill -9` in `results/qnx/slm.log`.
+- **Agents run as qnxuser (1000):** they read untrusted bytes from the network
+  and the serial line, and need no privileges (port 8888 is above 1024,
+  `/dev/ser2` is world-writable in this image).
+- **ros2fs starts as root and gives it up:** registering a path under `/dev`
+  needs root; after `resmgr_attach` it switches to qnxuser (`-U 1000:1000`).
+  Its topics are world-writable in this setup (`-m 0222`), matching "any QNX
+  process can publish". The default mode stays 0220.
+
+**Finding: Fast-DDS shared memory across users.**
+
+- On this QNX image, a Fast-DDS participant running as a non-root user cannot
+  create its shared-memory segments ("couldn't generate segment_name"). It
+  falls back to UDP.
+- In our tests, a reader running as root kept receiving from the non-root
+  Agent until ros2fs was restarted, then got nothing more.
+- The same reader running as qnxuser received everything.
+- We did not find the root cause. The rule we follow: every DDS program that
+  talks to the Agents runs as the same user. The Agents' participants use
+  UDP only (`qnx/fastdds-udp-only.xml`).
+- A production system would set up Fast-DDS for several users, or use one
+  service account for all ROS 2 programs.
+
+Not done: a QNX security policy (secpol) for these programs. Rooms A and B
+show secpol on their entries; here the user split above is the confinement.
+Candidate for later.
+
+## D15. What the checkers cover, and where they stop
+
+- **On QNX:**
+  - our unit tests and the integration test pass plain, under UBSan (no
+    reports) and under Valgrind (0 errors, 0 bytes lost);
+  - Valgrind also found a real upstream bug: the Client sent a few
+    uninitialised stack bytes in every entity creation and ping. CDR
+    alignment skips bytes without writing them. Client patch 0004 zeroes
+    those buffers.
+- **ASan on QNX** needs at least 3 GiB of RAM, so the VM has 4 GiB, and ASLR
+  off (`on -ad`). Under it:
+  - the single-threaded unit tests pass;
+  - the test that starts a second thread, and ros2fs itself, stop inside
+    ASan's own runtime ("nested bug in the same thread"). Rooms A and B saw
+    the same.
+  - ASan coverage of the portable code comes from the host run instead.
+- **On the host (WSL, clang 18):**
+  - clang-format, clang-tidy (the QNX-only files with clang's QNX target and
+    the SDP's headers), cppcheck;
+  - unit tests under ASan and UBSan;
+  - libFuzzer on the topic-name parser and the queue, 60 s per target.
+- **One earlier Valgrind run** on QNX reported 21 uninitialised-byte errors
+  from one place on the publisher thread's stack, right after patch 0004.
+  The next three runs, with origin tracking, reported 0. We did not
+  reproduce it, and say so here rather than drop it.
+
