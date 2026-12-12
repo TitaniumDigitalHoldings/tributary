@@ -80,7 +80,6 @@ static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *h
 {
     const char *path = msg->connect.path;
     int index;
-    int status;
 
     (void)handle;
     if (path[0] == '\0') {
@@ -98,6 +97,8 @@ static int ros2fs_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *h
     }
     index = ros2fs_topics_find(&topics, path);
     if (index < 0) {
+        int status;
+
         /* Only an open for writing, by a client allowed to write, adds a
          * topic: stat() and refused opens never take a slot. */
         if ((msg->connect.ioflag & _IO_FLAG_WR) == 0) {

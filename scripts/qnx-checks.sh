@@ -115,20 +115,32 @@ check_valgrind() {
     header "Valgrind memcheck (release build with debug info)"
     t "cd $D/release; export LD_LIBRARY_PATH=$D/lib; echo '-- unit tests under Valgrind'
 $VG ./ros2fs_unit_tests > /tmp/chk-vg-unit.log 2>&1; echo \"exit \$?\"
-grep -E 'PASSED|FAILED|ERROR SUMMARY|definitely lost|indirectly lost' /tmp/chk-vg-unit.log"
+grep -E 'PASSED|FAILED|ERROR SUMMARY|definitely lost|indirectly lost|no leaks are possible' /tmp/chk-vg-unit.log"
     scenario release "$VG"
   } 2>&1 | tee "$RESULTS/valgrind.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit)|ERROR SUMMARY|definitely lost'
   {
     # Two runs (unit tests, ros2fs), each with its own process ID; with -s
     # Valgrind prints each run's summary twice.
-    runs="$(grep -oE '^==[0-9]+== ERROR SUMMARY: 0 errors' "$RESULTS/valgrind.log" | cut -d= -f3 | sort -u | wc -l)"
-    if [ "$runs" -eq 2 ] && ! grep -E 'ERROR SUMMARY: [1-9]' "$RESULTS/valgrind.log" >/dev/null; then
+    runs="$(grep -oE '^==[0-9]+== ERROR SUMMARY: [0-9]+ errors' "$RESULTS/valgrind.log" | cut -d= -f3 | sort -u | wc -l)"
+    if [ "$runs" -ne 2 ]; then
+      echo "-- FAIL: expected 2 Valgrind runs, found $runs"
+      failed=1
+    elif ! grep -E 'ERROR SUMMARY: [1-9]' "$RESULTS/valgrind.log" >/dev/null; then
       echo "-- ok: Valgrind reports 0 errors for the unit tests and for ros2fs"
+    elif python -X utf8 "$ROOT/tools/vg_classify.py" "$RESULTS/valgrind.log"; then
+      # Each report is listed above, and stays in the log (DECISIONS.md D15).
+      echo "-- ok: Valgrind reports nothing in our code; every report is QNX libc's poll() (D15)"
     else
       echo "-- FAIL: Valgrind reported errors"
       failed=1
     fi
-    require "$RESULTS/valgrind.log" 'definitely lost: 0 bytes' "no memory definitely lost"
+    if grep -E 'definitely lost: [1-9]' "$RESULTS/valgrind.log" >/dev/null ||
+      [ "$(grep -cE 'definitely lost: 0 bytes|no leaks are possible' "$RESULTS/valgrind.log")" -lt 2 ]; then
+      echo "-- FAIL: memory definitely lost, or a leak summary missing"
+      failed=1
+    else
+      echo "-- ok: no memory definitely lost, in either run"
+    fi
     integration_passed "$RESULTS/valgrind.log"
   } | tee -a "$RESULTS/valgrind.log"
 }

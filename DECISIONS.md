@@ -332,7 +332,8 @@ later.
 
 - **On QNX:**
   - our unit tests and the integration test pass plain, under UBSan (no
-    reports) and under Valgrind (0 errors, 0 bytes lost);
+    reports) and under Valgrind (nothing reported in our code, 0 bytes
+    definitely lost; see the QNX libc note below);
   - Valgrind also found a real upstream bug: the Client sent a few
     uninitialised stack bytes in every entity creation and ping. CDR
     alignment skips bytes without writing them. Client patch 0004 zeroes
@@ -353,10 +354,28 @@ later.
     the SDP's headers), cppcheck;
   - unit tests under ASan and UBSan;
   - libFuzzer on the topic-name parser and the queue, 60 s per target.
+- **Reports from QNX libc's `poll()`.** Some Valgrind runs of ros2fs report
+  "Syscall param MsgSendv(siov[0]) points to uninitialised byte(s)" on the
+  publisher thread, with the bytes "created by a stack allocation" in
+  libc's `_poll`. The full check run at 6c2e096 had 3; other runs had 0.
+  The verdict lines in `results/qnx/valgrind.log` say which case the
+  recorded run is.
+  - Why it is not ours: the bytes are on `_poll`'s own stack frame, and that
+    frame exists only while `poll()` runs on that thread. The XRCE UDP
+    transport calls `poll()` to wait for the Agent.
+  - QNX's own suppression file has this exact case (`_poll_param`:
+    `MsgSendv(siov[0])` called from `_poll`), and it suppressed 19 of them
+    in the same run. In the 3 it missed, Valgrind's stack stops at
+    `MsgSendv` (an assembly routine), so the `_poll` frame the suppression
+    needs is not there.
+  - `tools/vg_classify.py` accepts only that case, by its message and its
+    origin, and the check fails on anything else. The reports stay in the
+    log.
 - **One earlier Valgrind run** on QNX reported 21 uninitialised-byte errors
   from one place on the publisher thread's stack, right after patch 0004.
-  The next three runs, with origin tracking, reported 0. We did not
-  reproduce it, and say so here rather than drop it.
+  The next three runs, with origin tracking, reported 0. Its log was not
+  kept. It was most likely the `poll()` case above, but that is not
+  proven.
 
 
 ## D16. The name (the owner picks)
