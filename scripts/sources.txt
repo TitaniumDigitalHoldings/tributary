@@ -8,3 +8,4 @@ spdlog.tar.gz https://github.com/gabime/spdlog/archive/eb3220622e73a4889eee355ff
 googletest.tar.gz https://github.com/qnx-ports/googletest/archive/989d25b8dbeefe942aef4560575c461ec95bec70.tar.gz
 Micro-XRCE-DDS-Agent.tar.gz https://github.com/eProsima/Micro-XRCE-DDS-Agent/archive/73622810d984349b80bbac0ef55fc0b694d62222.tar.gz
 Micro-XRCE-DDS-Client.tar.gz https://github.com/eProsima/Micro-XRCE-DDS-Client/archive/d44dc3fa0c488376e34d26ed92853f1c66dcb670.tar.gz
+Micro-CDR.tar.gz https://github.com/eProsima/Micro-CDR/archive/3d1b17703c7cf4f22def2910bc845bdb5152d7b5.tar.gz
