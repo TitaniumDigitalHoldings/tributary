@@ -1,11 +1,9 @@
 # Devpost submission text
 
-For the owner to paste. Fields in square brackets are filled when the name is
-chosen (Tributary, Feedthrough or Spurline, DECISIONS.md D16; one command,
-`name.py` in the recording kit) or when the repository and the video are
-public.
+For the owner to paste. The name is Tributary (DECISIONS.md D16). Fields in
+square brackets are filled when the repository and the video are public.
 
-- **Project name:** [ENTRY NAME]
+- **Project name:** Tributary
 - **Tagline:** micro-ROS's bridge on QNX 8.0: microcontrollers, and any QNX
   process, on ROS 2.
 - **Category:** Open-Source Contribution & Ports
@@ -26,7 +24,7 @@ public.
 
 **Video timestamps** (for the description):
 
-- 0:00 [ENTRY NAME]
+- 0:00 Tributary
 - 0:04 Why a robot needs micro-ROS's bridge
 - 0:20 QNX 8.0, the toolchain, and the Agent's own tests on QNX
 - 0:44 A shell echo into /dev/ros2 becomes a ROS 2 message

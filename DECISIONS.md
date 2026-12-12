@@ -448,7 +448,7 @@ would narrow it.
   proven.
 
 
-## D16. The name (the owner picks)
+## D16. The name: Tributary (the owner's pick, December 12, 2026)
 
 Three working names. None uses "QNX", "ROS" (a trademark of Open Robotics)
 or "micro-ROS" as the whole name. A quick web knockout was run on December
@@ -467,8 +467,10 @@ or "micro-ROS" as the whole name. A quick web knockout was run on December
 - **Spurline.** A spur line joins a railway's main line.
   - Knockout: no software product found by that name.
 
-Room C's lean: Tributary. It says what the bridge does without a technical
-word.
+Room C's lean was Tributary: it says what the bridge does without a
+technical word. **Decision:** the owner named the entry Tributary on December
+12, 2026. The quick knockout above is still not a legal search; a USPTO
+search comes before going public.
 
 ## D17. A security policy, generated from the scenario and enforced
 

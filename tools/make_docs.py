@@ -12,7 +12,8 @@
 Everything comes from files in this repository; nothing is typed in twice.
 The PDFs are printed by Chrome headless, locally, with a throwaway profile.
 
-Usage: python tools/make_docs.py [--name "Entry Name"]   (default "[ENTRY NAME]")
+Usage: python tools/make_docs.py [--name "Entry Name"]   (default: the name in
+README.md's title, "Tributary")
 """
 from __future__ import annotations
 
@@ -274,7 +275,8 @@ def print_pdf(body: str, title: str, out: Path) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--name", default="[ENTRY NAME]")
+    title = (ROOT / "README.md").read_text(encoding="utf-8").split("\n", 1)[0]
+    parser.add_argument("--name", default=title[2:].split(":", 1)[0].strip() if ":" in title else "[ENTRY NAME]")
     args = parser.parse_args()
     pages = print_pdf(tutorial(args.name), f"{args.name} codelab", DOCS / "TUTORIAL.pdf")
     print(f"make_docs.py: docs/TUTORIAL.pdf, {pages} pages")

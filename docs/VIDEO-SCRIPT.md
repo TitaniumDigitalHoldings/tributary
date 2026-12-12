@@ -1,6 +1,6 @@
 # Video script: timed shot list (2:53)
 
-The video for [ENTRY NAME], under 2:55. Each shot says what is on screen, the
+The video for Tributary, under 2:55. Each shot says what is on screen, the
 exact command typed, and the narration it carries. The times, the lines and
 the captions all come from one timing file in the recording kit, so this
 list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
@@ -19,7 +19,7 @@ list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
 
 | Time | Shot | On screen | Narration |
 |---|---|---|---|
-| 0:00 to 0:04 | Intro card | [ENTRY NAME]; "micro-ROS's bridge, ported to QNX, with a plain write() into ROS 2"; "Built on QNX OS 8.0" | (none) |
+| 0:00 to 0:04 | Intro card | Tributary; "micro-ROS's bridge, ported to QNX, with a plain write() into ROS 2"; "Built on QNX OS 8.0" | (none) |
 | 0:04 to 0:20 | S1 | Editor: the README's first screen | N1, N2 |
 | 0:20 to 0:44 | S2 | Terminal A: `bash scripts/demo.sh qnx` (QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program), on screen until about 0:36. Then the editor: `results/qnx/agent-unit-tests.log`, its last line "10 programs passed, 0 failed" | N3, N4 |
 | 0:44 to 1:18 | S3 | Terminal A: `bash scripts/demo.sh who`. Terminal B: `bash scripts/demo.sh reader` (stays open). Terminal A: `bash scripts/demo.sh say hello from QNX`; Terminal B prints `/chatter: hello from QNX` | N5, N6, N7 |
@@ -27,7 +27,7 @@ list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
 | 1:36 to 2:12 | S5 | Terminal A: `bash scripts/demo.sh kill-agent` (old and new process ID), `bash scripts/demo.sh say after the Agent restart` (B prints it), `bash scripts/demo.sh kill-ros2fs`, `bash scripts/demo.sh say after the ros2fs restart` (B prints it) | N9, N10, N11 |
 | 2:12 to 2:39 | S6 | Editor: `results/qnx/trace/summary.log` (ros2fs thread 1, loaded run) until about 2:23, then `results/qnx/secpol.log` (the `-- ok:` lines for the refusals) until about 2:33, then `packaging/upstream/README.md` | N12, N13, N14 |
 | 2:39 to 2:47 | S7 | Editor: the README's evidence table | N15 |
-| 2:47 to 2:53 | Outro card | [ENTRY NAME]; "Every claim has a test or a log in the repository."; "Built on QNX OS 8.0" | N16 |
+| 2:47 to 2:53 | Outro card | Tributary; "Every claim has a test or a log in the repository."; "Built on QNX OS 8.0" | N16 |
 
 **[ROS 2 TOOL] in S3, S4 and S5:** Terminal B would run
 `ros2 topic echo /chatter std_msgs/msg/String` (and, for S4,
@@ -58,7 +58,7 @@ Captions show the same words as written (`/dev/ros2`, `kill -9`).
 | N13 | 2:24 to 2:32 | 20 | On a second image, a security policy keeps the Agents from writing to /dev/ros2: wrong type, refused. |
 | N14 | 2:33 to 2:38 | 11 | Valgrind found an upstream bug. Every patch is drafted for upstream. |
 | N15 | 2:39 to 2:46 | 18 | Every claim here has a test or a log in the repository, and there is a tested codelab. |
-| N16 | 2:48 to 2:52 | 5 | [ENTRY NAME]. Built on QNX. |
+| N16 | 2:48 to 2:52 | 5 | Tributary. Built on QNX. |
 
 ## Where each line's claim is shown
 

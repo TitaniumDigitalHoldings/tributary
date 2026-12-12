@@ -1,6 +1,6 @@
-# micro-ROS's bridge on QNX OS 8.0
+# Tributary: micro-ROS's bridge on QNX OS 8.0
 
-*Entry name: [ENTRY NAME] (to be chosen, DECISIONS.md D16).*
+*The entry's name, chosen December 12, 2026 (DECISIONS.md D16).*
 
 A ROS 2 robot is more than its main computer. Its motor drivers, IMUs and
 sensor boards are microcontrollers. micro-ROS is how they join the ROS 2
