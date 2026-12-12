@@ -6,6 +6,9 @@
  *                             bad writes and names get the documented errno
  *   ros2fs_integration down   the Agent is stopped: the queue fills, and the
  *                             next write is refused at once with EAGAIN
+ *   ros2fs_integration noperm run as a user without write access (ros2fs's
+ *                             default mode 0220, root:root): new topics are
+ *                             refused and use up no slot
  *
  * Exit status 0 when every check passes. Each check prints one line.
  */
@@ -15,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define MSG_MAX 400
@@ -80,12 +84,12 @@ static void agent_up(void)
     big[MSG_MAX] = 'a';
     expect(write_to("/dev/ros2/chatter", big, MSG_MAX + 1) == EMSGSIZE,
            "401 bytes without a newline get EMSGSIZE");
-    expect(write_to("/dev/ros2/chatter", big, MSG_MAX + 2) == EMSGSIZE,
-           "402 bytes get EMSGSIZE");
+    expect(write_to("/dev/ros2/chatter", big, MSG_MAX + 2) == EMSGSIZE, "402 bytes get EMSGSIZE");
     expect(write_to("/dev/ros2/chatter", "a\0b", 3) == EINVAL, "a NUL byte gets EINVAL");
     expect(write_to("/dev/ros2/chatter", "", 0) == 0, "an empty write is accepted and ignored");
     expect(open_errno("/dev/ros2/bad name", O_WRONLY) == ENOENT, "a bad topic name gets ENOENT");
-    expect(open_errno("/dev/ros2/1abc", O_WRONLY) == ENOENT, "a name starting with a digit gets ENOENT");
+    expect(open_errno("/dev/ros2/1abc", O_WRONLY) == ENOENT,
+           "a name starting with a digit gets ENOENT");
     expect(open_errno("/dev/ros2/chatter", O_RDONLY) == EACCES, "reading a topic gets EACCES");
     expect(open_errno("/dev/ros2/chatter", O_RDWR) == EACCES, "read-write on a topic gets EACCES");
     expect(write_to("/dev/ros2/robot/status", "ok", 2) == 0, "a namespaced topic is accepted");
@@ -111,6 +115,48 @@ static void agent_up(void)
     expect(n > 0 && strstr(status, "agent: connected") != NULL, "the status file says connected");
 }
 
+/* The "topics:" counter from /dev/ros2/.status, or -1. */
+static int status_topics(void)
+{
+    char status[512];
+    const char *at;
+    int fd = open("/dev/ros2/.status", O_RDONLY);
+    ssize_t n;
+
+    if (fd < 0) {
+        return -1;
+    }
+    n = read(fd, status, sizeof(status) - 1);
+    (void)close(fd);
+    if (n <= 0) {
+        return -1;
+    }
+    status[n] = '\0';
+    at = strstr(status, "topics: ");
+    return at != NULL ? atoi(at + 8) : -1;
+}
+
+static void no_permission(void)
+{
+    struct stat st;
+    char path[64];
+    int before = status_topics();
+    int refused = 0;
+    int i;
+
+    expect(getuid() != 0, "this check runs as a user other than root");
+    for (i = 0; i < 20; ++i) {
+        (void)snprintf(path, sizeof(path), "/dev/ros2/np%d", i);
+        if (open_errno(path, O_WRONLY) == EACCES) {
+            ++refused;
+        }
+    }
+    expect(refused == 20, "a new topic without write access gets EACCES");
+    expect(stat("/dev/ros2/np0", &st) != 0 && errno == ENOENT,
+           "stat of a topic that does not exist gets ENOENT");
+    expect(before >= 0 && status_topics() == before, "refused opens use up no topic slot");
+}
+
 static void agent_down(void)
 {
     int fd = open("/dev/ros2/chatter", O_WRONLY);
@@ -133,21 +179,26 @@ static void agent_down(void)
     (void)printf("     %d writes accepted before the first refusal\n", accepted);
     /* One more fits if the publisher took a message off just before it saw
      * the Agent was gone (that message is then counted as lost). */
-    expect(accepted >= 1 && accepted <= QUEUE_DEPTH + 1,
+    expect(accepted >= QUEUE_DEPTH && accepted <= QUEUE_DEPTH + 1,
            "writes are accepted until the queue is full");
     expect(err == EAGAIN, "the next write is refused with EAGAIN instead of waiting");
 }
 
 int main(int argc, char **argv)
 {
-    if (argc != 2 || (strcmp(argv[1], "up") != 0 && strcmp(argv[1], "down") != 0)) {
-        (void)fprintf(stderr, "usage: %s up|down\n", argv[0]);
+    if (argc != 2) {
+        (void)fprintf(stderr, "usage: %s up|down|noperm\n", argv[0]);
         return 2;
     }
     if (strcmp(argv[1], "up") == 0) {
         agent_up();
-    } else {
+    } else if (strcmp(argv[1], "down") == 0) {
         agent_down();
+    } else if (strcmp(argv[1], "noperm") == 0) {
+        no_permission();
+    } else {
+        (void)fprintf(stderr, "usage: %s up|down|noperm\n", argv[0]);
+        return 2;
     }
     (void)printf("%s: %d failed\n", argv[1], failures);
     return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
