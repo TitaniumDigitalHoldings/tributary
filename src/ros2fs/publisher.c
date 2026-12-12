@@ -171,10 +171,12 @@ static void drop_session(struct ros2fs_publisher *p, const char *why)
     note(why);
 }
 
+/* The publisher thread's link to the Agent; one per process. */
+static struct link l;
+
 static void *publisher_main(void *arg)
 {
     struct ros2fs_publisher *p = arg;
-    static struct link l;
     unsigned idle = 0;
 
     while (!atomic_load(&p->stop)) {
@@ -254,6 +256,15 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     int rc;
 
     atomic_store(&p->stop, false);
+    /* The UDP socket is opened here, in the caller, before ros2fs gives up
+     * root, so the order is always the same: a security policy generated
+     * from one run then fits every run (DECISIONS.md D17). If it fails, the
+     * thread tries again. */
+    l.transport_open =
+        uxr_init_udp_transport(&l.transport, UXR_IPv4, p->config.agent_ip, p->config.agent_port);
+    if (!l.transport_open) {
+        note("cannot open the UDP transport; the publisher thread will retry");
+    }
     rc = pthread_attr_init(&attr);
     if (rc != 0) {
         return rc;
