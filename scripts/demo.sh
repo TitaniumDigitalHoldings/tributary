@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # The video demo, one short step per command, so each shot shows one plain
 # command (docs/RECORDING-GUIDE.md). Run from Git Bash with the VM running.
 #

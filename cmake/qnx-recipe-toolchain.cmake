@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Loads QNX's own toolchain file for a port (path in the environment variable
 # QNX_RECIPE_TOOLCHAIN, so CMake's try_compile projects see it too). QNX's
 # files are written for a Linux host; on a Windows host the SDP's tools end

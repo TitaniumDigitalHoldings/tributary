@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Runs every step of docs/CODELAB.md on this room's QNX VM, in order, and
 # records results/qnx/codelab.log. Each step prints what the codelab says the
 # reader should see; the script then checks the few things that must hold.

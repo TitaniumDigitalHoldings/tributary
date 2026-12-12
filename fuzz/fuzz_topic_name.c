@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * libFuzzer target: any byte string as a /dev/ros2 name. Checks that the
  * validator never reads past the name and that every name it accepts maps

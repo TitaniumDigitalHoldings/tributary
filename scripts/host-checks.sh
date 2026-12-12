@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # The host-side checks from RULEBOOK.md section 6, run in WSL Ubuntu-24.04
 # with its own tools (clang 18, clang-format, clang-tidy, cppcheck, gtest):
 #   1. clang-format: every file of ours matches .clang-format
@@ -6,7 +7,8 @@
 #      clang's QNX target and the SDP's headers
 #   3. cppcheck on all of our C and C++
 #   4. our unit tests built with AddressSanitizer and UBSan, and run
-#   5. two libFuzzer targets, FUZZ_SECONDS each (default 60)
+#   5. tools/vg_classify.py against the kept Valgrind log and changed copies
+#   6. two libFuzzer targets, FUZZ_SECONDS each (default 60)
 # Run from Git Bash (it re-runs itself in WSL) or inside WSL. Output goes to
 # results/host/checks.log; the script exits non-zero if any check fails.
 set -uo pipefail
@@ -22,7 +24,9 @@ source "$ROOT/scripts/stamp.sh"
 # Builds go to WSL's own disk: much faster than /mnt/c, and nothing to clean
 # in the repository.
 WORK="${HOST_CHECKS_WORK:-$HOME/micro-ros-bridge-checks}"
-SDP_INC=/mnt/c/Users/user/qnx800/target/qnx/usr/include
+# The SDP's headers, for clang-tidy on the QNX-only files. QNX_SDP_WSL is the
+# SDP folder as WSL sees it.
+SDP_INC="${QNX_SDP_WSL:-/mnt/c/Users/user/qnx800}/target/qnx/usr/include"
 LOG="$ROOT/results/host/checks.log"
 FUZZ_SECONDS="${FUZZ_SECONDS:-60}"
 mkdir -p "$ROOT/results/host" "$WORK"
@@ -84,6 +88,19 @@ sanitized_tests() {
     "$WORK/unit_tests_asan"
 }
 
+# tools/vg_classify.py (DECISIONS.md D15) on the kept log with QNX libc's
+# poll() reports, which it must accept, and on two changed copies, which it
+# must refuse: a report from our own code, and a miscounted summary.
+classifier() {
+  local kept=results/qnx/valgrind-poll-reports.log
+  python3 -I tools/vg_classify.py "$kept" &&
+    sed 's/_poll (poll.c:373/publish (publisher.c:120/' "$kept" >"$WORK/vg-ours.log" &&
+    ! python3 -I tools/vg_classify.py "$WORK/vg-ours.log" >/dev/null &&
+    sed 's/ERROR SUMMARY: 3 errors/ERROR SUMMARY: 5 errors/' "$kept" >"$WORK/vg-count.log" &&
+    ! python3 -I tools/vg_classify.py "$WORK/vg-count.log" >/dev/null &&
+    echo "accepted the kept log, refused both changed copies"
+}
+
 fuzz() {
   local flags="-fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all -g -O1 -D_POSIX_C_SOURCE=200809L"
   mkdir -p "$WORK/corpus-topic" "$WORK/corpus-msgq"
@@ -108,6 +125,7 @@ fuzz() {
   check "clang-tidy (QNX files, QNX target)" tidy_qnx
   check "cppcheck" cppcheck_all
   check "unit tests with ASan and UBSan" sanitized_tests
+  check "the Valgrind report classifier" classifier
   check "libFuzzer (${FUZZ_SECONDS} s per target)" fuzz
   if [ "$failed" -eq 0 ]; then echo "== all host checks PASS"; else echo "== some host checks FAIL"; fi
 } 2>&1 | tee "$LOG"

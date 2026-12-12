@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Probes how a FIFO behaves when a non-blocking writer fills it, to explain
  * the Client's SerialComm.FatigueTest result on QNX. POSIX says a write of at

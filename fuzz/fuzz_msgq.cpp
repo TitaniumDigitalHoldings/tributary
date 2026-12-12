@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // libFuzzer target: a random sequence of pushes and pops on the queue,
 // checked against a reference model (order, content, the full and empty
 // cases, and the size limit).

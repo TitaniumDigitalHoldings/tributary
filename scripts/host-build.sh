@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Builds the host-side pieces with WSL Ubuntu-24.04's own gcc and cmake:
 # Micro-CDR and the XRCE-DDS Client for Linux (the same pinned archives and
 # patches as the QNX build) and the simulated microcontroller, mcu_sim.

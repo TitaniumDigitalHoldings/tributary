@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // dds_echo: prints every sample on one ROS 2 topic, read straight from DDS
 // with QNX's own Fast-DDS. It checks that data reaches the ROS 2 wire (the
 // "rt/" topic name and the ROS 2 type name) when no ROS 2 install is at hand.

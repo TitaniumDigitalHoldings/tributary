@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The topics /dev/ros2 has seen, shared by the resource manager thread (which
  * adds them when a client opens a new name) and the publisher thread (which

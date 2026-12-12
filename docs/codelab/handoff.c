@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * handoff: the smallest QNX resource manager that never makes its clients
  * wait. It registers /dev/handoff. Each write() is copied into a fixed ring
@@ -7,9 +8,11 @@
  *
  *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff handoff.c
  *
- * To keep it short, the pthread calls on the statically initialised mutex and
- * condition variable are not checked: with valid, initialised objects they
- * cannot fail.
+ * To keep it short, two kinds of call are not checked (RULEBOOK.md 4.9):
+ * the pthread calls on the statically initialised mutex and condition
+ * variable, which cannot fail with valid, initialised objects, and the calls
+ * that only print to the terminal (printf, fflush), whose failure changes
+ * nothing this example shows.
  */
 #include <sys/iofunc.h>
 
@@ -141,6 +144,9 @@ int main(void)
             perror("handoff: dispatch_block");
             return EXIT_FAILURE;
         }
-        dispatch_handler(ctp);
+        if (dispatch_handler(ctp) == -1) {
+            /* The client already got an error reply; keep serving. */
+            fprintf(stderr, "handoff: dispatch_handler failed\n");
+        }
     }
 }

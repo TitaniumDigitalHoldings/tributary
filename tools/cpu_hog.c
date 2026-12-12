@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * cpu_hog: keeps one CPU busy for SECONDS seconds without making kernel
  * calls in its loop, as background load for the kernel traces

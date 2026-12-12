@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * writer_load: a high-priority writer for the kernel-trace evidence. It
  * stands in for a control loop that reports to ROS 2 through /dev/ros2:

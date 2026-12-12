@@ -131,7 +131,9 @@ test macros (`#ifdef CRTSCTS`) before OS names where that reads cleanly.
   `/dev/ros2/<name>` for writing adds the topic `/<name>`.
   - Only an open for writing by a client allowed to write takes a topic
     slot. ros2fs checks access (`iofunc_check_access`) before adding the
-    topic. A refused open, or a `stat()`, never uses one up.
+    topic, against a private copy of a topic's ownership and mode that is
+    not served at any path, so a `chmod` on a served topic cannot change the
+    check. A refused open, or a `stat()`, never uses one up.
   - Names follow a stricter subset of the ROS 2 rules: at most 63 bytes,
     no hidden names (a token starting with `_`), and no token ending in `_`.
 - Each `write()` publishes one `std_msgs/msg/String`. One trailing newline is
@@ -202,8 +204,14 @@ Agent stops answering are counted as lost, not retried.
 
 - With nothing to publish, the publisher pings the Agent about once a second.
 - When a ping or a delivery fails, it marks the session lost and keeps opening
-  a new session. Then it recreates the participant and every topic,
-  publisher and data writer, using `UXR_REPLACE`.
+  a new session. Then it recreates the participant, and the topic, publisher
+  and data writer of every topic that had been used, using `UXR_REPLACE`.
+  A topic whose re-creation fails is left for its next message, which tries
+  again; the session is not dropped for it.
+- A delivery counts as failed when the Agent has not confirmed it within
+  500 ms (`DELIVERY_TIMEOUT_MS`). An Agent that is up but slower than that
+  is treated as lost: the message is counted as lost and the session is
+  reopened.
 - Writes made while the Agent is down wait in the queue. They are published
   after the new session opens and reach the ROS 2 reader (`results/qnx/e2e.log`
   checks that all six /chatter messages arrive).
@@ -231,6 +239,9 @@ Agent stops answering are counted as lost, not retried.
     never got them.
   - What a new key costs: the old client's entities stay in the Agent until
     its client dead time (30 s by default) runs out.
+  - Limit: the key holds only the low 16 bits of the process ID. Two runs
+    whose IDs share those bits would share a key and bring the problem back;
+    it is unlikely, and `-k` sets a key by hand.
 
 ## D11. UDP on the loopback between ros2fs and the Agent
 
@@ -248,8 +259,15 @@ Trade-off: two copies through the network stack on the same machine.
   which QNX sees as `/dev/ser2`. That way the Agent's serial transport, and
   our termios patches, carry real bytes. It is built for Linux from the same
   pinned Client, with our Client patches applied (`scripts/host-build.sh`).
+- **The video's demo is checked too.** `scripts/demo-check.sh` runs
+  `scripts/demo.sh` from start to end with the pauses the recording guide
+  gives: everything under SLM, the microcontroller on the serial Agent, the
+  two kills. It needs all three /chatter lines and at least 45 of the 50
+  readings. Volatile readers can miss what a new writer sends before
+  discovery matches them, so a reading or two may not arrive; the count is in
+  `results/qnx/demo.log`.
 - **ROS 2 reader:** `tools/dds_echo.cpp` reads a ROS 2 topic straight from DDS
-  with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. It proves the
+  with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. It shows the
   data is on the ROS 2 wire. It is not `ros2 topic echo`. A standard ROS 2
   tool needs either QNX's ros2-jazzy package, which is not publicly
   downloadable, or a ROS 2 install on the host, which is the owner's call.
@@ -291,10 +309,12 @@ Monitor:
 - **Repair:** every component is restarted if it dies, at most 10 times a
   minute (`slm -R 10/min`). ros2fs depends on the UDP Agent "stateless", so
   restarting the Agent leaves ros2fs running; it reopens its own session
-  (D10). Proved with `kill -9` in `results/qnx/slm.log`.
+  (D10). Shown with `kill -9` in `results/qnx/slm.log` and
+  `results/qnx/demo.log`.
 - **Agents run as qnxuser (1000):** they read untrusted bytes from the network
   and the serial line, and need no privileges (port 8888 is above 1024,
-  `/dev/ser2` is world-writable in this image).
+  `/dev/ser2` is world-writable in this image, as `results/qnx/e2e.log`
+  shows).
 - **ros2fs starts as root and gives it up:** registering a path under `/dev`
   needs root.
   - After `resmgr_attach` it drops its supplementary groups, then its group,
@@ -310,10 +330,12 @@ Monitor:
 **Finding: Fast-DDS shared memory across users.**
 
 - On this QNX image, a Fast-DDS participant running as a non-root user cannot
-  create its shared-memory segments ("couldn't generate segment_name"). It
-  falls back to UDP.
-- In our tests, a reader running as root kept receiving from the non-root
-  Agent until ros2fs was restarted, then got nothing more.
+  create its shared-memory segments ("couldn't generate segment_name"); the
+  same reader run as root reports nothing of the kind (`results/qnx/e2e.log`,
+  step 4). It then falls back to UDP.
+- In one earlier run (its log was not kept), a reader running as root kept
+  receiving from the non-root Agent until ros2fs was restarted, then got
+  nothing more.
 - The same reader running as qnxuser received everything.
 - We did not find the root cause. The rule we follow: every DDS program that
   talks to the Agents runs as the same user. The Agents' participants use
@@ -335,10 +357,14 @@ later.
   - our unit tests and the integration test pass plain, under UBSan (no
     reports) and under Valgrind (nothing reported in our code, 0 bytes
     definitely lost; see the QNX libc note below);
-  - Valgrind also found a real upstream bug: the Client sent a few
-    uninitialised stack bytes in every entity creation and ping. CDR
-    alignment skips bytes without writing them. Client patch 0004 zeroes
-    those buffers.
+  - Valgrind also found a real upstream bug: the Client sends uninitialised
+    stack bytes. CDR alignment skips padding bytes without writing them.
+    Without patch 0004, Valgrind shows them from
+    `uxr_buffer_create_participant_bin`
+    (`results/qnx/valgrind_unpatched.log`, check `valgrind_unpatched`);
+    with it, none (`results/qnx/valgrind.log`). The other entity-creation
+    and ping functions build their messages the same way, so patch 0004
+    zeroes their buffers too; Valgrind only showed the participant case.
 - **ASan on QNX** needs at least 3 GiB of RAM, so the VM has 4 GiB, and ASLR
   off (`on -ad`). Under it:
   - the single-threaded unit tests pass;
@@ -367,9 +393,11 @@ later.
   - Why it is not ours: the bytes are on `_poll`'s own stack frame, and that
     frame exists only while `poll()` runs on that thread. The XRCE UDP
     transport calls `poll()` to wait for the Agent.
-  - QNX's own suppression file has this exact case (`_poll_param`:
-    `MsgSendv(siov[0])` called from `_poll`), and it suppressed 19 of them
-    in the same run. In the 3 it missed, Valgrind's stack stops at
+  - QNX's own suppression file has this exact case: its `_poll_param`
+    entry matches a `Memcheck:Param` report for `MsgSendv(siov[0])` whose
+    stack has `fun:MsgSendv` and, further up, `fun:_poll` (the entry is
+    printed at the top of `results/qnx/valgrind.log`). It suppressed 19 of
+    them in the same run. In the 3 it missed, Valgrind's stack stops at
     `MsgSendv` (an assembly routine), so the `_poll` frame the suppression
     needs is not there.
   - `tools/vg_classify.py` accepts only that case, by its message and its

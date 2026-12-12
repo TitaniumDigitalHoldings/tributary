@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Cross-builds our own code (the /dev/ros2 resource manager and its tests)
 # for QNX OS 8.0 x86_64 against what scripts/deps.sh and scripts/xrce.sh built.
 set -euo pipefail
@@ -12,15 +13,20 @@ case "$VARIANT" in
   # qcc does not add the sanitizer runtimes by itself.
   ubsan) SAN="-fsanitize=undefined -fno-sanitize-recover=undefined" LIBS="-lubsan" ;;
   asan) SAN="-fsanitize=address" LIBS="-lasan" ;;
+  # The release build linked against a Client built without patch 0004
+  # (scripts/qnx-checks.sh, check valgrind_unpatched).
+  without-0004) SAN="" LIBS="" ;;
   *) echo "build.sh: unknown VARIANT $VARIANT" >&2; exit 2 ;;
 esac
 BLD="$OUT/build/micro-ros-bridge-$VARIANT"
+FIND="$(cygpath -am "$PREFIX")"
+[ "$VARIANT" != without-0004 ] || FIND="$(cygpath -am "$OUT/prefix-without-0004");$FIND"
 STAGE="$OUT/stage"
 [ "$VARIANT" = release ] || STAGE="$OUT/stage-$VARIANT"
 cmake -S "$(cygpath -am "$ROOT")" -B "$(cygpath -am "$BLD")" -G Ninja \
   "-DCMAKE_TOOLCHAIN_FILE=$(cygpath -am "$ROOT/cmake/qnx-x86_64.cmake")" \
-  "-DCMAKE_PREFIX_PATH=$(cygpath -am "$PREFIX")" \
-  "-DCMAKE_FIND_ROOT_PATH=$(cygpath -am "$PREFIX")" \
+  "-DCMAKE_PREFIX_PATH=$FIND" \
+  "-DCMAKE_FIND_ROOT_PATH=$FIND" \
   "-DCMAKE_INSTALL_PREFIX=$(cygpath -am "$STAGE")" \
   "-DCMAKE_C_FLAGS=$SAN" \
   "-DCMAKE_CXX_FLAGS=-I$(cygpath -am "$PREFIX/include") $SAN" \

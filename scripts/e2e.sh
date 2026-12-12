@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # End-to-end proof on this room's QNX VM, recorded in results/qnx/e2e.log:
 #   1. a shell `echo` into /dev/ros2/chatter reaches the ROS 2 topic /chatter;
 #   2. a simulated microcontroller on the VM's serial line publishes
 #      /mcu/temperature through the Agent's serial transport;
 #   3. the Agent is killed and restarted, and ros2fs opens a new session by
-#      itself and carries on publishing.
+#      itself and carries on publishing;
+#   4. two facts DECISIONS.md D14 relies on: /dev/ser2's mode, and Fast-DDS
+#      shared memory failing for a non-root participant.
 # The ROS 2 side is read with dds_echo (Fast-DDS) on QNX. Needs the VM
 # running (scripts/vm.sh run) and the builds from xrce.sh, build.sh and
 # host-build.sh.
@@ -88,6 +91,20 @@ echo '-- Agent (serial)'; grep -E 'session|created|running' /tmp/e2e-agent-seria
   t "slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
 i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
 pidin -f an | grep -E 'MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
+
+  echo "== 4. facts for DECISIONS.md D14"
+  # A reader without the UDP-only profile, as qnxuser (1000) and as root.
+  t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib; unset FASTRTPS_DEFAULT_PROFILES_FILE; rm -f /dev/shmem/fastrtps_*
+echo '-- ls -l /dev/ser2'; ls -l /dev/ser2
+for who in 1000 root; do
+  rm -f /tmp/e2e-shm.log
+  if [ \$who = root ]; then (./dds_echo chatter string 1 > /tmp/e2e-shm.log 2>&1 &)
+  else (on -u 1000:1000 ./dds_echo chatter string 1 > /tmp/e2e-shm.log 2>&1 &); fi
+  sleep 3; slay -f dds_echo >/dev/null 2>&1; sleep 1
+  echo \"shm-probe \$who: \$(grep -c 'segment_name' /tmp/e2e-shm.log) lines mention segment_name\"
+  grep -m2 'segment_name' /tmp/e2e-shm.log || true
+done
+rm -f /dev/shmem/fastrtps_*"
 }
 
 stage
@@ -102,4 +119,10 @@ mcu="$(grep -c '^/mcu/temperature: ' "$LOG" || true)"
 echo "e2e.sh: the reader got $chatter of 6 /chatter messages and $mcu of 10 /mcu/temperature readings" |
   tee -a "$LOG"
 [ "$chatter" -eq 6 ] && [ "$mcu" -eq 10 ] || { echo "e2e.sh: FAILED" | tee -a "$LOG"; exit 1; }
+grep -qE '^crw-rw-rw- .*/dev/ser2$' "$LOG" || { echo "e2e.sh: /dev/ser2 is not world-writable; FAILED" | tee -a "$LOG"; exit 1; }
+grep -qE '^shm-probe 1000: [1-9]' "$LOG" && grep -qE '^shm-probe root: 0 ' "$LOG" || {
+  echo "e2e.sh: the shared-memory finding did not show (non-root fails, root does not); FAILED" | tee -a "$LOG"
+  exit 1
+}
+echo "e2e.sh: /dev/ser2 is world-writable; Fast-DDS shared memory fails as qnxuser and works as root" | tee -a "$LOG"
 echo "e2e.sh: passed" | tee -a "$LOG"

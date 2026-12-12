@@ -1,9 +1,11 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The publisher thread: the only code in ros2fs that talks to the network.
  * It owns one XRCE-DDS session with the Agent, creates a ROS 2 topic, publisher
  * and data writer for each /dev/ros2 name on first use, and publishes queued
  * writes as std_msgs/msg/String. If the Agent stops answering it drops the
- * session and keeps trying to open a new one, recreating every entity.
+ * session and keeps trying to open a new one, then recreates the entities of
+ * every topic that had been used.
  */
 #ifndef ROS2FS_PUBLISHER_H
 #define ROS2FS_PUBLISHER_H
@@ -39,13 +41,15 @@ struct ros2fs_publisher {
     struct ros2fs_topics *topics;
     struct ros2fs_stats *stats;
     atomic_bool stop;
+    atomic_bool started;
     pthread_t thread;
 };
 
 /* Starts the publisher thread. Returns 0 or an errno value. */
 int ros2fs_publisher_start(struct ros2fs_publisher *p);
 
-/* Asks the thread to stop, closes the session and waits for it. */
+/* Asks the thread to stop, closes the session and waits for it. Does nothing
+ * if the thread was never started. */
 void ros2fs_publisher_stop(struct ros2fs_publisher *p);
 
 #endif /* ROS2FS_PUBLISHER_H */

@@ -38,7 +38,8 @@ request, and this hackathon's entries: nobody had ported it.
   write there, even a shell `echo`, publishes to a ROS 2 topic with a plain
   `write()`. The thread that
   answers a write only copies it and replies; the network is handled
-  elsewhere, so a real-time writer never waits on it.
+  elsewhere, so a real-time writer never waits on the network. When the
+  queue is full, the writer gets `EAGAIN` at once.
 - **Robust:** QNX's System Launch and Monitor starts it all and restarts any
   piece that dies. Kill the Agent with `kill -9` and the bridge reconnects
   by itself.
@@ -63,9 +64,10 @@ request, and this hackathon's entries: nobody had ported it.
 
 - QNX's recipes assume a Linux host; we had the Windows-hosted SDP. Four
   small adaptations, all in DECISIONS.md D4, without changing what runs.
-- Valgrind on QNX found that the upstream Client sent uninitialised stack
-  bytes on the wire with every entity creation (CDR padding). We fixed it and
-  drafted the upstream PR.
+- Valgrind on QNX found that the upstream Client sends uninitialised stack
+  bytes on the wire (CDR padding; shown for participant creation, and the
+  other entity-creation and ping functions are built the same way). We fixed
+  it, kept the before and after logs, and drafted the upstream PR.
 - One upstream test fails on QNX by 2 frames in 8597. We analysed it and
   wrote a probe showing QNX's FIFO behaves as POSIX requires. The root cause
   is not proven, so it is drafted as an upstream question rather than hidden.
@@ -74,8 +76,9 @@ request, and this hackathon's entries: nobody had ported it.
 
 - **Upstream tests on QNX:** the Agent passes 10 of 10 programs (107 tests);
   the Client passes 15 of 16.
-- **End to end on QNX:** a shell echo, a simulated microcontroller over a
-  real serial path, and a killed and restarted Agent.
+- **End to end on QNX:** a shell echo, a simulated microcontroller through
+  the Agent's serial transport (on QEMU's emulated UART, `/dev/ser2`), and a
+  killed and restarted Agent.
 - **Kernel traces back the design.** With the Agent dead and every CPU busy,
   the thread that answers writes only received, ran and was ready, at the
   writer's priority.

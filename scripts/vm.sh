@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Builds, boots and stops this room's QNX OS 8.0 x86_64 VM (QEMU under KVM in
-# WSL Ubuntu-24.04), following the shared setup notes in
-# C:\Users\user\qnx-hackathon\QNX-SETUP-READY.md. The VM is this room's own:
-# hostname qnxvm-c, address 192.168.122.40, files in build/vm.
+# WSL Ubuntu-24.04); what the machine needs is in README.md ("What you need
+# on the machine"). The VM is this room's own: hostname qnxvm-c, address
+# 192.168.122.40, files in build/vm.
 #
 #   scripts/vm.sh image   build the boot image and disk (Windows side)
 #   scripts/vm.sh run     boot it; QEMU stays in the foreground (run this as a
-#                         background task, see QNX-SETUP-READY.md trap 1)
+#                         background task: WSL stops the distribution, and
+#                         QEMU with it, about a minute after its last
+#                         wsl.exe session ends)
 #   scripts/vm.sh wait    wait until ssh answers
 #   scripts/vm.sh stop    stop this VM only (found by its own MAC address)
 #   scripts/vm.sh status  say whether this VM is running

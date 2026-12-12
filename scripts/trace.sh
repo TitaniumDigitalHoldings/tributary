@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Kernel-trace evidence for DECISIONS.md D9 ("a writer never waits on the
 # network"), recorded with QNX's tracelogger on this room's VM:
 #   control: the Agent is up, no load;
@@ -96,11 +97,18 @@ for name in ("control", "loaded"):
         check(writer is not None and int(writer.group(1)) in (64, 65) and int(writer.group(2)) > 0,
               "loaded run: the queue fills, then writes are refused")
     server = re.search(r"ros2fs \(pid \d+\)\n  thread 1 \(priority ([\d,]+)\):\n((?:    .*\n)+)", block)
-    states = set(re.findall(r"^    (\w+)", server.group(2), re.M)) if server else set()
+    states = set(re.findall(r"^    ([A-Z_]+) ", server.group(2), re.M)) if server else set()
     check(server is not None and states <= allowed,
           f"{name} run: ros2fs thread 1 only received, ran, was ready or took the queue's mutex ({', '.join(sorted(states))})")
-    check(server is not None and "60" in server.group(1).split(","),
-          f"{name} run: ros2fs thread 1 ran at the writer's priority 60")
+    # Each of the 200 writes is one message to ros2fs, so thread 1 must
+    # have started running at the writer's priority at least 200 times.
+    at60 = 0
+    if server:
+        ran = re.search(r"times it started running, by priority: (.*)", server.group(2))
+        if ran:
+            at60 = dict((int(a), int(b)) for a, b in re.findall(r"(\d+): (\d+)", ran.group(1))).get(60, 0)
+    check(at60 >= 200,
+          f"{name} run: ros2fs thread 1 started running at the writer's priority 60 {at60} times (200 writes)")
     if name == "loaded":
         check(len(re.findall(r"^cpu_hog \(pid", block, re.M)) == 4, "loaded run: four cpu_hog processes in the trace")
 print("trace.sh: passed" if ok else "trace.sh: FAILED")

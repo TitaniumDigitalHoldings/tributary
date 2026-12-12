@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Runs after every project() call (CMAKE_PROJECT_INCLUDE, set by
 # qnx-x86_64.cmake). On a Windows host CMake reads qcc's built-in header
 # folder as "/usr/include" instead of the SDP's. Packages found there (such

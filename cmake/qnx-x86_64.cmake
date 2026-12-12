@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Toolchain for our own code and for the projects QNX has no recipe for yet
 # (Micro-CDR, the XRCE-DDS Client and Agent): QNX SDP 8.0, x86_64, the same
 # compiler options QNX's recipes use (qcc/q++ with -Vgcc_ntox86_64, LLVM

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Runs commands on this room's QNX VM and copies files to it, over ssh from
 # WSL (the VM sits on WSL's virbr0 bridge).
 #   scripts/target.sh run 'COMMAND'        run COMMAND on the VM

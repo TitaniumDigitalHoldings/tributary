@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Summarize a QNX kernel trace (traceprinter text) for the named processes.
 
 For every thread of each named process it counts the scheduling states the
@@ -43,6 +44,7 @@ def main(path, names):
     in_create = False
     states = collections.defaultdict(collections.Counter)
     priorities = collections.defaultdict(set)
+    running_at = collections.defaultdict(collections.Counter)
     with open(path, encoding="utf-8", errors="replace") as trace:
         for line in trace:
             if line.startswith("t:"):
@@ -57,6 +59,8 @@ def main(path, names):
                     states[key][match.group(1)] += 1
                     if match.group(4):
                         priorities[key].add(int(match.group(4)))
+                        if match.group(1) == "RUNNING":
+                            running_at[key][int(match.group(4))] += 1
                 continue
             match = PID.match(line)
             if match:
@@ -82,6 +86,9 @@ def main(path, names):
                 print(f"  thread {tid} (priority {prios}):")
                 for state, count in counter.most_common():
                     print(f"    {state:<12} {count:>6}  {MEANING.get(state, '')}")
+                if running_at[(p, tid)]:
+                    runs = ", ".join(f"{prio}: {n}" for prio, n in sorted(running_at[(p, tid)].items()))
+                    print(f"    times it started running, by priority: {runs}")
 
 
 if __name__ == "__main__":

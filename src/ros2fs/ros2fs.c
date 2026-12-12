@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * ros2fs: a QNX resource manager that turns a plain write() into a ROS 2
  * publish. It registers /dev/ros2; a client opens /dev/ros2/<topic> and every
@@ -44,6 +45,10 @@ static struct ros2fs_publisher publisher;
 
 static iofunc_attr_t dir_attr;
 static iofunc_attr_t status_attr;
+/* The access check for a new topic uses this copy of a topic's ownership
+ * and mode. It is not served at any path, so chmod or chown on a served
+ * topic cannot change it. */
+static iofunc_attr_t new_topic_attr;
 static iofunc_attr_t topic_attr[ROS2FS_TOPICS_MAX];
 static mode_t topic_mode = 0220;
 
@@ -71,7 +76,7 @@ static int may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
     if (status != EOK) {
         return status;
     }
-    status = iofunc_check_access(ctp, &topic_attr[0], S_IWRITE, info);
+    status = iofunc_check_access(ctp, &new_topic_attr, S_IWRITE, info);
     (void)iofunc_client_info_ext_free(&info);
     return status;
 }
@@ -221,7 +226,8 @@ static void usage(const char *prog)
         stderr,
         "usage: %s [-a agent_ip] [-p agent_port] [-d domain_id] [-k session_key]\n"
         "          [-m topic_mode] [-P publisher_priority] [-U uid:gid]\n"
-        "defaults: -a 127.0.0.1 -p 8888 -d 0 -k 0x5232<pid> -m 0220 -P 10\n"
+        "defaults: -a 127.0.0.1 -p 8888 -d 0 -m 0220 -P 10, and -k 0x5232 followed by\n"
+        "          the low 16 bits of the process ID (4 hex digits)\n"
         "-U: after registering /dev/ros2, give up root and run as uid:gid (both non-zero)\n",
         prog);
 }
@@ -380,6 +386,7 @@ int main(int argc, char **argv)
 
     iofunc_attr_init(&dir_attr, S_IFDIR | 0555, NULL, NULL);
     iofunc_attr_init(&status_attr, S_IFREG | 0444, NULL, NULL);
+    iofunc_attr_init(&new_topic_attr, S_IFREG | topic_mode, NULL, NULL);
     for (i = 0; i < ROS2FS_TOPICS_MAX; ++i) {
         iofunc_attr_init(&topic_attr[i], S_IFREG | topic_mode, NULL, NULL);
     }
@@ -440,6 +447,10 @@ int main(int argc, char **argv)
             return EXIT_FAILURE;
         }
         ctp = next;
-        (void)dispatch_handler(ctp);
+        if (dispatch_handler(ctp) == -1) {
+            /* A message the resource-manager library could not handle; the
+             * client got an error reply. Keep serving the others. */
+            (void)fprintf(stderr, "ros2fs: dispatch_handler failed\n");
+        }
     }
 }

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Sorts the unsuppressed Valgrind error contexts in a log (run with -s).
 
 Prints one line per context and exits 0 only if every context is the known

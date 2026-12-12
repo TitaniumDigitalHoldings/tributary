@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Runs the bridge under QNX's System Launch and Monitor (qnx/slm-micro-ros.xml)
 # on this room's VM and records results/qnx/slm.log:
 #   1. SLM starts both Agents (as qnxuser) and ros2fs (which gives up root
@@ -83,7 +84,25 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
 } 2>&1 | tee "$LOG"
 echo "slm-demo.sh: log in $LOG"
 
+# What the log must show: the users (two Agents as 1000, ros2fs as 1001),
+# new process IDs after each kill -9, and all three /chatter messages.
+bad=0
+verdict() { echo "slm-demo.sh: $1" | tee -a "$LOG"; }
+agents="$(grep -cE '^ *[0-9]+ +1000 +MicroXRCEAgent' "$LOG" || true)"
+[ "$agents" -eq 2 ] && verdict "ok: two Agents run as 1000" || { verdict "FAIL: $agents Agents run as 1000, expected 2"; bad=1; }
+grep -qE '^ *[0-9]+ +1001 +ros2fs' "$LOG" && verdict "ok: ros2fs runs as 1001" || { verdict "FAIL: ros2fs does not run as 1001"; bad=1; }
+for what in "Agent processes" "ros2fs"; do
+  before="$(sed -n "s/^-- $what before: *//p" "$LOG")"
+  after="$(sed -n "s/^-- $what after: *//p" "$LOG")"
+  if [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ]; then
+    verdict "ok: $what restarted by SLM ($before, then $after)"
+  else
+    verdict "FAIL: $what not restarted (before '$before', after '$after')"
+    bad=1
+  fi
+done
 got="$(grep -c '^/chatter: ' "$LOG" || true)"
-echo "slm-demo.sh: the reader got $got of 3 /chatter messages" | tee -a "$LOG"
-[ "$got" -eq 3 ] || { echo "slm-demo.sh: FAILED" | tee -a "$LOG"; exit 1; }
-echo "slm-demo.sh: passed" | tee -a "$LOG"
+verdict "the reader got $got of 3 /chatter messages"
+[ "$got" -eq 3 ] || bad=1
+[ "$bad" -eq 0 ] || { verdict "FAILED"; exit 1; }
+verdict "passed"

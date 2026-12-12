@@ -18,7 +18,9 @@ never waits on the slow work, and that it runs at the writer's priority.
 
 **Time:** about 30 minutes. **Tested:** every step below runs on QNX OS 8.0
 x86_64 in QEMU in `scripts/codelab-check.sh`. Its output is
-`results/qnx/codelab.log`, and the sample outputs below come from that log.
+`results/qnx/codelab.log`. The sample outputs below come from one earlier
+run of it; counts change from run to run, and so can whether the brief
+mutex waits appear.
 
 This is the pattern behind `ros2fs` in this repository, where the slow side
 is a ROS 2 publisher.
@@ -64,6 +66,7 @@ What is in `handoff.c`:
 ## 3. Copy to the target
 
 ```sh
+ssh root@<target> mkdir -p /data/home/root/codelab
 scp handoff flood root@<target>:/data/home/root/codelab/
 ```
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Checks the drafted APKBUILDs in packaging/aports without QNX Developer
 # Desktop (where abuild runs): every sha512 matches its file (tag archives
 # fetched into build/qnx/tarballs/apk), the patches are the same as the

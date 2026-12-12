@@ -23,21 +23,23 @@ issue.
    That `fcntl` is Linux-only.
 4. **Zero the buffers whose CDR padding is sent.** In the `*_bin` entity
    creation functions and in `uxr_ping_agent_*`, the message is serialized
-   into a stack buffer. CDR alignment skips bytes without writing them, so a
-   few uninitialised stack bytes go out on the wire with every entity creation
-   and ping. Valgrind on QNX reported it ("Syscall param MsgSendv(siov[2])
+   into a stack buffer. CDR alignment skips bytes without writing them, so
+   uninitialised stack bytes can go out on the wire. Valgrind on QNX
+   reported it for participant creation ("Syscall param MsgSendv(siov[2])
    points to uninitialised byte(s)", origin: stack allocation in
-   `uxr_buffer_create_participant_bin`). This is not QNX-specific.
+   `uxr_buffer_create_participant_bin`); the other functions build their
+   messages the same way. Nothing in this code path is QNX-specific.
 
 ## Testing
 
 - QNX SDP 8.0, GCC 12.2, x86_64, QEMU/KVM. Unit and transport tests run on
   the target.
-- Valgrind memcheck on QNX: change 4 removes the uninitialised-padding
-  reports. Since then Valgrind has reported nothing from the Client. Some
-  runs report uninitialised bytes inside QNX libc's own `poll()`, which
-  QNX's Valgrind suppression file already covers; one early run's report
-  was not kept and is not explained (our DECISIONS.md D15).
+- Valgrind memcheck on QNX, the same program with and without change 4:
+  without it, the report above; with it, none from the Client. Some runs
+  report uninitialised bytes inside QNX libc's own `poll()`. QNX's Valgrind
+  suppression file has an entry for that case, but in those runs Valgrind
+  could not unwind the stack far enough for it to match. One early run's
+  report was not kept and is not explained (our DECISIONS.md D15).
 - Raw logs and scripts: [link to the public repository, to be added].
 
 ## Notes for reviewers

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Cross-builds the Micro XRCE-DDS Agent's dependencies for QNX OS 8.0 x86_64,
 # following QNX's own published recipes in qnx-ports/build-files: the same
 # sources (qnx-ports forks where QNX keeps one, upstream tags where QNX builds

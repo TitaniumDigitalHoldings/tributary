@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Builds the three qnx-ports build-files ports in packaging/ with QNX's own
 # recursive make (the SDP's make.exe on Windows, exactly as a port is built),
 # into a staging folder, from the patched sources scripts/xrce.sh prepared.
@@ -57,6 +58,12 @@ else
     bash "$ROOT/scripts/target.sh" run "slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1; sleep 1; rm -rf $D; mkdir -p $D"
     bash "$ROOT/scripts/target.sh" push "$D/" "$OUT/pkg-staging/x86_64/usr/local/bin/MicroXRCEAgent" \
       "$OUT/pkg-staging/x86_64/usr/local/lib/libmicroxrcedds_agent.so.2.4"
+    # ros2fs and the reader from this commit's release build (scripts/build.sh).
+    bash "$ROOT/scripts/target.sh" run "mkdir -p /data/xrce/bin /data/xrce/lib"
+    bash "$ROOT/scripts/target.sh" push /data/xrce/bin/ "$OUT/stage/bin/ros2fs" "$OUT/stage/bin/dds_echo"
+    bash "$ROOT/scripts/target.sh" push /data/xrce/lib/ "$QNX_TARGET/x86_64/usr/lib/libc++.so.2" \
+      "$QNX_TARGET/x86_64/usr/lib/libssl.so.3"
+    bash "$ROOT/scripts/target.sh" run "chmod +x /data/xrce/bin/ros2fs /data/xrce/bin/dds_echo"
     bash "$ROOT/scripts/target.sh" run "cd $D; chmod +x MicroXRCEAgent; ln -sf libmicroxrcedds_agent.so.2.4 libmicroxrcedds_agent.so.2
 export LD_LIBRARY_PATH=$D:/data/xrce/lib
 (./MicroXRCEAgent udp4 -p 8888 -v 4 > /tmp/pkg-agent.log 2>&1 &)

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * mcu_sim: a simulated microcontroller, the kind of board micro-ROS runs on
  * (a motor driver, a sensor board). It speaks XRCE-DDS over a serial line,

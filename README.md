@@ -34,8 +34,9 @@ not yet opened.
 
 ## Evidence of QNX use
 
-Every claim below was run on QNX OS 8.0 x86_64 in QEMU (VM `qnxvm-c`). Each
-log records the command and the commit it came from.
+Every claim below was run on QNX OS 8.0 x86_64 in QEMU (VM `qnxvm-c`), except
+where a row says the host. Each log records the command and the commit it
+came from; `results/check-all-summary.log` lists the last full run.
 
 | Claim | QNX technology | Files | Proof on QNX |
 |---|---|---|---|
@@ -45,10 +46,11 @@ log records the command and the commit it came from.
 | A simulated microcontroller on the VM's UART publishes through the Agent's serial transport | `devc-ser8250` (`/dev/ser2`), QNX termios | `tools/mcu_sim.c`, Agent patches 0002 and 0004 | `results/qnx/e2e.log` |
 | A writer never waits on the network: in both recorded traces the thread that answers writes only received, ran and was ready, at the writer's priority (by design it may also wait briefly for the queue's mutex) | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
 | With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
-| `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh` | `results/qnx/slm.log` |
+| `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on; the video's demo, run end to end with the guide's pauses, does the same with the microcontroller on the serial Agent | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh`, `scripts/demo-check.sh` | `results/qnx/slm.log`, `results/qnx/demo.log` |
 | The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
-| UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15); Valgrind found an upstream bug, now patched | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh`, Client patch 0004 | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
-| The ports build with QNX's own recursive make; the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
+| UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15) | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh` | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
+| Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from `uxr_buffer_create_participant_bin`; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind.log` |
+| The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
 
 Video times for each shot are added once the video is recorded.
 
@@ -73,34 +75,57 @@ Tested with:
 
 - **QNX:** QNX SDP 8.0 (`com.qnx.qnx800`, Windows-hosted). The VM's kernel
   reports `QNX 8.0.0 2026/10/30`.
-- **Target:** x86_64 in QEMU 8.2 under KVM in WSL Ubuntu-24.04.
+- **Target:** x86_64 in QEMU under KVM in WSL Ubuntu-24.04 (the QEMU and QNX
+  versions of the last run are in `results/check-all-summary.log`).
 - **Toolchain:** qcc/q++ with GCC 12.2.0 and LLVM libc++.
 - **Build tools:** CMake 3.31 and Ninja, from a Python venv in `build/tools`.
 
-The VM setup (bridge `virbr0`, the ssh key) follows the shared notes in
-`QNX-SETUP-READY.md`.
+What you need on the machine:
+
+- **Windows:** the QNX SDP 8.0 (set `QNX_SDP` to its folder; the scripts
+  default to `C:/Users/user/qnx800`), Git Bash, and Python 3.
+- **WSL Ubuntu-24.04** (named exactly that), with:
+  - QEMU and KVM (`qemu-system-x86`, `/dev/kvm`), and libvirt's default
+    network, which gives the bridge `virbr0` at 192.168.122.1/24. QEMU's
+    `/etc/qemu/bridge.conf` must allow `virbr0`.
+  - An ssh key for root with no passphrase at `/root/.ssh/qnx_vm_ed25519`.
+    `scripts/vm.sh image` puts its public half into the VM image.
+  - For `scripts/host-checks.sh` and `scripts/host-build.sh`: clang 18,
+    clang-format, clang-tidy, cppcheck, CMake, `libgtest-dev` and python3.
+    Set `QNX_SDP_WSL` if the SDP is not at `/mnt/c/Users/user/qnx800`.
+- **Network access** once, for `scripts/deps.sh` and `scripts/xrce.sh` to
+  fetch the pinned source archives (checked against `scripts/deps.sha256`).
 
 ```sh
 # Git Bash on Windows, from the repository root
 python -m venv build/tools/venv && build/tools/venv/Scripts/pip install cmake==3.31.6 ninja
 bash scripts/deps.sh        # QNX's recipes: asio, tinyxml2, foonathan, Fast-CDR, Fast-DDS 2.14.4, spdlog, googletest
-bash scripts/xrce.sh        # Micro-CDR, the Client and the Agent, with our patches and their tests
+bash scripts/xrce.sh        # Micro-CDR, the Client and the Agent, with our patches; the Client's and the Agent's tests
 bash scripts/build.sh       # ros2fs, its tests and the tools
 bash scripts/host-build.sh  # the simulated microcontroller (built in WSL)
 bash scripts/vm.sh image    # the VM: hostname qnxvm-c, 192.168.122.40
-bash scripts/vm.sh run &    # boot it (QEMU stays in the foreground)
+bash scripts/vm.sh run &    # boot it (QEMU stays in the foreground; keep this running)
 bash scripts/vm.sh wait
 
+bash scripts/check-all.sh           # rebuilds, then every check below, one line each
+# or one at a time:
 bash scripts/qnx-tests.sh agent     # the Agent's upstream tests on QNX
 bash scripts/qnx-tests.sh client    # the Client's upstream tests on QNX
+bash scripts/fifo-probe.sh          # QNX FIFOs and the one failing Client test
 bash scripts/e2e.sh                 # echo, the microcontroller, and an Agent restart
 bash scripts/slm-demo.sh            # the same under SLM, with kill -9
-bash scripts/qnx-checks.sh          # integration test plain, UBSan, Valgrind, ASan
+bash scripts/demo-check.sh          # the video's demo, start to end
+bash scripts/qnx-checks.sh          # unit and integration tests plain, UBSan, Valgrind, ASan
 bash scripts/trace.sh               # the kernel traces
 bash scripts/host-checks.sh         # clang-format, clang-tidy, cppcheck, sanitizers, fuzzing
 bash scripts/package-test.sh        # the qnx-ports ports with QNX's make
 bash scripts/vm.sh stop
 ```
+
+Micro-CDR's own tests are not built: they need its superbuild. The Client's
+tests exercise it (`packaging/build-files/ports/Micro-CDR/README.md`).
+`scripts/qnx-checks.sh valgrind_unpatched` also needs the Client built once
+without patch 0004; `scripts/check-all.sh` does that.
 
 `ros2fs` options: `-a` Agent address, `-p` port, `-d` ROS domain, `-m` topic
 mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
@@ -108,12 +133,16 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 
 ## What the tests found
 
-- **A real upstream bug, found by Valgrind on QNX.** The Client sent a few
-  uninitialised stack bytes in every entity creation and ping, because CDR
-  alignment skips bytes without writing them. Fixed by Client patch 0004, to
-  be offered upstream.
-- **QNX's termios differs from Linux's,** and the Agent's serial transport
-  did not set the line speed on QNX. Agent patches 0002 and 0004.
+- **A real upstream bug, found by Valgrind on QNX.** The Client sends
+  uninitialised stack bytes. Valgrind shows them coming from
+  `uxr_buffer_create_participant_bin` (`results/qnx/valgrind_unpatched.log`).
+  CDR alignment skips padding bytes without writing them, and the other
+  entity-creation and ping functions build their messages the same way.
+  Client patch 0004 zeroes those buffers; with it, Valgrind reports none
+  (`results/qnx/valgrind.log`). To be offered upstream.
+- **QNX's termios has its own flow-control flags and speed fields,** and the
+  Agent's serial transport did not set the line speed on QNX. Agent patches
+  0002 and 0004.
 - **One Client test fails on QNX:** `SerialComm.FatigueTest`, 2 frames of 8597.
   QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). Our reading is
   that the result depends on how full the test's FIFO gets, but the root cause
@@ -127,9 +156,9 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 - **Message types:** ros2fs publishes `std_msgs/msg/String` only, up to 400
   bytes per write, up to 16 topics. Typed messages would need generated
   serializers in every client.
-- **Delivery:** reliable while the Agent is up. When the Agent stops
-  answering, at most one message already taken off the queue is lost and
-  counted. Writes made while it is down wait in a 64-message queue, and
+- **Delivery:** reliable while the Agent answers within 500 ms. When it
+  stops answering, or answers later than that, at most one message already
+  taken off the queue is lost and counted, and the session is reopened. Writes made while it is down wait in a 64-message queue, and
   beyond that get `EAGAIN`.
 - **A one-second discovery grace** (DECISIONS.md D10). After a topic's
   first write, and after each reconnect, the publisher waits one second
@@ -142,7 +171,7 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
     pause is one second in all, not one per topic.
   - On a slow network one second may not be enough.
 - **The ROS 2 side** is read with `tools/dds_echo.cpp`, a Fast-DDS reader of
-  the exact ROS 2 topic name and type. That proves the data is on the ROS 2
+  the exact ROS 2 topic name and type. That shows the data is on the ROS 2
   wire; it is not `ros2 topic echo`. Running a standard ROS 2 tool needs
   QNX's ros2-jazzy package or a ROS 2 install on the host, which is pending.
 - **Not tested:** aarch64, real microcontroller hardware, and the CAN
@@ -172,15 +201,23 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 | tinyxml2 (QNX branch) | Lee Thomason, QNX | `qnx_10.0.0` | https://github.com/qnx-ports/tinyxml2 | Zlib | dependency |
 | spdlog | Gabi Melman | v1.9.2 | https://github.com/gabime/spdlog | MIT | the Agent's logger |
 | googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
-| qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | build recipes and toolchain files used as-is; port layout followed |
+| qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | build recipes and toolchain files used as-is from the fetched archive; our three ports' Makefile, common.mk and toolchain files are adapted from its templates (see below) |
+| QNX SDP 8.0 runtime and tools | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped with the SDP |
 
 Every archive is fetched at a pinned commit and checked against its sha256
-(`scripts/deps.sha256`). Nothing third-party is vendored here: the
-repository holds only our code, our patches and the logs.
+(`scripts/deps.sha256`). No third-party source is vendored here, with one
+exception: the files under `packaging/build-files/ports/*/` other than our
+patches and READMEs (`Makefile`, `common.mk`, the `nto-*` folders and the
+toolchain files) follow and adapt the templates of qnx-ports/build-files,
+which has no license file. They are meant to go back to that repository as
+a pull request.
 
 ## License
 
-Our code is Apache-2.0 ([LICENSE](LICENSE)). The patches to eProsima's
-projects keep their Apache-2.0 license.
+Our code is Apache-2.0 ([LICENSE](LICENSE)); our source files carry an
+`SPDX-License-Identifier: Apache-2.0` line. The patches to eProsima's
+projects keep their Apache-2.0 license. The port files adapted from
+qnx-ports/build-files (above) carry no license of ours, since their source
+has none.
 
 AI disclosure: built with an AI-native process.

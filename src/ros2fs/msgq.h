@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The hand-off between the resource manager thread, which takes writes from
  * clients, and the publisher thread, which talks to the XRCE-DDS Agent.

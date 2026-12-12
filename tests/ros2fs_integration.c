@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Integration test for a running ros2fs on QNX: every promise /dev/ros2 makes
  * to a writer, checked through the real open() and write() calls.
@@ -71,6 +72,7 @@ static void agent_up(void)
     char big[MSG_MAX + 2];
     char status[512];
     char path[64];
+    int err;
     int fd;
     int i;
     ssize_t n;
@@ -93,7 +95,10 @@ static void agent_up(void)
     expect(open_errno("/dev/ros2/chatter", O_RDONLY) == EACCES, "reading a topic gets EACCES");
     expect(open_errno("/dev/ros2/chatter", O_RDWR) == EACCES, "read-write on a topic gets EACCES");
     expect(write_to("/dev/ros2/robot/status", "ok", 2) == 0, "a namespaced topic is accepted");
-    expect(write_to("/dev/ros2/.status", "x", 1) != 0, "the status file cannot be written");
+    /* Root may open it (mode 0444 does not bind root), but the write is
+     * refused; anyone else is refused at open. */
+    err = write_to("/dev/ros2/.status", "x", 1);
+    expect(err == EBADF || err == EACCES, "the status file cannot be written");
 
     for (i = 0; i < TOPICS_MAX + 2; ++i) {
         (void)snprintf(path, sizeof(path), "/dev/ros2/t%d", i);

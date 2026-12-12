@@ -16,7 +16,7 @@ The owner records it with `docs/RECORDING-GUIDE.md`.
 sensor boards are microcontrollers, and micro-ROS is how they join ROS 2. QNX
 runs ROS 2 Jazzy, but not micro-ROS's bridge, the Agent. So we ported it."
 
-## 0:20 to 0:45: the port, proved by its own tests
+## 0:20 to 0:45: the port, checked by its own tests
 
 **Show:** `results/qnx/agent-unit-tests.log`, scrolled to the end:
 "SUMMARY agent: 10 programs passed, 0 failed". Then the first line:
@@ -40,7 +40,8 @@ and drafted as a pull request back to eProsima."
 **Say:** "We added a QNX-native way in. A resource manager serves
 /dev/ros2, so any process allowed to write there, even a shell echo, publishes
 to a ROS 2 topic with a plain write. The thread that answers a write only copies it and replies.
-The network is someone else's job, so a real-time writer never waits on it."
+The network is someone else's job, so a real-time writer never waits on the
+network."
 
 ## 1:20 to 1:40: a microcontroller on a serial line
 
@@ -83,6 +84,6 @@ open-source program are ready to go upstream."
 
 **Show:** the README's evidence table.
 
-**Say:** "micro-ROS's bridge, on QNX 8.0. Every claim has a log from QNX in
-this repository, and there is a tested codelab on writing a resource manager
+**Say:** "micro-ROS's bridge, on QNX 8.0. Every claim in the evidence table
+has a log in this repository, and there is a tested codelab on writing a resource manager
 that never makes its clients wait."

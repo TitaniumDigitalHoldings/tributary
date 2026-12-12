@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Copies the upstream unit tests of the Micro XRCE-DDS Client and Agent to
 # this room's QNX VM, runs every one there, and records the raw output in
 # results/qnx/. Needs scripts/xrce.sh to have built them and the VM running.

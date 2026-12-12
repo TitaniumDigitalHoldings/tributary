@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * flood: writes COUNT short messages to a path as fast as it can, at
  * real-time priority PRIORITY, and says how each write ended. Used in
@@ -5,6 +6,9 @@
  *
  *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o flood flood.c
  *   ./flood /dev/handoff 20 60
+ *
+ * The calls that only print to the terminal are not checked (RULEBOOK.md
+ * 4.9): their failure changes nothing this example shows.
  */
 #include <errno.h>
 #include <fcntl.h>

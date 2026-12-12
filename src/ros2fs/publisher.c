@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #include "publisher.h"
 
 #include <ucdr/microcdr.h>
@@ -38,7 +39,8 @@ struct link {
     uxrSession session;
     uxrStreamId out;
     uxrStreamId in;
-    bool created[ROS2FS_TOPICS_MAX];
+    bool created[ROS2FS_TOPICS_MAX]; /* entities exist in this session */
+    bool used[ROS2FS_TOPICS_MAX];    /* entities were created in some session */
     uint8_t out_buffer[STREAM_BUFFER_SIZE];
     uint8_t in_buffer[STREAM_BUFFER_SIZE];
 };
@@ -47,6 +49,8 @@ static void sleep_ms(unsigned ms)
 {
     struct timespec ts = {(time_t)(ms / 1000U), (long)(ms % 1000U) * 1000000L};
 
+    /* nanosleep fails only with EINTR (sleep the rest) or EINVAL, which
+     * these values cannot cause. */
     while (nanosleep(&ts, &ts) != 0 && errno == EINTR) {
     }
 }
@@ -75,7 +79,7 @@ static bool open_session(struct ros2fs_publisher *p, struct link *l)
     request = uxr_buffer_create_participant_bin(&l->session, l->out, participant,
                                                 p->config.domain_id, "ros2fs", UXR_REPLACE);
     if (!uxr_run_session_until_all_status(&l->session, CREATE_TIMEOUT_MS, &request, &status, 1)) {
-        (void)uxr_delete_session(&l->session);
+        (void)uxr_delete_session_retries(&l->session, 1);
         return false;
     }
     memset(l->created, 0, sizeof(l->created));
@@ -112,24 +116,25 @@ static bool create_topic(struct ros2fs_publisher *p, struct link *l, unsigned in
     return uxr_run_session_until_all_status(&l->session, CREATE_TIMEOUT_MS, requests, status, 3);
 }
 
-/* Creates the entities of every topic seen so far, right after a session
- * opens, so one discovery grace covers them all (D10). Returns how many it
- * created, or -1 if one failed. */
-static int recreate_topics(struct ros2fs_publisher *p, struct link *l)
+/* Right after a session opens, creates the entities of every topic used in
+ * an earlier session, so one discovery grace covers them all (D10). A topic
+ * that fails here is left for its next message, which retries it. Returns
+ * how many it created. */
+static unsigned recreate_topics(struct ros2fs_publisher *p, struct link *l)
 {
-    char name[ROS2FS_TOPIC_MAX + 1];
-    int created = 0;
+    unsigned created = 0;
     unsigned i;
 
     for (i = 0; i < ROS2FS_TOPICS_MAX; ++i) {
-        if (!ros2fs_topics_name(p->topics, i, name, sizeof(name))) {
-            break;
+        if (!l->used[i]) {
+            continue;
         }
         l->created[i] = create_topic(p, l, i);
-        if (!l->created[i]) {
-            return -1;
+        if (l->created[i]) {
+            ++created;
+        } else {
+            note("could not re-create a topic; it is retried on its next message");
         }
-        ++created;
     }
     return created;
 }
@@ -185,15 +190,7 @@ static void *publisher_main(void *arg)
                 sleep_ms(RETRY_DELAY_MS);
                 continue;
             }
-            int recreated = recreate_topics(p, &l);
-
-            if (recreated < 0) {
-                (void)uxr_delete_session_retries(&l.session, 1);
-                note("could not re-create the topics; reopening the session");
-                sleep_ms(RETRY_DELAY_MS);
-                continue;
-            }
-            if (recreated > 0) {
+            if (recreate_topics(p, &l) > 0) {
                 sleep_ms(DISCOVERY_GRACE_MS);
             }
             atomic_store(&p->stats->connected, true);
@@ -221,6 +218,7 @@ static void *publisher_main(void *arg)
                 drop_session(p, "could not create the topic; reopening the session");
                 continue;
             }
+            l.used[m.topic] = true;
             sleep_ms(DISCOVERY_GRACE_MS);
         }
         if (publish(&l, &m)) {
@@ -263,6 +261,9 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     if (rc == 0) {
         rc = pthread_create(&p->thread, &attr, publisher_main, p);
     }
+    if (rc == 0) {
+        atomic_store(&p->started, true);
+    }
     (void)pthread_attr_destroy(&attr);
     return rc;
 }
@@ -270,5 +271,7 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
 void ros2fs_publisher_stop(struct ros2fs_publisher *p)
 {
     atomic_store(&p->stop, true);
-    (void)pthread_join(p->thread, NULL);
+    if (atomic_load(&p->started)) {
+        (void)pthread_join(p->thread, NULL);
+    }
 }

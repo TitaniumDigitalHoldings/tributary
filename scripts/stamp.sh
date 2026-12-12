@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Sourced by the scripts that write logs into results/. stamp prints the
 # header lines every log carries: the commit it ran from, marked "-dirty" if
 # any file outside results/ differed from it (untracked files included), and

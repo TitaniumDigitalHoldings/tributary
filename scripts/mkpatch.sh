@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Writes a patch for upstream project NAME from the edited tree in
 # build/qnx/src/NAME against a pristine copy of the pinned archive.
 #   scripts/mkpatch.sh NAME PATCH_FILE FILE...   (FILEs relative to the tree)

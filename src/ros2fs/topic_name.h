@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Topic names that /dev/ros2 accepts, and how they map to ROS 2 on the wire.
  */

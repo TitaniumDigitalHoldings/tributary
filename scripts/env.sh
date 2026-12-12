@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Sourced by the other scripts. Sets up the QNX SDP 8.0 toolchain and the
 # room's own CMake and Ninja (a Python venv in build/tools) for Git Bash on
 # Windows, where the SDP is installed. QNX_SDP points at the SDP's folder.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Cross-builds Micro-CDR, the Micro XRCE-DDS Client and the Micro XRCE-DDS
 # Agent for QNX OS 8.0 x86_64, with their upstream unit tests, at the
 # versions micro-ROS Jazzy pins. Our QNX patches, kept in each port's folder
@@ -6,14 +7,22 @@
 # pinned upstream sources. Needs scripts/deps.sh to have run first.
 #
 # Usage: scripts/xrce.sh [STEP...]   (default: microcdr client agent)
+#
+# For the evidence run of DECISIONS.md D15 ("a real upstream bug, found by
+# Valgrind"), scripts/qnx-checks.sh builds the Client once more without
+# patch 0004:
+#   XRCE_SKIP_PATCH=<file name>  leave that patch out
+#   XRCE_TAG=<suffix>            separate source and build folders
+#   XRCE_PREFIX=<folder>         install there instead of $PREFIX
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 source "$ROOT/scripts/deps.sha256"
 
 DL="$OUT/tarballs"
-SRC="$OUT/src"
-BLD="$OUT/build"
-LOGS="$OUT/logs"
+SRC="$OUT/src${XRCE_TAG:-}"
+BLD="$OUT/build${XRCE_TAG:-}"
+LOGS="$OUT/logs${XRCE_TAG:-}"
+INSTALL="${XRCE_PREFIX:-$PREFIX}"
 mkdir -p "$DL" "$SRC" "$BLD" "$LOGS"
 
 die() {
@@ -32,6 +41,10 @@ prepare() {
   local p
   for p in "$ROOT/packaging/build-files/ports/$name/patches"/*.patch; do
     [ -e "$p" ] || continue
+    if [ "$(basename "$p")" = "${XRCE_SKIP_PATCH:-}" ]; then
+      echo "   left out $(basename "$p") (XRCE_SKIP_PATCH)"
+      continue
+    fi
     patch -s -p1 -d "$SRC/$name" <"$p" || die "$name: patch $(basename "$p") does not apply"
     echo "   applied $(basename "$p")"
   done
@@ -46,9 +59,9 @@ build() {
   echo "== $name: configure"
   cmake -S "$(cygpath -am "$SRC/$name")" -B "$(cygpath -am "$bld")" -G Ninja \
     "-DCMAKE_TOOLCHAIN_FILE=$(cygpath -am "$ROOT/cmake/qnx-x86_64.cmake")" \
-    "-DCMAKE_INSTALL_PREFIX=$(cygpath -am "$PREFIX")" \
-    "-DCMAKE_PREFIX_PATH=$(cygpath -am "$PREFIX")" \
-    "-DCMAKE_FIND_ROOT_PATH=$(cygpath -am "$PREFIX")" \
+    "-DCMAKE_INSTALL_PREFIX=$(cygpath -am "$INSTALL")" \
+    "-DCMAKE_PREFIX_PATH=$(cygpath -am "$INSTALL");$(cygpath -am "$PREFIX")" \
+    "-DCMAKE_FIND_ROOT_PATH=$(cygpath -am "$INSTALL");$(cygpath -am "$PREFIX")" \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_SHARED_LIBS=OFF \
     "-DCMAKE_C_FLAGS=-I$(cygpath -am "$PREFIX/include")" \
