@@ -1,12 +1,19 @@
 # UndefinedBehaviorSanitizer (ros2fs and its tests built with -fsanitize=undefined) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 1b22b37
+# commit: 5fe32d6
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 11:33:11 CST
+# host time: 2026-12-12 12:07:25 CST
 -- unit tests
 exit 0
 [----------] Global test environment tear-down
-[==========] 15 tests from 3 test suites ran. (89 ms total)
+[==========] 15 tests from 3 test suites ran. (92 ms total)
 [  PASSED  ] 15 tests.
+-- integration test, as user1 (1001), without write access (first, while topic slots are free)
+PASS this check runs as a user other than root
+PASS a new topic without write access gets EACCES
+PASS stat of a topic that does not exist gets ENOENT
+PASS refused opens use up no topic slot
+noperm: 0 failed
+exit 0
 -- integration test, Agent up
 PASS a short write is accepted
 PASS a 400-byte write is accepted
@@ -25,13 +32,6 @@ PASS topics beyond sixteen are refused
 PASS the seventeenth topic gets ENOSPC
 PASS the status file says connected
 up: 0 failed
-exit 0
--- integration test, as user1 (1001), without write access
-PASS this check runs as a user other than root
-PASS a new topic without write access gets EACCES
-PASS stat of a topic that does not exist gets ENOENT
-PASS refused opens use up no topic slot
-noperm: 0 failed
 exit 0
 -- integration test, Agent down
 PASS a topic opens while the Agent is down

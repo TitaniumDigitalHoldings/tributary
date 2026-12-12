@@ -1,0 +1,22 @@
+# scripts/check-all.sh: one line per step (full output was build/check-all.log, not kept)
+# commit: 5fe32d6
+# finished: Sat Dec 12 12:10 CST 2026 (host time)
+PASS  rebuild: Micro-CDR, Client and Agent
+PASS  rebuild: our code (release)
+PASS  rebuild: our code (UBSan)
+PASS  rebuild: our code (ASan)
+PASS  rebuild: host Client and mcu_sim
+PASS  host checks (format, tidy, cppcheck, sanitizers, fuzzing)
+PASS  APKBUILD checks
+PASS  build-files ports with QNX's make, packaged Agent on QNX
+PASS  Agent upstream tests on QNX
+PASS  Client upstream tests on QNX
+PASS  FIFO probe and the fatigue test on QNX
+PASS  port-built Agent tests on QNX
+PASS  port-built Client tests on QNX
+PASS  integration, UBSan, Valgrind, ASan on QNX
+PASS  end to end on QNX
+PASS  SLM recovery on QNX
+PASS  kernel traces on QNX
+PASS  codelab, every step on QNX
+check-all: every check passed

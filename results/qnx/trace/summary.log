@@ -1,33 +1,39 @@
 # kernel traces on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 1b22b37
+# commit: 5fe32d6
 # command: scripts/trace.sh
-# host time: 2026-12-12 11:35:10 CST
+# host time: 2026-12-12 12:09:26 CST
 # raw traces: results/qnx/trace/<run>.kev.gz (read with: traceprinter -f <run>.kev)
 == run: control (Agent up, load off)
-writer_load (pid 49549336): 200 writes: 173 accepted, 27 refused with EAGAIN, 0 other errors
+writer_load (pid 74317847): 200 writes: 200 accepted, 0 refused with EAGAIN, 0 other errors
 -- /dev/ros2/.status
 agent: connected
 sessions: 1
 topics: 1
 queued: 0
-accepted: 173
-refused: 27
-published: 173
+accepted: 201
+refused: 0
+published: 201
 lost: 0
 -- events the kernel dropped: 0 drop records
 -- states each thread entered (tools/trace_summary.py)
-writer_load (pid 49549336)
-  thread 1 (priority 10,60,254):
-    READY           532  ready, waiting for a CPU
-    RUNNING         531  running
-    REPLY           323  sent a message, waiting for the server's reply
-    NANOSLEEP       200  sleeping on purpose
-    DESTROY           6  being destroyed
-    DEAD              3  exited
-    MUON_MUTEX        3  waiting for a mutex (priority-inheritance hand-off)
+ros2fs (pid 74207256)
+  thread 1 (priority 10,60):
+    RECEIVE         204  waiting for the next message (a server's idle state)
+    RUNNING         204  running
+    READY             2  ready, waiting for a CPU
     CREATE            1  being created
-cpu_hog: not in the trace
-MicroXRCEAgent (pid 49459222)
+  thread 2 (priority 10):
+    CREATE            1  being created
+    SIGWAITINFO       1  waiting for a signal
+  thread 3 (priority 10):
+    READY          1032  ready, waiting for a CPU
+    RUNNING        1032  running
+    REPLY           603  sent a message, waiting for the server's reply
+    CONDVAR         207  waiting on a condition variable
+    SIGWAITINFO     201  waiting for a signal
+    MUTEX           200  waiting for a mutex
+    CREATE            1  being created
+MicroXRCEAgent (pid 74203158)
   thread 1 (priority 10):
     CREATE            1  being created
     JOIN              1  waiting to join a thread
@@ -38,26 +44,23 @@ MicroXRCEAgent (pid 49459222)
     CREATE            1  being created
     CONDVAR           1  waiting on a condition variable
   thread 4 (priority 10):
-    READY           563  ready, waiting for a CPU
-    RUNNING         563  running
-    REPLY           360  sent a message, waiting for the server's reply
-    SIGWAITINFO     178  waiting for a signal
-    MUON_MUTEX        6  waiting for a mutex (priority-inheritance hand-off)
+    READY           634  ready, waiting for a CPU
+    RUNNING         634  running
+    REPLY           403  sent a message, waiting for the server's reply
+    SIGWAITINFO     203  waiting for a signal
     CREATE            1  being created
   thread 5 (priority 10):
-    READY           360  ready, waiting for a CPU
-    RUNNING         360  running
-    REPLY           179  sent a message, waiting for the server's reply
-    CONDVAR         177  waiting on a condition variable
-    MUTEX           176  waiting for a mutex
+    READY           409  ready, waiting for a CPU
+    RUNNING         409  running
+    CONDVAR         202  waiting on a condition variable
+    MUTEX           201  waiting for a mutex
+    REPLY           201  sent a message, waiting for the server's reply
     CREATE            1  being created
   thread 6 (priority 10):
-    READY           196  ready, waiting for a CPU
-    RUNNING         196  running
-    MUTEX           179  waiting for a mutex
-    CONDVAR         177  waiting on a condition variable
-    REPLY             7  sent a message, waiting for the server's reply
-    MUON_MUTEX        2  waiting for a mutex (priority-inheritance hand-off)
+    READY           214  ready, waiting for a CPU
+    RUNNING         214  running
+    CONDVAR         202  waiting on a condition variable
+    MUTEX           201  waiting for a mutex
     CREATE            1  being created
   thread 7 (priority 10):
     NANOSLEEP        21  sleeping on purpose
@@ -70,32 +73,65 @@ MicroXRCEAgent (pid 49459222)
     RUNNING           4  running
     CREATE            1  being created
   thread 9 (priority 10):
-    READY             8  ready, waiting for a CPU
-    RUNNING           8  running
-    CONDVAR           5  waiting on a condition variable
-    REPLY             4  sent a message, waiting for the server's reply
+    READY            10  ready, waiting for a CPU
+    RUNNING          10  running
+    REPLY             8  sent a message, waiting for the server's reply
+    CONDVAR           3  waiting on a condition variable
     CREATE            1  being created
   thread 10 (priority 10):
     CREATE            1  being created
     REPLY             1  sent a message, waiting for the server's reply
   thread 11 (priority 10):
-    REPLY             3  sent a message, waiting for the server's reply
-    READY             2  ready, waiting for a CPU
-    RUNNING           2  running
+    REPLY             5  sent a message, waiting for the server's reply
+    READY             4  ready, waiting for a CPU
+    RUNNING           4  running
     CREATE            1  being created
-  thread 12 (priority 10,254):
-    READY            15  ready, waiting for a CPU
-    RUNNING          14  running
+  thread 12 (priority 10):
     SEM              13  waiting on a semaphore
+    READY            12  ready, waiting for a CPU
+    RUNNING          12  running
     CREATE            1  being created
-    MUON_MUTEX        1  waiting for a mutex (priority-inheritance hand-off)
   thread 13 (priority 10):
     CREATE            1  being created
     REPLY             1  sent a message, waiting for the server's reply
   thread 14 (priority 10):
     CREATE            1  being created
     CONDVAR           1  waiting on a condition variable
-ros2fs (pid 49463319)
+cpu_hog: not in the trace
+writer_load (pid 74317847)
+  thread 1 (priority 10,60):
+    READY           534  ready, waiting for a CPU
+    RUNNING         534  running
+    REPLY           323  sent a message, waiting for the server's reply
+    NANOSLEEP       200  sleeping on purpose
+    DESTROY           6  being destroyed
+    MUON_MUTEX        4  waiting for a mutex (priority-inheritance hand-off)
+    DEAD              3  exited
+    CREATE            1  being created
+== run: loaded (Agent down, load on)
+writer_load (pid 74641434): 200 writes: 64 accepted, 136 refused with EAGAIN, 0 other errors
+-- /dev/ros2/.status
+agent: not connected
+sessions: 1
+topics: 1
+queued: 64
+accepted: 65
+refused: 136
+published: 1
+lost: 0
+-- events the kernel dropped: 0 drop records
+-- states each thread entered (tools/trace_summary.py)
+writer_load (pid 74641434)
+  thread 1 (priority 10,60):
+    READY           526  ready, waiting for a CPU
+    RUNNING         526  running
+    REPLY           323  sent a message, waiting for the server's reply
+    NANOSLEEP       200  sleeping on purpose
+    DESTROY           6  being destroyed
+    DEAD              3  exited
+    CREATE            1  being created
+MicroXRCEAgent: not in the trace
+ros2fs (pid 74461208)
   thread 1 (priority 10,60):
     RECEIVE         204  waiting for the next message (a server's idle state)
     RUNNING         204  running
@@ -105,71 +141,37 @@ ros2fs (pid 49463319)
     CREATE            1  being created
     SIGWAITINFO       1  waiting for a signal
   thread 3 (priority 10):
-    READY           851  ready, waiting for a CPU
-    RUNNING         851  running
-    REPLY           539  sent a message, waiting for the server's reply
-    SIGWAITINFO     171  waiting for a signal
-    CONDVAR         116  waiting on a condition variable
-    MUTEX           108  waiting for a mutex
-    MUON_MUTEX       11  waiting for a mutex (priority-inheritance hand-off)
-    CREATE            1  being created
-    NANOSLEEP         1  sleeping on purpose
-== run: loaded (Agent down, load on)
-writer_load (pid 49831963): 200 writes: 64 accepted, 136 refused with EAGAIN, 0 other errors
--- /dev/ros2/.status
-agent: not connected
-sessions: 1
-topics: 1
-queued: 64
-accepted: 64
-refused: 136
-published: 0
-lost: 0
--- events the kernel dropped: 0 drop records
--- states each thread entered (tools/trace_summary.py)
-ros2fs (pid 49692696)
-  thread 1 (priority 10,60):
-    RECEIVE         204  waiting for the next message (a server's idle state)
-    RUNNING         203  running
-    CREATE            1  being created
-    READY             1  ready, waiting for a CPU
-  thread 2 (priority 10):
-    CREATE            1  being created
-    SIGWAITINFO       1  waiting for a signal
-  thread 3 (priority 10):
-    READY            18  ready, waiting for a CPU
-    RUNNING          18  running
+    READY            17  ready, waiting for a CPU
+    RUNNING          17  running
     REPLY            12  sent a message, waiting for the server's reply
-    SIGWAITINFO       4  waiting for a signal
     NANOSLEEP         3  sleeping on purpose
+    SIGWAITINFO       3  waiting for a signal
     CREATE            1  being created
-cpu_hog (pid 49774613)
+cpu_hog (pid 74584085)
   thread 1 (priority 10):
-    RUNNING        1784  running
-    READY          1784  ready, waiting for a CPU
+    RUNNING        1816  running
+    READY          1816  ready, waiting for a CPU
     CREATE            1  being created
-cpu_hog (pid 49778710)
+cpu_hog (pid 74588182)
   thread 1 (priority 10):
-    READY          1891  ready, waiting for a CPU
-    RUNNING        1890  running
+    READY          1782  ready, waiting for a CPU
+    RUNNING        1781  running
     CREATE            1  being created
-cpu_hog (pid 49774615)
+cpu_hog (pid 74584087)
   thread 1 (priority 10):
-    RUNNING        1790  running
-    READY          1790  ready, waiting for a CPU
+    RUNNING        1800  running
+    READY          1800  ready, waiting for a CPU
     CREATE            1  being created
-cpu_hog (pid 49774617)
+cpu_hog (pid 74588187)
   thread 1 (priority 10):
-    RUNNING        1803  running
-    READY          1803  ready, waiting for a CPU
+    RUNNING        1826  running
+    READY          1826  ready, waiting for a CPU
     CREATE            1  being created
-writer_load (pid 49831963)
-  thread 1 (priority 10,60):
-    READY           528  ready, waiting for a CPU
-    RUNNING         528  running
-    REPLY           323  sent a message, waiting for the server's reply
-    NANOSLEEP       200  sleeping on purpose
-    DESTROY           6  being destroyed
-    DEAD              3  exited
-    CREATE            1  being created
-MicroXRCEAgent: not in the trace
+-- ok: control run: every write accepted (Agent up, no load)
+-- ok: control run: ros2fs thread 1 only received, ran, was ready or took the queue's mutex (CREATE, READY, RECEIVE, RUNNING)
+-- ok: control run: ros2fs thread 1 ran at the writer's priority 60
+-- ok: loaded run: the queue fills, then writes are refused
+-- ok: loaded run: ros2fs thread 1 only received, ran, was ready or took the queue's mutex (CREATE, READY, RECEIVE, RUNNING)
+-- ok: loaded run: ros2fs thread 1 ran at the writer's priority 60
+-- ok: loaded run: four cpu_hog processes in the trace
+trace.sh: passed

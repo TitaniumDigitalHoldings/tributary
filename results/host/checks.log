@@ -1,7 +1,7 @@
 # host checks
-# commit: 1b22b37
+# commit: 5fe32d6
 # command: scripts/host-checks.sh
-# host time: 2026-12-12 11:26:44 CST
+# host time: 2026-12-12 12:00:54 CST
 # Ubuntu clang version 18.1.3 (1ubuntu1); Cppcheck 2.13.0
 == clang-format
 -- clang-format: PASS
@@ -39,7 +39,7 @@ Running main() from ./googletest/src/gtest_main.cc
 [ RUN      ] Msgq.PopTimesOutWhenEmpty
 [       OK ] Msgq.PopTimesOutWhenEmpty (50 ms)
 [ RUN      ] Msgq.HandsOverBetweenThreads
-[       OK ] Msgq.HandsOverBetweenThreads (5 ms)
+[       OK ] Msgq.HandsOverBetweenThreads (4 ms)
 [----------] 6 tests from Msgq (55 ms total)
 
 [----------] 5 tests from TopicName
@@ -67,13 +67,13 @@ Running main() from ./googletest/src/gtest_main.cc
 [----------] 4 tests from Topics (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 15 tests from 3 test suites ran. (56 ms total)
+[==========] 15 tests from 3 test suites ran. (55 ms total)
 [  PASSED  ] 15 tests.
 -- unit tests with ASan and UBSan: PASS
 == libFuzzer (60 s per target)
-Done 80277419 runs in 61 second(s)
-stat::number_of_executed_units: 80277419
-Done 127915 runs in 61 second(s)
-stat::number_of_executed_units: 127915
+Done 81142774 runs in 61 second(s)
+stat::number_of_executed_units: 81142774
+Done 130195 runs in 61 second(s)
+stat::number_of_executed_units: 130195
 -- libFuzzer (60 s per target): PASS
 == all host checks PASS
