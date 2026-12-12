@@ -42,7 +42,11 @@ pidin -F '%a %U %N' | grep -E 'slm|MicroXRCEAgent|ros2fs'
 sleep 3"
 
   echo "== 2. a shell echo reaches /chatter"
-  t "echo 'before any failure' > /dev/ros2/chatter && echo 'write accepted'"
+  # Wait until the message is out before killing anything: the first publish
+  # on a new writer waits a second for DDS discovery (DECISIONS.md D10).
+  t "echo 'before any failure' > /dev/ros2/chatter && echo 'write accepted'
+i=0; while [ \$i -lt 10 ] && ! grep -q 'published: 1' /dev/ros2/.status; do sleep 1; i=\$((i+1)); done
+grep 'published' /dev/ros2/.status"
 
   echo "== 3. kill -9 the UDP Agent; SLM restarts it"
   t "echo \"-- Agent processes before: \$(pidin -F '%a %N %A' | grep '[M]icroXRCEAgent.*udp4' | sed 's/^ *//' | cut -d' ' -f1)\"
