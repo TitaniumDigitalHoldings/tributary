@@ -1,0 +1,108 @@
+# Valgrind memcheck (release build with debug info) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: 6c2e096-dirty
+# command: scripts/qnx-checks.sh
+# host time: 2026-12-12 11:56:31 CST
+-- unit tests under Valgrind
+exit 0
+[  PASSED  ] 15 tests.
+==58773525==    definitely lost: 0 bytes in 0 blocks
+==58773525==    indirectly lost: 0 bytes in 0 blocks
+==58773525== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+==58773525== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+-- integration test, as user1 (1001), without write access (first, while topic slots are free)
+PASS this check runs as a user other than root
+PASS a new topic without write access gets EACCES
+PASS stat of a topic that does not exist gets ENOENT
+PASS refused opens use up no topic slot
+noperm: 0 failed
+exit 0
+-- integration test, Agent up
+PASS a short write is accepted
+PASS a 400-byte write is accepted
+PASS 400 bytes plus a newline are accepted
+PASS 401 bytes without a newline get EMSGSIZE
+PASS 402 bytes get EMSGSIZE
+PASS a NUL byte gets EINVAL
+PASS an empty write is accepted and ignored
+PASS a bad topic name gets ENOENT
+PASS a name starting with a digit gets ENOENT
+PASS reading a topic gets EACCES
+PASS read-write on a topic gets EACCES
+PASS a namespaced topic is accepted
+PASS the status file cannot be written
+PASS topics beyond sixteen are refused
+PASS the seventeenth topic gets ENOSPC
+PASS the status file says connected
+up: 0 failed
+exit 0
+-- integration test, Agent down
+PASS a topic opens while the Agent is down
+     64 writes accepted before the first refusal
+PASS writes are accepted until the queue is full
+PASS the next write is refused with EAGAIN instead of waiting
+down: 0 failed
+exit 0
+-- /dev/ros2/.status
+agent: not connected
+sessions: 1
+topics: 16
+queued: 64
+accepted: 68
+refused: 1
+published: 4
+lost: 0
+-- stop ros2fs with SIGTERM
+ros2fs exited
+-- ros2fs output
+==58834968== Memcheck, a memory error detector
+==58834968== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==58834968== Using Valgrind-3.17.0.GIT and LibVEX; rerun with -h for copyright info
+==58834968== Command: ./ros2fs
+==58834968== 
+ros2f==58834968== Thread 3:
+==58834968== Syscall param MsgSendv(siov[0]) points to uninitialised byte(s)
+==58834968==    at 0xFBB6A: MsgSendv (MsgSendv.S:11 in /data/valgrind/libc.so.6)
+==58834968==  Address 0x20209c is on thread 3's stack
+==58834968==  Uninitialised value was created by a stack allocation
+==58834968==    at 0x1336D4: _poll (poll.c:373 in /data/valgrind/libc.so.6)
+==58834968== 
+s: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+ros2fs: the Agent stopped answering; reopening the session
+ros2fs: signal 15, closing the session
+==58834968== 
+==58834968== HEAP SUMMARY:
+==58834968==     in use at exit: 20,036 bytes in 13 blocks
+==58834968==   total heap usage: 170 allocs, 157 frees, 25,860 bytes allocated
+==58834968== 
+==58834968== LEAK SUMMARY:
+==58834968==    definitely lost: 0 bytes in 0 blocks
+==58834968==    indirectly lost: 0 bytes in 0 blocks
+==58834968==      possibly lost: 0 bytes in 0 blocks
+==58834968==    still reachable: 18,996 bytes in 11 blocks
+==58834968==         suppressed: 1,040 bytes in 2 blocks
+==58834968== Reachable blocks (those to which a pointer was found) are not shown.
+==58834968== To see them, rerun with: --leak-check=full --show-leak-kinds=all
+==58834968== 
+==58834968== ERROR SUMMARY: 3 errors from 1 contexts (suppressed: 21 from 3)
+==58834968== 
+==58834968== 3 errors in context 1 of 1:
+==58834968== Syscall param MsgSendv(siov[0]) points to uninitialised byte(s)
+==58834968==    at 0xFBB6A: MsgSendv (MsgSendv.S:11 in /data/valgrind/libc.so.6)
+==58834968==  Address 0x20209c is on thread 3's stack
+==58834968==  Uninitialised value was created by a stack allocation
+==58834968==    at 0x1336D4: _poll (poll.c:373 in /data/valgrind/libc.so.6)
+==58834968== 
+--58834968-- 
+--58834968-- used_suppression:      1 pthread_key_create /usr/lib/valgrind/default.supp:201 suppressed: 1,024 bytes in 1 blocks
+--58834968-- used_suppression:      1 init_locks /usr/lib/valgrind/default.supp:219 suppressed: 16 bytes in 1 blocks
+--58834968-- used_suppression:     19 _poll_param /usr/lib/valgrind/default.supp:562
+--58834968-- used_suppression:      2 connect_extra_3 /usr/lib/valgrind/default.supp:74
+==58834968== 
+==58834968== ERROR SUMMARY: 3 errors from 1 contexts (suppressed: 21 from 3)
+-- FAIL: Valgrind reported errors
+-- ok: no memory definitely lost
+-- ok: integration test with the Agent up
+-- ok: integration test without write access
+-- ok: integration test with the Agent down
+-- ok: ros2fs stopped on SIGTERM
