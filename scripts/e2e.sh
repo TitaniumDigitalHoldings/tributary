@@ -100,7 +100,10 @@ for who in 1000 root; do
   rm -f /tmp/e2e-shm.log
   if [ \$who = root ]; then (./dds_echo chatter string 1 > /tmp/e2e-shm.log 2>&1 &)
   else (on -u 1000:1000 ./dds_echo chatter string 1 > /tmp/e2e-shm.log 2>&1 &); fi
-  sleep 3; slay -f dds_echo >/dev/null 2>&1; sleep 1
+  sleep 3
+  echo \"shm-segments \$who: \$(ls /dev/shmem 2>/dev/null | grep -c '^fastrtps_') Fast-DDS segments while it runs\"
+  slay -f dds_echo >/dev/null 2>&1; sleep 1
+  rm -f /dev/shmem/fastrtps_*
   echo \"shm-probe \$who: \$(grep -c 'segment_name' /tmp/e2e-shm.log) lines mention segment_name\"
   grep -m2 'segment_name' /tmp/e2e-shm.log || true
 done
@@ -120,9 +123,10 @@ echo "e2e.sh: the reader got $chatter of 6 /chatter messages and $mcu of 10 /mcu
   tee -a "$LOG"
 [ "$chatter" -eq 6 ] && [ "$mcu" -eq 10 ] || { echo "e2e.sh: FAILED" | tee -a "$LOG"; exit 1; }
 grep -qE '^crw-rw-rw- .*/dev/ser2$' "$LOG" || { echo "e2e.sh: /dev/ser2 is not world-writable; FAILED" | tee -a "$LOG"; exit 1; }
-grep -qE '^shm-probe 1000: [1-9]' "$LOG" && grep -qE '^shm-probe root: 0 ' "$LOG" || {
-  echo "e2e.sh: the shared-memory finding did not show (non-root fails, root does not); FAILED" | tee -a "$LOG"
+grep -qE '^shm-probe 1000: [1-9]' "$LOG" && grep -qE '^shm-segments 1000: 0 ' "$LOG" &&
+  grep -qE '^shm-probe root: 0 ' "$LOG" && grep -qE '^shm-segments root: [1-9]' "$LOG" || {
+  echo "e2e.sh: the shared-memory finding did not show (as qnxuser: an error and no segments; as root: segments); FAILED" | tee -a "$LOG"
   exit 1
 }
-echo "e2e.sh: /dev/ser2 is world-writable; Fast-DDS shared memory fails as qnxuser and works as root" | tee -a "$LOG"
+echo "e2e.sh: /dev/ser2 is world-writable; as qnxuser Fast-DDS reports segment_name errors and creates no segments, as root it creates them" | tee -a "$LOG"
 echo "e2e.sh: passed" | tee -a "$LOG"
