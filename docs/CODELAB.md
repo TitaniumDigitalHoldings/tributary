@@ -1,4 +1,4 @@
-# Codelab: a QNX 8.0 resource manager that never makes its clients wait
+# Codelab: a QNX 8.0 resource manager that never makes its clients wait on slow work
 
 **What you build:** `/dev/handoff`, a resource manager of about 140 lines of C.
 Any process can `write()` to it, even a shell `echo`. Each write is copied into
@@ -18,9 +18,9 @@ never waits on the slow work, and that it runs at the writer's priority.
 
 **Time:** about 30 minutes. **Tested:** every step below runs on QNX OS 8.0
 x86_64 in QEMU in `scripts/codelab-check.sh`. Its output is
-`results/qnx/codelab.log`. The sample outputs below come from one earlier
-run of it; counts change from run to run, and so can whether the brief
-mutex waits appear.
+`results/qnx/codelab.log`. The sample outputs below are copied from one
+run, kept as `results/qnx/codelab-sample.log`; counts change from run to
+run, and so can which brief mutex waits appear (MUTEX, MUON_MUTEX).
 
 This is the pattern behind `ros2fs` in this repository, where the slow side
 is a ROS 2 publisher.
@@ -85,7 +85,7 @@ cat /tmp/handoff.log
 You see:
 
 ```
-c-w--w--w-  1 root root 0,   1 2026-12-12 16:48 /dev/handoff
+c-w--w--w-  1 root root 0,   1 2026-12-12 18:33 /dev/handoff
 handoff: serving /dev/handoff
 handoff: drained "hello"
 ```
@@ -103,7 +103,7 @@ its reply. Nothing in the shell is QNX-specific.
 ```
 
 ```
-flood (pid 22343702): 9 accepted, 11 refused with EAGAIN
+flood (pid 92663830): 9 accepted, 11 refused with EAGAIN
 ```
 
 The ring holds 8. The ninth fits because the drain thread took one message
@@ -136,26 +136,25 @@ grep "THREAD *:TH.* pid:$pid tid:[0-9]* priority:" handoff.txt |
 ```
 
 ```
-      1 thread 1  MUON_MUTEX  priority 60
       1 thread 1  MUTEX  priority 60
-      3 thread 1  READY  priority 60
-     22 thread 1  RECEIVE  priority 60
-     23 thread 1  RUNNING  priority 60
+      2 thread 1  READY  priority 60
+     24 thread 1  RECEIVE  priority 60
+     24 thread 1  RUNNING  priority 60
       1 thread 2  CONDVAR  priority 10
       1 thread 2  MUTEX  priority 10
-      5 thread 2  NANOSLEEP  priority 10
-     11 thread 2  READY  priority 10
+      6 thread 2  NANOSLEEP  priority 10
+     13 thread 2  READY  priority 10
       1 thread 2  READY  priority 60
-      5 thread 2  REPLY  priority 10
-     11 thread 2  RUNNING  priority 10
+      6 thread 2  REPLY  priority 10
+     13 thread 2  RUNNING  priority 10
       1 thread 2  RUNNING  priority 60
 ```
 
 How to read it:
 
 - **Thread 1 answers the writes.** It only waits for the next message
-  (RECEIVE), runs, and once waits briefly for the ring's mutex (MUTEX,
-  MUON_MUTEX). It never sleeps and never waits on a reply: none of the slow
+  (RECEIVE), runs, and once waits briefly for the ring's mutex (MUTEX; in
+  some runs MUON_MUTEX too). It never sleeps and never waits on a reply: none of the slow
   work is on its path.
 - **Thread 1 runs at priority 60, `flood`'s priority, not its own.** That is
   QNX message passing at work: the server takes on the priority of the

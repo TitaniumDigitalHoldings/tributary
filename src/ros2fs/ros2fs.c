@@ -448,9 +448,9 @@ int main(int argc, char **argv)
         }
         ctp = next;
         if (dispatch_handler(ctp) == -1) {
-            /* A message the resource-manager library could not handle; the
-             * client got an error reply. Keep serving the others. */
-            (void)fprintf(stderr, "ros2fs: dispatch_handler failed\n");
+            /* A message the resource-manager library could not handle.
+             * Keep serving the others. */
+            (void)fprintf(stderr, "ros2fs: dispatch_handler failed: %s\n", strerror(errno));
         }
     }
 }

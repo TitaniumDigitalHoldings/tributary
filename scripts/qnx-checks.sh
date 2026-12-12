@@ -58,10 +58,13 @@ on -u 1001:1001 $test_prefix ./ros2fs_integration noperm; echo \"exit \$?\"
 echo '-- integration test, Agent up'
 $test_prefix ./ros2fs_integration up; echo \"exit \$?\"
 # Everything accepted so far must be published before the Agent goes.
-i=0; while [ \$i -lt 60 ] && ! grep -q '^queued: 0' /dev/ros2/.status; do sleep 1; i=\$((i+1)); done
-sleep 2
+i=0; a=x; p=y
+while [ \$i -lt 60 ] && [ -r /dev/ros2/.status ]; do
+  a=\$(sed -n 's/^accepted: //p' /dev/ros2/.status); p=\$(sed -n 's/^published: //p' /dev/ros2/.status)
+  [ \"\$a\" = \"\$p\" ] && break; sleep 1; i=\$((i+1))
+done
 echo '-- /dev/ros2/.status after the Agent-up test'; cat /dev/ros2/.status
-if grep -q '^queued: 0' /dev/ros2/.status && grep -q '^lost: 0' /dev/ros2/.status; then echo 'up-delivered: yes'; else echo 'up-delivered: no'; fi
+if [ \"\$a\" = \"\$p\" ] && grep -q '^lost: 0' /dev/ros2/.status; then echo 'up-delivered: yes'; else echo 'up-delivered: no'; fi
 slay -f -s KILL MicroXRCEAgent >/dev/null 2>&1
 i=0; while [ \$i -lt 30 ] && ! grep -qE 'stopped answering|did not confirm' /tmp/chk-ros2fs.log; do sleep 1; i=\$((i+1)); done
 echo '-- integration test, Agent down'
@@ -92,7 +95,7 @@ integration_passed() {
   require "$1" '^up: 0 failed' "integration test with the Agent up"
   require "$1" '^noperm: 0 failed' "integration test without write access"
   require "$1" '^down: 0 failed' "integration test with the Agent down"
-  require "$1" '^up-delivered: yes' "everything accepted with the Agent up was published, nothing lost"
+  require "$1" '^up-delivered: yes' "everything accepted with the Agent up was published (published = accepted), nothing lost"
   require "$1" '^ros2fs: signal 15, closing the session' "ros2fs took SIGTERM and closed its session"
   require "$1" '^ros2fs exited' "ros2fs stopped on SIGTERM"
 }
@@ -193,10 +196,14 @@ check_valgrind_unpatched() {
     require "$log" 'ERROR SUMMARY: [1-9]' "without patch 0004, Valgrind reports errors"
     require "$log" 'points to uninitialised byte' "they are uninitialised bytes passed to a system call"
     # The Client library has no debug info, so the origin shows as a
-    # function name: one of those in create_entities_bin.c or ping.c, the
-    # two files patch 0004 changes.
-    require "$log" '^==[0-9]+==    at 0x[0-9A-F]+: (uxr_buffer_create_[a-z_]+_bin|uxr_ping_agent[a-z_]*) ' \
-      "the bytes were created on the stack of a Client function that patch 0004 changes"
+    # function name, on the line after "created by a stack allocation".
+    if grep -A1 'Uninitialised value was created by a stack allocation' "$log" |
+      grep -qE '^==[0-9]+==    at 0x[0-9A-F]+: uxr_buffer_create_participant_bin '; then
+      echo "-- ok: the bytes were created on the stack of uxr_buffer_create_participant_bin, the function patch 0004 changes"
+    else
+      echo "-- FAIL: no report whose origin is uxr_buffer_create_participant_bin"
+      failed=1
+    fi
   } | tee -a "$log"
 }
 

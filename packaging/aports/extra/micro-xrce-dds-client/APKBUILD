@@ -18,7 +18,7 @@ source="$pkgname-$pkgver.tar.gz::https://github.com/eProsima/Micro-XRCE-DDS-Clie
     0001-Build-on-QNX-with-the-POSIX-transports.patch
     0002-Include-sys-socket.h-for-the-address-families.patch
     0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
-    0004-Zero-buffers-whose-CDR-padding-is-sent.patch
+    0004-Zero-the-participant-payload-before-serializing.patch
     "
 builddir="$srcdir/Micro-XRCE-DDS-Client-$pkgver"
 
@@ -48,5 +48,5 @@ aba1ba25f55e326e709392daf144b71602db386bff3dd99fdc2ae7760316c7232684483b255f20dd
 3fce2414da2a4792574ca7ffb37f8e2c239a85547d74d1f79b3a67d7237e8e4844f5d43ee7249f8e3becf4dca5a73774b08bfa6821810298bef5d3c7610607ae  0001-Build-on-QNX-with-the-POSIX-transports.patch
 01771b74b53e1389ed94a897dbb564c6e01b4cd1627506c1e68995716e2ea0f9be624bde34f94a75ea31b5ad9312634bf60ad27c8e23b924d133b39b98685015  0002-Include-sys-socket.h-for-the-address-families.patch
 1b61757c1172a9363c6048f590afc3da510e66d0ab8dab4b46426a22d20022feb826dc2c5d0d213d445fa94b9798b281f8732c1300523f90574ad05c089fe0ed  0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
-96f18af78a973c7c0166da14a149b23f387393671cd06794c5bf8f5f047a1bd7a6b04c7167ffb1a1af0eebf44544e5cc7b62378414cf2255ae67957be5b8b131  0004-Zero-buffers-whose-CDR-padding-is-sent.patch
+6352376fdb88121af900c987a205136c832d9018f7a163d5d860a2d522a000ca95d2bfef171181b2c3f4bbe759962378548f90463ebb708b15620a51c1e95d38  0004-Zero-the-participant-payload-before-serializing.patch
 "

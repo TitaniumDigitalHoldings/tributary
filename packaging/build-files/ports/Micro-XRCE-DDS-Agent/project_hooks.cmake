@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Loaded at the end of every project() call (CMAKE_PROJECT_INCLUDE).
 # On a Windows host CMake reads qcc's built-in header folder as
 # "/usr/include"; packages found in the SDP (OpenSSL, through Fast-DDS)

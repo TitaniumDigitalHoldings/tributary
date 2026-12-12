@@ -1,6 +1,6 @@
 # Draft PR: eProsima/Micro-XRCE-DDS-Client
 
-**Title:** Support QNX 8.0 (POSIX platform), and zero buffers whose CDR padding is sent
+**Title:** Support QNX 8.0 (POSIX platform), and zero the participant payload before serializing
 
 **Base:** `master` (patches made against `v2.4.3`, the tag micro-ROS Jazzy pins; to be rebased).
 
@@ -21,14 +21,15 @@ issue.
    QNX does not.
 3. **The serial test sets its FIFO size only where `F_SETPIPE_SZ` exists.**
    That `fcntl` is Linux-only.
-4. **Zero the buffers whose CDR padding is sent.** In the `*_bin` entity
-   creation functions and in `uxr_ping_agent_*`, the message is serialized
-   into a stack buffer. CDR alignment skips bytes without writing them, so
-   uninitialised stack bytes can go out on the wire. Valgrind on QNX
-   reported it for participant creation ("Syscall param MsgSendv(siov[2])
-   points to uninitialised byte(s)", origin: stack allocation in
-   `uxr_buffer_create_participant_bin`); the other functions build their
-   messages the same way. Nothing in this code path is QNX-specific.
+4. **Zero the participant payload before serializing into it.**
+   `uxr_buffer_create_participant_bin` serializes into a `CREATE_Payload` on
+   the stack. Two one-byte flags are followed by a string whose length is
+   4-byte aligned, so CDR skips two bytes without writing them, and they go
+   out on the wire uninitialised. Valgrind on QNX reported it ("Syscall
+   param MsgSendv(siov[2]) points to uninitialised byte(s)", origin: stack
+   allocation in `uxr_buffer_create_participant_bin`). One `memset`. In the
+   same run Valgrind reported no other entity creation and no ping, so the
+   change stops there. Nothing in this code path is QNX-specific.
 
 ## Testing
 

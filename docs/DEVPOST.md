@@ -15,7 +15,7 @@ marked TBD are filled when the repository is public and the video is up.
 - **Repository:** TBD
 - **Video:** TBD
 - **Codelab (Best Codelab/Tutorial field):** TBD/docs/CODELAB.md, "A QNX
-  8.0 resource manager that never makes its clients wait"
+  8.0 resource manager that never makes its clients wait on slow work"
 - **Built with:** c, c++, qnx, qnx-sdp-8.0, qemu, cmake, micro-ros,
   micro-xrce-dds, fast-dds, ros2, valgrind, tracelogger
 
@@ -31,8 +31,8 @@ request, and this hackathon's entries: nobody had ported it.
 ## What it does
 
 - **The port:** the Micro XRCE-DDS Agent and Client, the exact versions
-  micro-ROS Jazzy pins, now build and run on QNX OS 8.0, with their own test
-  suites passing there. The Agent's serial transport learned QNX's termios,
+  micro-ROS Jazzy pins, now build and run on QNX OS 8.0. All of the Agent's
+  own tests pass there, and 15 of the Client's 16 test programs. The Agent's serial transport learned QNX's termios,
   so a microcontroller on a UART reaches ROS 2 through QNX's serial driver.
 - **ros2fs:** a QNX resource manager at `/dev/ros2`. Any process allowed to
   write there, even a shell `echo`, publishes to a ROS 2 topic with a plain
@@ -65,9 +65,9 @@ request, and this hackathon's entries: nobody had ported it.
 - QNX's recipes assume a Linux host; we had the Windows-hosted SDP. Four
   small adaptations, all in DECISIONS.md D4, without changing what runs.
 - Valgrind on QNX found that the upstream Client sends uninitialised stack
-  bytes on the wire (CDR padding; shown for participant creation, and the
-  other entity-creation and ping functions are built the same way). We fixed
-  it, kept the before and after logs, and drafted the upstream PR.
+  bytes on the wire when it creates its participant (CDR padding). We fixed
+  it with a one-line patch, kept the before and after logs, and drafted the
+  upstream PR.
 - One upstream test fails on QNX by 2 frames in 8597. We analysed it and
   wrote a probe showing QNX's FIFO behaves as POSIX requires. The root cause
   is not proven, so it is drafted as an upstream question rather than hidden.
@@ -87,8 +87,9 @@ request, and this hackathon's entries: nobody had ported it.
 
 - QNX message passing gives a server its client's priority for free; the
   design only has to keep slow work off that thread.
-- On QNX, Fast-DDS shared memory does not work across users in our setup, so
-  every DDS program that talks to the Agents runs as one user.
+- On QNX, in our setup, a Fast-DDS participant running as a non-root user
+  cannot create shared memory, so every DDS program that talks to the
+  Agents runs as one user and uses UDP.
 
 ## What's next
 

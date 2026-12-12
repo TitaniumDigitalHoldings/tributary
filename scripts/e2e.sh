@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# End-to-end proof on this room's QNX VM, recorded in results/qnx/e2e.log:
+# End-to-end run on this room's QNX VM, recorded in results/qnx/e2e.log:
 #   1. a shell `echo` into /dev/ros2/chatter reaches the ROS 2 topic /chatter;
 #   2. a simulated microcontroller on the VM's serial line publishes
 #      /mcu/temperature through the Agent's serial transport;

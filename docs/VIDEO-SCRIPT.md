@@ -86,4 +86,4 @@ open-source program are ready to go upstream."
 
 **Say:** "micro-ROS's bridge, on QNX 8.0. Every claim in the evidence table
 has a log in this repository, and there is a tested codelab on writing a resource manager
-that never makes its clients wait."
+that never makes its clients wait on slow work."

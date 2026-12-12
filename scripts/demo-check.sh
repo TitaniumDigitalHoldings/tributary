@@ -14,6 +14,8 @@ LOG="$ROOT/results/qnx/demo.log"
 READER="$OUT/demo-reader.out"
 demo() { bash "$ROOT/scripts/demo.sh" "$@"; }
 mkdir -p "$ROOT/results/qnx"
+# Whatever happens, leave nothing running on the VM.
+trap 'bash "$ROOT/scripts/demo.sh" stop >/dev/null 2>&1 || true' EXIT
 
 {
   echo "# the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
@@ -21,7 +23,9 @@ mkdir -p "$ROOT/results/qnx"
   echo "== setup"; demo setup
   echo "== who"; demo who
   echo "== reader (Terminal B), in the background"
-  timeout 180 bash "$ROOT/scripts/demo.sh" reader >"$READER" 2>&1 &
+  # stdout and stderr go to separate files: sharing one file from Git Bash
+  # let a late stderr line overwrite part of a reading in one run.
+  timeout 180 bash "$ROOT/scripts/demo.sh" reader >"$READER" 2>"$READER.err" &
   reader=$!
   sleep 5
   echo "== say hello from QNX"; demo say hello from QNX; sleep 2
@@ -36,6 +40,8 @@ mkdir -p "$ROOT/results/qnx"
   wait "$reader" || true
   echo "== what the reader printed (Terminal B)"
   cat "$READER"
+  echo "== the reader's error output"
+  cat "$READER.err"
 } 2>&1 | tee "$LOG"
 
 bad=0
@@ -47,9 +53,30 @@ for line in "hello from QNX" "after the Agent restart" "after the ros2fs restart
     bad=1
   fi
 done
+# What the video shows in Terminal A: the users, and a new process ID after
+# each kill -9.
+agents="$(grep -cE '^ *[0-9]+ +1000 +MicroXRCEAgent' "$LOG" || true)"
+if [ "$agents" -eq 2 ] && grep -qE '^ *[0-9]+ +1001 +ros2fs' "$LOG"; then
+  echo "demo-check.sh: ok: two Agents run as 1000, ros2fs as 1001" | tee -a "$LOG"
+else
+  echo "demo-check.sh: FAIL: the users are not as the video shows" | tee -a "$LOG"
+  bad=1
+fi
+for what in "the UDP Agent" "ros2fs"; do
+  old="$(sed -n "s/^kill -9 \([0-9]*\) ($what)\$/\1/p" "$LOG")"
+  new="$(grep -A1 "^kill -9 [0-9]* ($what)\$" "$LOG" | sed -n 's/^SLM restarted it: \([0-9]*\).*/\1/p')"
+  if [ -n "$old" ] && [ -n "$new" ] && [ "$old" != "$new" ]; then
+    echo "demo-check.sh: ok: SLM restarted $what ($old, then $new)" | tee -a "$LOG"
+  else
+    echo "demo-check.sh: FAIL: $what was not restarted (before '$old', after '$new')" | tee -a "$LOG"
+    bad=1
+  fi
+done
+# The first reading or two can go out before DDS discovery has matched the
+# reader (volatile QoS, DECISIONS.md D12).
 mcu="$(grep -c '^/mcu/temperature: ' "$LOG" || true)"
 echo "demo-check.sh: the reader printed $mcu of the microcontroller's 50 readings" | tee -a "$LOG"
-[ "$mcu" -ge 45 ] || bad=1
+[ "$mcu" -ge 48 ] || bad=1
 grep -q 'nothing left running' "$LOG" || { echo "demo-check.sh: FAIL: something was left running" | tee -a "$LOG"; bad=1; }
 [ "$bad" -eq 0 ] || { echo "demo-check.sh: FAILED" | tee -a "$LOG"; exit 1; }
 echo "demo-check.sh: passed" | tee -a "$LOG"

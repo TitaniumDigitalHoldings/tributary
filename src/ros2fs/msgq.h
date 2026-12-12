@@ -2,7 +2,7 @@
 /*
  * The hand-off between the resource manager thread, which takes writes from
  * clients, and the publisher thread, which talks to the XRCE-DDS Agent.
- * Fixed size: a push never waits and never allocates. When the queue is full
+ * Fixed size: a push never waits for space and never allocates. When the queue is full
  * the push fails, and the resource manager answers the writer with EAGAIN.
  */
 #ifndef ROS2FS_MSGQ_H

@@ -82,6 +82,11 @@ Client (`packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/`):
 - 0002: include `<sys/socket.h>` for `AF_INET`. POSIX puts the address
   families there; Linux happens to get them through `<arpa/inet.h>`.
 - 0003: set the test FIFO's size only where `F_SETPIPE_SZ` exists (Linux).
+- 0004: zero the participant's create payload before serializing into it,
+  so no uninitialised bytes go out on the wire (D15). It touches only the
+  function Valgrind reported; an earlier version also zeroed the buffers of
+  the other entity-creation and ping functions, which Valgrind never
+  reported, and was cut back to keep the patch as small as the evidence.
 
 Agent (`packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/`):
 
@@ -217,14 +222,14 @@ Agent stops answering are counted as lost, not retried.
   checks that all six /chatter messages arrive).
 - **A one-second discovery grace.** The publisher waits 1 s before
   publishing on new data writers: once when a session opens (after it has
-  re-created the writers of every topic seen so far, together), and once
+  re-created the writers of every topic written before, together), and once
   when a topic gets its first writer.
   - Why: the first full check run showed that, after an Agent restart, the
     three queued messages were confirmed by the new Agent, but never reached
     the reader. With the ROS 2 default (volatile) QoS, a reader misses what
     is sent before it has matched a new writer.
   - Cost: nothing leaves the queue during that second, on any topic. Writers
-    still never wait: their writes queue, and beyond 64 they get `EAGAIN`.
+    do not wait for it: their writes queue, and beyond 64 they get `EAGAIN`.
     The independent re-check found this. In an earlier version the grace was
     taken per topic, so a reconnect with N topics paused for N seconds, and a
     trace whose writer started on a new topic recorded 27 of 200 writes
@@ -262,9 +267,10 @@ Trade-off: two copies through the network stack on the same machine.
 - **The video's demo is checked too.** `scripts/demo-check.sh` runs
   `scripts/demo.sh` from start to end with the pauses the recording guide
   gives: everything under SLM, the microcontroller on the serial Agent, the
-  two kills. It needs all three /chatter lines and at least 45 of the 50
-  readings. Volatile readers can miss what a new writer sends before
-  discovery matches them, so a reading or two may not arrive; the count is in
+  two kills. It needs all three /chatter lines, at least 48 of the 50
+  readings, the users the video shows, and a new process ID after each
+  kill. Volatile readers can miss what a new writer sends before discovery
+  matches them, so the first reading or two may not arrive; the count is in
   `results/qnx/demo.log`.
 - **ROS 2 reader:** `tools/dds_echo.cpp` reads a ROS 2 topic straight from DDS
   with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. It shows the
@@ -362,9 +368,12 @@ later.
     Without patch 0004, Valgrind shows them from
     `uxr_buffer_create_participant_bin`
     (`results/qnx/valgrind_unpatched.log`, check `valgrind_unpatched`);
-    with it, none (`results/qnx/valgrind.log`). The other entity-creation
-    and ping functions build their messages the same way, so patch 0004
-    zeroes their buffers too; Valgrind only showed the participant case.
+    with it, none (`results/qnx/valgrind.log`). The same unpatched run also
+    created topics, publishers and data writers and pinged the Agent, and
+    Valgrind reported none of those, so patch 0004 changes only the
+    participant function. The cause, from reading the code: two one-byte
+    flags followed by a 4-byte-aligned string length leave two CDR padding
+    bytes unwritten.
 - **ASan on QNX** needs at least 3 GiB of RAM, so the VM has 4 GiB, and ASLR
   off (`on -ad`). Under it:
   - the single-threaded unit tests pass;

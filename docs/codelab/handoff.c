@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * handoff: the smallest QNX resource manager that never makes its clients
- * wait. It registers /dev/handoff. Each write() is copied into a fixed ring
+ * wait on slow work. It registers /dev/handoff. Each write() is copied into a fixed ring
  * and answered at once; a second thread drains the ring slowly (it stands in
  * for a network or a disk). When the ring is full, a write gets EAGAIN
  * instead of waiting. Codelab: docs/CODELAB.md.
@@ -145,8 +145,8 @@ int main(void)
             return EXIT_FAILURE;
         }
         if (dispatch_handler(ctp) == -1) {
-            /* The client already got an error reply; keep serving. */
-            fprintf(stderr, "handoff: dispatch_handler failed\n");
+            /* A message the library could not handle; keep serving. */
+            perror("handoff: dispatch_handler");
         }
     }
 }

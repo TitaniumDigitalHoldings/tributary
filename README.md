@@ -11,7 +11,8 @@ QNX packages ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2, but not that
 Agent. This entry ports it to QNX OS 8.0:
 
 - the Micro XRCE-DDS Agent and Client, at the versions micro-ROS Jazzy pins;
-- their own test suites, passing on QNX;
+- their own test suites run on QNX: all of the Agent's, and 15 of the
+  Client's 16 programs (the one failure is analysed in DECISIONS.md D7);
 - packaging for QNX's open-source program, and upstream patches drafted.
 
 It also adds **ros2fs**, a QNX-native way in. A resource manager serves
@@ -38,7 +39,7 @@ Every claim below was run on QNX OS 8.0 x86_64 in QEMU (VM `qnxvm-c`), except
 where a row says the host. Each log records the command and the commit it
 came from; `results/check-all-summary.log` lists the last full run.
 
-| Claim | QNX technology | Files | Proof on QNX |
+| Claim | QNX technology | Files | Log |
 |---|---|---|---|
 | The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests, both as our static build and as the port builds them | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log`, `results/qnx/port-agent-unit-tests.log` |
 | The Client's own tests: 15 of 16 programs, 144 of 145 tests (one failure, analysed in DECISIONS.md D7, root cause not proven) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
@@ -66,7 +67,7 @@ Video times for each shot are added once the video is recorded.
         |  write() = QNX message                                     |
         v                                                            |
    ros2fs: resource manager thread --queue--> publisher thread       |
-           (copy, reply; never waits)          (XRCE over UDP) --> MicroXRCEAgent (udp4) --+
+           (copy, reply; no network)           (XRCE over UDP) --> MicroXRCEAgent (udp4) --+
 ```
 
 ## Build and run
@@ -102,6 +103,8 @@ python -m venv build/tools/venv && build/tools/venv/Scripts/pip install cmake==3
 bash scripts/deps.sh        # QNX's recipes: asio, tinyxml2, foonathan, Fast-CDR, Fast-DDS 2.14.4, spdlog, googletest
 bash scripts/xrce.sh        # Micro-CDR, the Client and the Agent, with our patches; the Client's and the Agent's tests
 bash scripts/build.sh       # ros2fs, its tests and the tools
+VARIANT=ubsan bash scripts/build.sh   # the same with UBSan, for scripts/qnx-checks.sh
+VARIANT=asan bash scripts/build.sh    # the same with ASan, for scripts/qnx-checks.sh
 bash scripts/host-build.sh  # the simulated microcontroller (built in WSL)
 bash scripts/vm.sh image    # the VM: hostname qnxvm-c, 192.168.122.40
 bash scripts/vm.sh run &    # boot it (QEMU stays in the foreground; keep this running)
@@ -133,13 +136,15 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 
 ## What the tests found
 
-- **A real upstream bug, found by Valgrind on QNX.** The Client sends
-  uninitialised stack bytes. Valgrind shows them coming from
-  `uxr_buffer_create_participant_bin` (`results/qnx/valgrind_unpatched.log`).
-  CDR alignment skips padding bytes without writing them, and the other
-  entity-creation and ping functions build their messages the same way.
-  Client patch 0004 zeroes those buffers; with it, Valgrind reports none
-  (`results/qnx/valgrind.log`). To be offered upstream.
+- **A real upstream bug, found by Valgrind on QNX.** When it creates its
+  participant, the Client sends uninitialised stack bytes: Valgrind shows
+  them coming from `uxr_buffer_create_participant_bin`
+  (`results/qnx/valgrind_unpatched.log`). Reading the code, two one-byte
+  flags are followed by a string whose length is 4-byte aligned, so CDR
+  skips two padding bytes without writing them. Client patch 0004 zeroes
+  that payload first; with it, Valgrind reports none
+  (`results/qnx/valgrind.log`). Valgrind reported no other Client function
+  in the same run. To be offered upstream.
 - **QNX's termios has its own flow-control flags and speed fields,** and the
   Agent's serial transport did not set the line speed on QNX. Agent patches
   0002 and 0004.
@@ -147,8 +152,9 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). Our reading is
   that the result depends on how full the test's FIFO gets, but the root cause
   is not proven. Drafted as an upstream question.
-- **Fast-DDS shared memory does not work across users on QNX** in our setup.
-  Every DDS program that talks to the Agents runs as the same user
+- **A non-root Fast-DDS participant cannot create shared memory on QNX** in
+  our setup; as root it can (`results/qnx/e2e.log`, step 4). So every DDS
+  program that talks to the Agents runs as the same user and uses UDP
   (DECISIONS.md D14).
 
 ## Limitations and scope
@@ -166,8 +172,8 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   default (volatile) QoS, a reader misses what is sent before it has
   matched.
   - During that second nothing leaves the queue, on any topic. Writers still
-    never wait, but more than 64 writes in that second get `EAGAIN`.
-  - After a reconnect, every topic seen so far is re-created first, so the
+    do not wait for it, but more than 64 writes in that second get `EAGAIN`.
+  - After a reconnect, every topic written before is re-created first, so the
     pause is one second in all, not one per topic.
   - On a slow network one second may not be enough.
 - **The ROS 2 side** is read with `tools/dds_echo.cpp`, a Fast-DDS reader of
@@ -202,7 +208,7 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 | spdlog | Gabi Melman | v1.9.2 | https://github.com/gabime/spdlog | MIT | the Agent's logger |
 | googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
 | qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | build recipes and toolchain files used as-is from the fetched archive; our three ports' Makefile, common.mk and toolchain files are adapted from its templates (see below) |
-| QNX SDP 8.0 runtime and tools | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped with the SDP |
+| QNX SDP 8.0 | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | the toolchain (qcc/q++, GCC 12.2, libc++), `mkqnximage` and the QNX OS image it builds, and `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped |
 
 Every archive is fetched at a pinned commit and checked against its sha256
 (`scripts/deps.sha256`). No third-party source is vendored here, with one
@@ -214,8 +220,9 @@ a pull request.
 
 ## License
 
-Our code is Apache-2.0 ([LICENSE](LICENSE)); our source files carry an
-`SPDX-License-Identifier: Apache-2.0` line. The patches to eProsima's
+Our code is Apache-2.0 ([LICENSE](LICENSE)); our C, C++, Python, shell,
+CMake and XML files carry an `SPDX-License-Identifier: Apache-2.0` line
+(the APKBUILDs follow aports' own format and do not). The patches to eProsima's
 projects keep their Apache-2.0 license. The port files adapted from
 qnx-ports/build-files (above) carry no license of ours, since their source
 has none.

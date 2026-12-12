@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Cross-builds Micro-CDR, the Micro XRCE-DDS Client and the Micro XRCE-DDS
-# Agent for QNX OS 8.0 x86_64, with their upstream unit tests, at the
-# versions micro-ROS Jazzy pins. Our QNX patches, kept in each port's folder
+# Agent for QNX OS 8.0 x86_64, at the versions micro-ROS Jazzy pins, with the
+# Client's and the Agent's upstream unit tests (Micro-CDR's need its
+# superbuild and are not built). Our QNX patches, kept in each port's folder
 # (packaging/build-files/ports/<project>/patches/), are applied on top of the
 # pinned upstream sources. Needs scripts/deps.sh to have run first.
 #

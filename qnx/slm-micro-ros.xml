@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The bridge under QNX's System Launch and Monitor (DECISIONS.md D14).
      SLM starts the two Agents and ros2fs in order and restarts any that
      dies. A restarted Agent does not restart ros2fs ("stateless"): ros2fs

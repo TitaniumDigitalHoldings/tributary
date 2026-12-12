@@ -27,8 +27,8 @@
  * (volatile) QoS a reader misses anything sent before it matched: messages
  * queued while the Agent was down reached the restarted Agent but not the
  * reader (DECISIONS.md D10). Taken once when a session opens (for every topic
- * seen so far, together) and once when a new topic gets its writer. Nothing
- * leaves the queue meanwhile; writers still never wait. */
+ * written before, together) and once when a new topic gets its writer. Nothing
+ * leaves the queue meanwhile; writers do not wait for it. */
 #define DISCOVERY_GRACE_MS 1000
 
 #define ROS2_STRING_TYPE "std_msgs::msg::dds_::String_"
@@ -125,7 +125,7 @@ static unsigned recreate_topics(struct ros2fs_publisher *p, struct link *l)
     unsigned created = 0;
     unsigned i;
 
-    for (i = 0; i < ROS2FS_TOPICS_MAX; ++i) {
+    for (i = 0; i < ROS2FS_TOPICS_MAX && !atomic_load(&p->stop); ++i) {
         if (!l->used[i]) {
             continue;
         }
