@@ -48,8 +48,9 @@ found no port (the searches are listed in DECISIONS.md D1).
   bridge's own scenario and enforced on a second image, gives every piece
   its own type. The network-facing Agents cannot write to `/dev/ros2` even
   as the same user as an allowed writer, and neither a stranger-typed copy
-  of ros2fs nor root's own shell can take over the path. It is generated,
-  not yet reviewed rule by rule.
+  of ros2fs nor root's own login shell can take over the path. Root stays
+  trusted: it may start a program as ros2fs's type, as it must to start the
+  bridge. The policy is generated, not yet reviewed rule by rule.
 
 ## How we built it
 
@@ -91,8 +92,9 @@ found no port (the searches are listed in DECISIONS.md D1).
   writer's priority.
 - **QNX's policy generator found two things to fix.** Its development mode
   grants any ability asked for, so ros2fs's own check that it cannot regain
-  root would have written that ability into the policy; and two runs
-  disagreed until ros2fs opened its socket at a fixed point. Two fresh runs
+  root would have written that ability into the policy; and early runs
+  disagreed until ros2fs opened its socket at a fixed point (DECISIONS.md
+  D17 says what records that). Two fresh runs, on separately built images,
   now produce the same policy.
 
 ## What we learned

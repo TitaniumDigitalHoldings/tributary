@@ -19,8 +19,8 @@
 #
 # Not in it, by design: ros2fs ran with -x while the generator recorded, so
 # its check that root cannot be regained (setuid(0)) was never seen, and
-# setuid:0 is not granted to ros2fs_t. On this image that check runs and
-# must fail.
+# setuid:0 is not granted to ros2fs_t. On this image that check runs: its
+# setuid(0) must be refused, and ros2fs then starts.
 #
 # Limits: it allows what one scenario did and refuses everything else. The
 # tests, Valgrind, the traces and the codelab use the main image, which has

@@ -143,6 +143,10 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
   echo "# security policy, mode $MODE, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)"
   [ "$MODE" = enforce ] || echo "# generation run $GEN_RUN"
   stamp
+  # Each image build gets a new random MAC, and each boot a new boot time,
+  # so two generation runs can be told apart.
+  echo "-- image MAC (new for each image build): $(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$ROOT/build/vm-secpol/local/options")"
+  echo "-- VM boot: $(t "pidin info" | grep -o 'BootTime:.*' | tr -d '\r')"
   echo "-- binaries pushed (sha256)"
   sha256sum "${BINS[@]}" | sed "s#$OUT/##"
   [ "$MODE" = enforce ] || add_x
@@ -169,9 +173,28 @@ if [ "$MODE" = generate ]; then
     # image without -x (D17). The generator grants setuid(0) on demand.
     echo "== after saving the policy: ros2fs without -x on the develop image"
     t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib
-on -T ros2fs_t ./ros2fs -U 1001:1001 -a 127.0.0.1 -p 9999 > /tmp/secpol-regain.log 2>&1; cat /tmp/secpol-regain.log
-echo \"develop-regain: \$(grep -c 'root could be regained' /tmp/secpol-regain.log)\""
+(on -T ros2fs_t ./ros2fs -U 1001:1001 -a 127.0.0.1 -p 9999 > /tmp/secpol-regain.log 2>&1 &); sleep 3
+cat /tmp/secpol-regain.log
+echo \"develop-regain: \$(grep -c 'root could be regained' /tmp/secpol-regain.log)\"
+# If it did not stop, it must not keep serving.
+for p in \$(pidin -F '%a %N' | awk '\$2 ~ /ros2fs/ {print \$1}'); do kill \$p; done"
   } 2>&1 | tee -a "$LOG"
+  # What a generation run must show.
+  bad=0
+  check() { if grep -qE "$1" "$LOG"; then echo "-- ok: $2" | tee -a "$LOG"; else echo "-- FAIL: $2" | tee -a "$LOG"; bad=1; fi; }
+  check '<SLM:args>-U 1001:1001 -m 0222 -x</SLM:args>' "ros2fs ran with -x while the generator recorded"
+  check '^ros2fs: -x: not checking' "ros2fs said so"
+  check '^ *[0-9]+ +1001 ros2fs_t +ros2fs' "ros2fs ran as 1001, type ros2fs_t"
+  check '^published: 3$' "the writer's three messages were published"
+  [ "$(grep -c '^/chatter: ' "$LOG")" -eq 3 ] && [ "$(grep -c '^/mcu/temperature: ' "$LOG")" -eq 5 ] &&
+    echo "-- ok: the readers got 3 /chatter messages and 5 readings" | tee -a "$LOG" ||
+    { echo "-- FAIL: the readers did not get 3 and 5" | tee -a "$LOG"; bad=1; }
+  for ty in xrce_agent_udp_t xrce_agent_serial_t ros2fs_t ros2_reader_t ros2_writer_t ros2_stranger_t; do
+    grep -q "^type $ty;" "$GENERATED" || { echo "-- FAIL: type $ty is not in the generated policy" | tee -a "$LOG"; bad=1; }
+  done
+  check '^develop-regain: 1$' "without -x, ros2fs stops on the develop image: root could be regained"
+  [ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | tee -a "$LOG"; exit 1; }
+  echo "secpol.sh: passed" | tee -a "$LOG"
   exit 0
 fi
 
@@ -184,7 +207,15 @@ verdict() { if grep -qE "$1" "$LOG"; then ok "$2"; else fail "$2"; fi; }
 # The policy file: a header of comments only, then the generator's output
 # with only the change the header lists; and both generation runs the same.
 G1="$R/secpol-generated-run1.txt" G2="$R/secpol-generated-run2.txt"
+L1="$R/secpol-generate-run1.log" L2="$R/secpol-generate-run2.log"
 if cmp -s "$G1" "$G2"; then ok "the two generation runs wrote the same policy"; else fail "the two generation runs differ"; fi
+m1="$(sed -n 's/^-- image MAC (new for each image build): //p' "$L1")" m2="$(sed -n 's/^-- image MAC (new for each image build): //p' "$L2")"
+b1="$(sed -n 's/^-- VM boot: //p' "$L1")" b2="$(sed -n 's/^-- VM boot: //p' "$L2")"
+if [ -n "$m1" ] && [ -n "$m2" ] && [ "$m1" != "$m2" ] && [ -n "$b1" ] && [ -n "$b2" ] && [ "$b1" != "$b2" ]; then
+  ok "the two runs were on separately built images ($m1, $m2) and separate boots"
+else fail "the two runs are not shown to be on separate images and boots"; fi
+grep -q '^secpol.sh: passed' "$L1" && grep -q '^secpol.sh: passed' "$L2" && ok "both generation runs passed their own checks" ||
+  fail "a generation run did not pass its own checks"
 if python -X utf8 - "$ROOT/qnx/micro-ros.secpol" "$G1" <<'PY'
 import sys
 policy = open(sys.argv[1], encoding="utf-8").read()

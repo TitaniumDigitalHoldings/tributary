@@ -37,7 +37,9 @@ not yet opened.
 
 Every claim below was run on QNX OS 8.0 x86_64 in QEMU (VM `qnxvm-c`), except
 where a row says the host. Each log records the command and the commit it
-came from; `results/check-all-summary.log` lists the last full run.
+came from; `results/check-all-summary.log` lists the last full run on the
+main image. The security policy runs on a second image and has its own log
+(`results/qnx/secpol.log`).
 
 | Claim | QNX technology | Files | Log |
 |---|---|---|---|
@@ -49,7 +51,7 @@ came from; `results/check-all-summary.log` lists the last full run.
 | With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
 | `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on; the video's demo, run end to end with the guide's pauses, does the same with the microcontroller on the serial Agent | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh`, `scripts/demo-check.sh` | `results/qnx/slm.log`, `results/qnx/demo.log` |
 | The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
-| A QNX security policy, generated from the scenario and enforced on a second image: the bridge runs as before, while a program of either Agent's type, or a stranger type, is refused `/dev/ros2` with the same user as the allowed writer, and neither a second ros2fs of the stranger type nor root's own shell can serve `/dev/ros2` | Security policies (secpol): `secpolgenerate`, `SLM:type`, `on -T`, mkqnximage `--secpol=secure` | `qnx/micro-ros.secpol`, `qnx/slm-micro-ros.xml`, `scripts/secpol.sh` | `results/qnx/secpol.log`, `results/qnx/secpol-generate-run1.log`, `-run2.log` |
+| A QNX security policy, generated from the scenario and enforced on a second image: the bridge runs as before, while a program of either Agent's type, or a stranger type, is refused `/dev/ros2` with the same user as the allowed writer, and neither a second ros2fs of the stranger type nor root's own shell, in its login type, can serve `/dev/ros2` (root may still start a program as ros2fs's type; root stays trusted) | Security policies (secpol): `secpolgenerate`, `SLM:type`, `on -T`, mkqnximage `--secpol=secure` | `qnx/micro-ros.secpol`, `qnx/slm-micro-ros.xml`, `scripts/secpol.sh` | `results/qnx/secpol.log`, `results/qnx/secpol-generate-run1.log`, `-run2.log` |
 | UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15) | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh` | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
 | Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from the Client's participant, topic and data-writer creation; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind-0004-*.log`, `results/qnx/valgrind.log` |
 | The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
@@ -160,8 +162,10 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 - **QNX's policy generator found two things in ros2fs** (DECISIONS.md D17).
   Its development mode grants any ability asked for, so ros2fs's check that
   it cannot regain root would have written that ability into the policy
-  (ros2fs got `-x` for the generation run only). And two runs disagreed until
-  ros2fs opened its UDP socket at a fixed point, before giving root up.
+  (ros2fs got `-x` for the generation runs only; each generation log shows
+  the check stopping ros2fs without it). And early runs disagreed until
+  ros2fs opened its UDP socket at a fixed point, before giving root up (no
+  log of those runs was kept; D17 says what records it).
 - **QNX's termios has its own flow-control flags and speed fields,** and the
   Agent's serial transport did not set the line speed on QNX. Agent patches
   0002 and 0004.

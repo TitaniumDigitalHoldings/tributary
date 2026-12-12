@@ -490,7 +490,9 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   every ability, path registration and channel connection each type used.
 - Two generation runs, each on a freshly built image, gave the same 542
   lines (`results/qnx/secpol-generated-run1.txt` and `-run2.txt`, logs
-  `results/qnx/secpol-generate-run1.log` and `-run2.log`).
+  `results/qnx/secpol-generate-run1.log` and `-run2.log`). Each log records
+  the image's MAC address, new for every image build, and the VM's boot
+  time, and `scripts/secpol.sh enforce` checks that they differ.
 - The policy is that output, for the whole system, with one change by
   hand, listed in its header: the stranger type was used once so that it
   exists, and its connection to ros2fs was taken out.
@@ -514,9 +516,11 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   No log of that attempt was kept.
 - Earlier generation runs disagreed about ros2fs's network rules: the
   publisher thread opened its UDP socket sometimes before ros2fs gave up
-  root and sometimes after. The record is the policy's history
-  (`git diff 449f4a9 64d9a4a -- qnx/micro-ros.secpol`). ros2fs now opens it
-  before, in the caller, and the two stamped runs agree.
+  root and sometimes after. No log of the two disagreeing runs was kept;
+  the policy's history shows the network rules before and after the code
+  change that fixed it (`git diff 449f4a9 64d9a4a -- qnx/micro-ros.secpol`,
+  with d174d58 in between). ros2fs now opens the socket before, in the
+  caller, and the two stamped runs agree.
 
 **What it enforces** (`results/qnx/secpol.log`, 24 checks):
 
@@ -527,9 +531,9 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   shows it for the writer's, both Agents' and the stranger's types.
 - A program of either Agent's type, or of the stranger type, run as the
   same user as the allowed writer, is refused `/dev/ros2/chatter` with
-  `EPERM`. Nothing in ros2fs returns `EPERM`, so the kernel refused the
-  connection before ros2fs saw a message: a compromised Agent cannot write
-  to the bridge.
+  `EPERM`, while the writer's type, with the same user and the same command
+  form, gets through. Only the type differs, so the refusal is the policy's:
+  a compromised Agent cannot write to the bridge.
 - A second ros2fs of the stranger type, run as root, cannot create the
   channel it would serve from ("dispatch_create_channel: Operation not
   permitted"); root's own ssh shell, in its login type, is refused the
