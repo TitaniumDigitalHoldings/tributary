@@ -1,6 +1,6 @@
 # Draft PR: eProsima/Micro-XRCE-DDS-Client
 
-**Title:** Support QNX 8.0 (POSIX platform), and zero the participant payload before serializing
+**Title:** Support QNX 8.0 (POSIX platform), and zero create payloads before serializing
 
 **Base:** `master` (patches made against `v2.4.3`, the tag micro-ROS Jazzy pins; to be rebased).
 
@@ -21,22 +21,27 @@ issue.
    QNX does not.
 3. **The serial test sets its FIFO size only where `F_SETPIPE_SZ` exists.**
    That `fcntl` is Linux-only.
-4. **Zero the participant payload before serializing into it.**
-   `uxr_buffer_create_participant_bin` serializes into a `CREATE_Payload` on
-   the stack. Two one-byte flags are followed by a string whose length is
-   4-byte aligned, so CDR skips two bytes without writing them, and they go
-   out on the wire uninitialised. Valgrind on QNX reported it ("Syscall
-   param MsgSendv(siov[2]) points to uninitialised byte(s)", origin: stack
-   allocation in `uxr_buffer_create_participant_bin`). One `memset`. In the
-   same run Valgrind reported no other entity creation and no ping, so the
-   change stops there. Nothing in this code path is QNX-specific.
+4. **Zero the create payload before serializing into it** in
+   `uxr_buffer_create_participant_bin`, `uxr_buffer_create_topic_bin` and
+   `uxr_buffer_create_datawriter_bin`. Each serializes into a
+   `CREATE_Payload` on the stack, and CDR alignment skips bytes without
+   writing them, so they go out on the wire uninitialised. In the
+   participant, two one-byte flags are followed by a 4-byte-aligned string
+   length. Valgrind on QNX reported each of the three ("Syscall param
+   MsgSendv(siov[2]) points to uninitialised byte(s)", origin: stack
+   allocation in that function), one per run, because Valgrind groups
+   reports with the same top frames. One `memset` each. The subscriber,
+   data reader, requester and replier functions look the same, but our
+   program does not call them, so we have no evidence for them and leave
+   them to you. Nothing in this code path is QNX-specific.
 
 ## Testing
 
 - QNX SDP 8.0, GCC 12.2, x86_64, QEMU/KVM. Unit and transport tests run on
   the target.
-- Valgrind memcheck on QNX, the same program with and without change 4:
-  without it, the report above; with it, none from the Client. Some runs
+- Valgrind memcheck on QNX, the same program without change 4, with it
+  for one and two functions, and with all three: one report per run until
+  all three are zeroed, then none from the Client. Some runs
   report uninitialised bytes inside QNX libc's own `poll()`. QNX's Valgrind
   suppression file has an entry for that case, but in those runs Valgrind
   could not unwind the stack far enough for it to match. One early run's

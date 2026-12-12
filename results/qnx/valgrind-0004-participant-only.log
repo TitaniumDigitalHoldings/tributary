@@ -1,0 +1,163 @@
+# Valgrind memcheck (release build with debug info) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: 6ef6774
+# command: scripts/qnx-checks.sh
+# host time: 2026-12-12 13:08:27 CST
+-- the _poll_param entry of /usr/lib/valgrind/default.supp
+   _poll_param
+   Memcheck:Param
+   MsgSendv(siov[0])
+   fun:MsgSendv
+   ...
+   fun:_poll
+   ...
+}
+-- unit tests under Valgrind
+unit exit 0
+[  PASSED  ] 15 tests.
+==100761621==    definitely lost: 0 bytes in 0 blocks
+==100761621==    indirectly lost: 0 bytes in 0 blocks
+==100761621== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+==100761621== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+-- integration test, as user1 (1001), without write access (first, while topic slots are free)
+PASS this check runs as a user other than root
+PASS a new topic without write access gets EACCES
+PASS stat of a topic that does not exist gets ENOENT
+PASS refused opens use up no topic slot
+noperm: 0 failed
+exit 0
+-- integration test, Agent up
+PASS a short write is accepted
+PASS a 400-byte write is accepted
+PASS 400 bytes plus a newline are accepted
+PASS 401 bytes without a newline get EMSGSIZE
+PASS 402 bytes get EMSGSIZE
+PASS a NUL byte gets EINVAL
+PASS an empty write is accepted and ignored
+PASS a bad topic name gets ENOENT
+PASS a name starting with a digit gets ENOENT
+PASS reading a topic gets EACCES
+PASS read-write on a topic gets EACCES
+PASS a namespaced topic is accepted
+PASS the status file cannot be written
+PASS topics beyond sixteen are refused
+PASS the seventeenth topic gets ENOSPC
+PASS the status file says connected
+up: 0 failed
+exit 0
+-- /dev/ros2/.status after the Agent-up test
+agent: connected
+sessions: 1
+topics: 16
+queued: 0
+accepted: 4
+refused: 0
+published: 4
+lost: 0
+up-delivered: yes
+-- integration test, Agent down
+PASS a topic opens while the Agent is down
+     64 writes accepted before the first refusal
+PASS writes are accepted until the queue is full
+PASS the next write is refused with EAGAIN instead of waiting
+down: 0 failed
+exit 0
+-- /dev/ros2/.status
+agent: not connected
+sessions: 1
+topics: 16
+queued: 64
+accepted: 68
+refused: 1
+published: 4
+lost: 0
+-- stop ros2fs with SIGTERM
+ros2fs exited
+-- ros2fs output
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+ros2fs: the Agent stopped answering; reopening the session
+ros2fs: signal 15, closing the session
+-- Valgrind output for ros2fs
+==100831256== Memcheck, a memory error detector
+==100831256== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==100831256== Using Valgrind-3.17.0.GIT and LibVEX; rerun with -h for copyright info
+==100831256== Command: ./ros2fs
+==100831256== Parent PID: 100831255
+==100831256== 
+==100831256== Thread 3:
+==100831256== Syscall param MsgSendv(siov[2]) points to uninitialised byte(s)
+==100831256==    at 0xFBB6A: MsgSendv (MsgSendv.S:11 in /data/valgrind/libc.so.6)
+==100831256==    by 0x95FA9: sendto (in /proc/boot/libsocket.so.4)
+==100831256==    by 0x40BBE4: uxr_write_udp_data_platform (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40B97E: send_udp_msg (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40417F: uxr_flash_output_streams (in /data/xrce/release/ros2fs)
+==100831256==    by 0x404F14: uxr_run_session_until_all_status (in /data/xrce/release/ros2fs)
+==100831256==    by 0x402D4F: create_topic.constprop.0 (publisher.c:116 in /data/xrce/release/ros2fs)
+==100831256==    by 0x403197: publisher_main (publisher.c:215 in /data/xrce/release/ros2fs)
+==100831256==    by 0xE2376: __thread_entry (__thread_entry.c:34 in /data/valgrind/libc.so.6)
+==100831256==  Address 0x425bd1 is 1489 bytes inside data symbol "l.0"
+==100831256==  Uninitialised value was created by a stack allocation
+==100831256==    at 0x40A2F3: uxr_buffer_create_topic_bin (in /data/xrce/release/ros2fs)
+==100831256== 
+==100831256== 
+==100831256== HEAP SUMMARY:
+==100831256==     in use at exit: 20,036 bytes in 13 blocks
+==100831256==   total heap usage: 214 allocs, 201 frees, 27,356 bytes allocated
+==100831256== 
+==100831256== LEAK SUMMARY:
+==100831256==    definitely lost: 0 bytes in 0 blocks
+==100831256==    indirectly lost: 0 bytes in 0 blocks
+==100831256==      possibly lost: 0 bytes in 0 blocks
+==100831256==    still reachable: 18,996 bytes in 11 blocks
+==100831256==         suppressed: 1,040 bytes in 2 blocks
+==100831256== Reachable blocks (those to which a pointer was found) are not shown.
+==100831256== To see them, rerun with: --leak-check=full --show-leak-kinds=all
+==100831256== 
+==100831256== ERROR SUMMARY: 2 errors from 1 contexts (suppressed: 24 from 2)
+==100831256== 
+==100831256== 2 errors in context 1 of 1:
+==100831256== Syscall param MsgSendv(siov[2]) points to uninitialised byte(s)
+==100831256==    at 0xFBB6A: MsgSendv (MsgSendv.S:11 in /data/valgrind/libc.so.6)
+==100831256==    by 0x95FA9: sendto (in /proc/boot/libsocket.so.4)
+==100831256==    by 0x40BBE4: uxr_write_udp_data_platform (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40B97E: send_udp_msg (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40417F: uxr_flash_output_streams (in /data/xrce/release/ros2fs)
+==100831256==    by 0x404F14: uxr_run_session_until_all_status (in /data/xrce/release/ros2fs)
+==100831256==    by 0x402D4F: create_topic.constprop.0 (publisher.c:116 in /data/xrce/release/ros2fs)
+==100831256==    by 0x403197: publisher_main (publisher.c:215 in /data/xrce/release/ros2fs)
+==100831256==    by 0xE2376: __thread_entry (__thread_entry.c:34 in /data/valgrind/libc.so.6)
+==100831256==  Address 0x425bd1 is 1489 bytes inside data symbol "l.0"
+==100831256==  Uninitialised value was created by a stack allocation
+==100831256==    at 0x40A2F3: uxr_buffer_create_topic_bin (in /data/xrce/release/ros2fs)
+==100831256== 
+--100831256-- 
+--100831256-- used_suppression:      1 pthread_key_create /usr/lib/valgrind/default.supp:201 suppressed: 1,024 bytes in 1 blocks
+--100831256-- used_suppression:      1 init_locks /usr/lib/valgrind/default.supp:219 suppressed: 16 bytes in 1 blocks
+--100831256-- used_suppression:     22 _poll_param /usr/lib/valgrind/default.supp:562
+--100831256-- used_suppression:      2 connect_extra_3 /usr/lib/valgrind/default.supp:74
+==100831256== 
+==100831256== ERROR SUMMARY: 2 errors from 1 contexts (suppressed: 24 from 2)
+-- FAIL: process 100831256: 2 report(s) not explained:
+==100831256== Syscall param MsgSendv(siov[2]) points to uninitialised byte(s)
+==100831256==    at 0xFBB6A: MsgSendv (MsgSendv.S:11 in /data/valgrind/libc.so.6)
+==100831256==    by 0x95FA9: sendto (in /proc/boot/libsocket.so.4)
+==100831256==    by 0x40BBE4: uxr_write_udp_data_platform (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40B97E: send_udp_msg (in /data/xrce/release/ros2fs)
+==100831256==    by 0x40417F: uxr_flash_output_streams (in /data/xrce/release/ros2fs)
+==100831256==    by 0x404F14: uxr_run_session_until_all_status (in /data/xrce/release/ros2fs)
+==100831256==    by 0x402D4F: create_topic.constprop.0 (publisher.c:116 in /data/xrce/release/ros2fs)
+==100831256==    by 0x403197: publisher_main (publisher.c:215 in /data/xrce/release/ros2fs)
+==100831256==    by 0xE2376: __thread_entry (__thread_entry.c:34 in /data/valgrind/libc.so.6)
+==100831256==  Address 0x425bd1 is 1489 bytes inside data symbol "l.0"
+==100831256==  Uninitialised value was created by a stack allocation
+==100831256==    at 0x40A2F3: uxr_buffer_create_topic_bin (in /data/xrce/release/ros2fs)
+
+-- FAIL: Valgrind reported errors
+-- ok: no memory definitely lost, in either run
+-- ok: unit tests under Valgrind
+-- ok: integration test with the Agent up
+-- ok: integration test without write access
+-- ok: integration test with the Agent down
+-- ok: everything accepted with the Agent up was published (published = accepted), nothing lost
+-- ok: ros2fs took SIGTERM and closed its session
+-- ok: ros2fs stopped on SIGTERM

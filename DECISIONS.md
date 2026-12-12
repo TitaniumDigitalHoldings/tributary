@@ -82,11 +82,11 @@ Client (`packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/`):
 - 0002: include `<sys/socket.h>` for `AF_INET`. POSIX puts the address
   families there; Linux happens to get them through `<arpa/inet.h>`.
 - 0003: set the test FIFO's size only where `F_SETPIPE_SZ` exists (Linux).
-- 0004: zero the participant's create payload before serializing into it,
-  so no uninitialised bytes go out on the wire (D15). It touches only the
-  function Valgrind reported; an earlier version also zeroed the buffers of
-  the other entity-creation and ping functions, which Valgrind never
-  reported, and was cut back to keep the patch as small as the evidence.
+- 0004: zero the create payload before serializing into it, in the three
+  functions Valgrind showed sending uninitialised bytes: participant, topic
+  and data writer (D15). The other entity-creation functions look the same
+  but ros2fs never calls them, so there is no evidence for them, and they
+  are left out; so are the ping functions, which Valgrind did not report.
 
 Agent (`packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/`):
 
@@ -365,15 +365,24 @@ later.
     definitely lost; see the QNX libc note below);
   - Valgrind also found a real upstream bug: the Client sends uninitialised
     stack bytes. CDR alignment skips padding bytes without writing them.
-    Without patch 0004, Valgrind shows them from
-    `uxr_buffer_create_participant_bin`
-    (`results/qnx/valgrind_unpatched.log`, check `valgrind_unpatched`);
-    with it, none (`results/qnx/valgrind.log`). The same unpatched run also
-    created topics, publishers and data writers and pinged the Agent, and
-    Valgrind reported none of those, so patch 0004 changes only the
-    participant function. The cause, from reading the code: two one-byte
-    flags followed by a 4-byte-aligned string length leave two CDR padding
-    bytes unwritten.
+    Valgrind groups reports whose top stack frames match, and every send
+    goes through the same frames, so one report can hide others. We found
+    them one at a time:
+    - without patch 0004: origin `uxr_buffer_create_participant_bin`
+      (`results/qnx/valgrind_unpatched.log`, check `valgrind_unpatched`);
+    - with the participant zeroed: origin `uxr_buffer_create_topic_bin`
+      (`results/qnx/valgrind-0004-participant-only.log`);
+    - with participant and topic zeroed: origin
+      `uxr_buffer_create_datawriter_bin`
+      (`results/qnx/valgrind-0004-participant-topic.log`, stamped "-dirty"
+      because the patch file held that experiment);
+    - with all three (patch 0004 as committed): none
+      (`results/qnx/valgrind.log`).
+    The cause, from reading the participant code: two one-byte flags
+    followed by a 4-byte-aligned string length leave two CDR padding bytes
+    unwritten. An earlier version of this entry, from the first unpatched
+    run alone, said only the participant was affected; the next run showed
+    that was wrong.
 - **ASan on QNX** needs at least 3 GiB of RAM, so the VM has 4 GiB, and ASLR
   off (`on -ad`). Under it:
   - the single-threaded unit tests pass;

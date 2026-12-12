@@ -65,9 +65,9 @@ request, and this hackathon's entries: nobody had ported it.
 - QNX's recipes assume a Linux host; we had the Windows-hosted SDP. Four
   small adaptations, all in DECISIONS.md D4, without changing what runs.
 - Valgrind on QNX found that the upstream Client sends uninitialised stack
-  bytes on the wire when it creates its participant (CDR padding). We fixed
-  it with a one-line patch, kept the before and after logs, and drafted the
-  upstream PR.
+  bytes on the wire when it creates its participant, topics and data writers
+  (CDR padding). We found the three one run at a time, fixed them with three
+  one-line changes, kept every log, and drafted the upstream PR.
 - One upstream test fails on QNX by 2 frames in 8597. We analysed it and
   wrote a probe showing QNX's FIFO behaves as POSIX requires. The root cause
   is not proven, so it is drafted as an upstream question rather than hidden.

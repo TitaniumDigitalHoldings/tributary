@@ -4,8 +4,8 @@ eProsima's client library for DDS-XRCE, the protocol micro-ROS uses to put
 microcontrollers on a ROS 2 network. Version v2.4.3, the one micro-ROS Jazzy
 pins. Four small patches in `patches/` (QNX joins the POSIX platform, links
 libsocket, POSIX header for the address families, a Linux-only test call
-guarded, and the participant's create payload zeroed so its CDR padding is
-not sent uninitialised).
+guarded, and the participant, topic and data-writer create payloads zeroed
+so their CDR padding is not sent uninitialised).
 
 ## Dependency warning
 

@@ -31,7 +31,7 @@ run() {
     failed=1
   fi
 }
-WITHOUT_0004=(env XRCE_SKIP_PATCH=0004-Zero-the-participant-payload-before-serializing.patch
+WITHOUT_0004=(env XRCE_SKIP_PATCH=0004-Zero-the-create-payloads-before-serializing.patch
   XRCE_TAG=-without-0004 XRCE_PREFIX="$OUT/prefix-without-0004")
 # Rebuild first, so every binary comes from the commit the logs are stamped
 # with (the dependencies are pinned archives and change only with deps.sh).

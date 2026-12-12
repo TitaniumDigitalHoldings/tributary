@@ -50,7 +50,7 @@ came from; `results/check-all-summary.log` lists the last full run.
 | `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on; the video's demo, run end to end with the guide's pauses, does the same with the microcontroller on the serial Agent | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh`, `scripts/demo-check.sh` | `results/qnx/slm.log`, `results/qnx/demo.log` |
 | The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
 | UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15) | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh` | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
-| Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from `uxr_buffer_create_participant_bin`; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind.log` |
+| Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from the Client's participant, topic and data-writer creation; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind-0004-*.log`, `results/qnx/valgrind.log` |
 | The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
 
 Video times for each shot are added once the video is recorded.
@@ -137,14 +137,15 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 ## What the tests found
 
 - **A real upstream bug, found by Valgrind on QNX.** When it creates its
-  participant, the Client sends uninitialised stack bytes: Valgrind shows
-  them coming from `uxr_buffer_create_participant_bin`
-  (`results/qnx/valgrind_unpatched.log`). Reading the code, two one-byte
-  flags are followed by a string whose length is 4-byte aligned, so CDR
-  skips two padding bytes without writing them. Client patch 0004 zeroes
-  that payload first; with it, Valgrind reports none
-  (`results/qnx/valgrind.log`). Valgrind reported no other Client function
-  in the same run. To be offered upstream.
+  participant, topics and data writers, the Client sends uninitialised stack
+  bytes. Valgrind groups reports with the same top stack frames, so we found
+  the three one at a time, zeroing one payload per run
+  (`results/qnx/valgrind_unpatched.log`, then
+  `results/qnx/valgrind-0004-*.log`). Reading the participant code, two
+  one-byte flags are followed by a string whose length is 4-byte aligned, so
+  CDR skips two padding bytes without writing them. Client patch 0004 zeroes
+  those three payloads first; with it, Valgrind reports none
+  (`results/qnx/valgrind.log`). To be offered upstream.
 - **QNX's termios has its own flow-control flags and speed fields,** and the
   Agent's serial transport did not set the line speed on QNX. Agent patches
   0002 and 0004.
