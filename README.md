@@ -131,9 +131,11 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   answering, at most one message already taken off the queue is lost and
   counted. Writes made while it is down wait in a 64-message queue, and
   beyond that get `EAGAIN`.
-- **A message that arrives with a new writer** can be missed by a reader that
-  has not matched that writer yet. This is ordinary ROS 2 behaviour with the
-  default (volatile) QoS.
+- **The first message on a new writer** (a topic's first write, or the first
+  after a reconnect) is held back one second, so DDS discovery can match
+  readers first. With the ROS 2 default (volatile) QoS, a reader misses what
+  is sent before it has matched. On a slow network one second may not be
+  enough (DECISIONS.md D10).
 - **The ROS 2 side** is read with `tools/dds_echo.cpp`, a Fast-DDS reader of
   the exact ROS 2 topic name and type. That proves the data is on the ROS 2
   wire; it is not `ros2 topic echo`. Running a standard ROS 2 tool needs

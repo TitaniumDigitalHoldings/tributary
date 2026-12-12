@@ -53,9 +53,9 @@ CT): it runs a VM.
 
 - **Wait a beat after a restart:** after `kill-agent`, give the bridge about 3
   seconds before the next `say`, because it reopens its session first.
-- **The first write after a restart** of ros2fs makes a new data writer. If
-  Terminal B misses it, say it once more. That is ordinary ROS 2 behaviour,
-  in the README's Limitations.
+- **The first write after a restart** appears about a second later: ros2fs
+  gives DDS discovery a second before it publishes on a new data writer
+  (README, Limitations).
 
 ## Reset for another take
 

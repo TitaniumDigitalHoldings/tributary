@@ -202,8 +202,20 @@ Agent stops answering are counted as lost, not retried.
 - When a ping or a delivery fails, it marks the session lost and keeps opening
   a new session. Then it recreates the participant and every topic,
   publisher and data writer, using `UXR_REPLACE`.
-- Writes made while the Agent is down wait in the queue, and are published
-  after the new session opens (proved in `results/qnx/e2e.log`).
+- Writes made while the Agent is down wait in the queue. They are published
+  after the new session opens and reach the ROS 2 reader (`results/qnx/e2e.log`
+  checks that all six /chatter messages arrive).
+- **A one-second discovery grace.** After it creates a topic's data writer,
+  the publisher waits 1 s before publishing on it.
+  - Why: the first full check run showed that, after an Agent restart, the
+    three queued messages were confirmed by the new Agent, but never reached
+    the reader. With the ROS 2 default (volatile) QoS, a reader misses what
+    is sent before it has matched a new writer.
+  - Cost: the first message on a topic, and the first after every reconnect,
+    goes out a second late. Writers are not affected; they only see the
+    queue.
+  - Limit: one second is a margin, not a guarantee. On a slow or busy network,
+    discovery can take longer.
 - Each run of ros2fs uses its own session key: "R2" plus its process ID.
   - Why: with one fixed key, a ros2fs restarted by SLM reached the Agent and
     its messages were confirmed, but a reader that had matched the first run
