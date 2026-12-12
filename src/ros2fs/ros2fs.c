@@ -187,8 +187,9 @@ static void usage(const char *prog)
 {
     (void)fprintf(stderr,
                   "usage: %s [-a agent_ip] [-p agent_port] [-d domain_id] [-k session_key]\n"
-                  "          [-m topic_mode] [-P publisher_priority]\n"
-                  "defaults: -a 127.0.0.1 -p 8888 -d 0 -k 0x524f5332 -m 0220 -P 10\n",
+                  "          [-m topic_mode] [-P publisher_priority] [-U uid:gid]\n"
+                  "defaults: -a 127.0.0.1 -p 8888 -d 0 -k 0x5232<pid> -m 0220 -P 10\n"
+                  "-U: after registering /dev/ros2, give up root and run as uid:gid\n",
                   prog);
 }
 
@@ -203,6 +204,32 @@ static bool parse_ulong(const char *text, unsigned long max, unsigned long *out)
         return false;
     }
     *out = value;
+    return true;
+}
+
+/* Parses "uid:gid" into two non-root IDs. */
+static bool parse_ids(const char *text, uid_t *uid, gid_t *gid)
+{
+    char buf[32];
+    char *colon;
+    unsigned long u;
+    unsigned long g;
+
+    if (strlen(text) >= sizeof(buf)) {
+        return false;
+    }
+    memcpy(buf, text, strlen(text) + 1);
+    colon = strchr(buf, ':');
+    if (colon == NULL) {
+        return false;
+    }
+    *colon = '\0';
+    if (!parse_ulong(buf, 0x7fffffffUL, &u) || !parse_ulong(colon + 1, 0x7fffffffUL, &g) ||
+        u == 0) {
+        return false;
+    }
+    *uid = (uid_t)u;
+    *gid = (gid_t)g;
     return true;
 }
 
@@ -225,6 +252,9 @@ int main(int argc, char **argv)
     sigset_t signals;
     pthread_t signal_thread;
     unsigned long value;
+    bool drop_root = false;
+    uid_t run_uid = 0;
+    gid_t run_gid = 0;
     unsigned i;
     int opt;
     int rc;
@@ -232,10 +262,13 @@ int main(int argc, char **argv)
     publisher.config.agent_ip = "127.0.0.1";
     publisher.config.agent_port = "8888";
     publisher.config.domain_id = 0;
-    publisher.config.session_key = 0x524f5332UL; /* "ROS2" */
+    /* "R2" and the process ID: a restarted ros2fs is a new client to the
+     * Agent, which drops the old one's entities after its dead time
+     * (DECISIONS.md D10). */
+    publisher.config.session_key = 0x52320000UL | ((uint32_t)getpid() & 0xffffUL);
     publisher.config.priority = 10;
 
-    while ((opt = getopt(argc, argv, "a:p:d:k:m:P:h")) != -1) {
+    while ((opt = getopt(argc, argv, "a:p:d:k:m:P:U:h")) != -1) {
         switch (opt) {
         case 'a':
             publisher.config.agent_ip = optarg;
@@ -272,6 +305,13 @@ int main(int argc, char **argv)
                 return EXIT_FAILURE;
             }
             publisher.config.priority = (int)value;
+            break;
+        case 'U':
+            if (!parse_ids(optarg, &run_uid, &run_gid)) {
+                usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+            drop_root = true;
             break;
         default:
             usage(argv[0]);
@@ -321,6 +361,11 @@ int main(int argc, char **argv)
     if (resmgr_attach(dpp, &rattr, MOUNT_POINT, _FTYPE_ANY, _RESMGR_FLAG_DIR, &connect_funcs,
                       &io_funcs, &dir_attr) == -1) {
         (void)fprintf(stderr, "ros2fs: cannot register %s: %s\n", MOUNT_POINT, strerror(errno));
+        return EXIT_FAILURE;
+    }
+    /* Registering the path needs root; serving it does not. */
+    if (drop_root && (setgid(run_gid) != 0 || setuid(run_uid) != 0)) {
+        (void)fprintf(stderr, "ros2fs: cannot give up root: %s\n", strerror(errno));
         return EXIT_FAILURE;
     }
     rc = ros2fs_publisher_start(&publisher);
