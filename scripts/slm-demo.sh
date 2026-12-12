@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the bridge under QNX's System Launch and Monitor (qnx/slm-micro-ros.xml)
 # on this room's VM and records results/qnx/slm.log:
-#   1. SLM starts both Agents (as qnxuser) and ros2fs (which gives up root);
+#   1. SLM starts both Agents (as qnxuser) and ros2fs (which gives up root
+#      and runs as user1);
 #   2. a shell echo reaches /chatter;
 #   3. kill -9 the UDP Agent: SLM restarts it, ros2fs reopens its session,
 #      and the next echo reaches /chatter;
@@ -10,6 +11,7 @@
 # Needs the VM running and the builds from xrce.sh and build.sh.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 LOG="$ROOT/results/qnx/slm.log"
 D=/data/xrce
@@ -27,8 +29,7 @@ t "chmod +x $D/bin/*"
 
 {
   echo "# the bridge under SLM on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
-  echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet -- . ':!results' || echo '-dirty')"
-  echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  stamp
   echo "== 1. SLM starts the Agents and ros2fs"
   t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib
 (./slm -R 10/min $D/slm-micro-ros.xml > /tmp/slm-slm.log 2>&1 &)
@@ -77,3 +78,8 @@ i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'slm|MicroXRCEAgent|ros2fs|d
 pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
 } 2>&1 | tee "$LOG"
 echo "slm-demo.sh: log in $LOG"
+
+got="$(grep -c '^/chatter: ' "$LOG" || true)"
+echo "slm-demo.sh: the reader got $got of 3 /chatter messages" | tee -a "$LOG"
+[ "$got" -eq 3 ] || { echo "slm-demo.sh: FAILED" | tee -a "$LOG"; exit 1; }
+echo "slm-demo.sh: passed" | tee -a "$LOG"

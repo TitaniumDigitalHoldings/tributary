@@ -10,6 +10,7 @@
 # host-build.sh.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 LOG="$ROOT/results/qnx/e2e.log"
 D=/data/xrce
@@ -27,15 +28,18 @@ mkdir -p $D/bin $D/lib"
     "$OUT/stage/bin/ros2fs" "$OUT/stage/bin/dds_echo"
   bash "$ROOT/scripts/target.sh" push "$D/lib/" \
     "$QNX_TARGET/x86_64/usr/lib/libc++.so.2" "$QNX_TARGET/x86_64/usr/lib/libssl.so.3"
+  bash "$ROOT/scripts/target.sh" push "$D/" "$ROOT/qnx/fastdds-udp-only.xml"
   t "chmod +x $D/bin/*"
 }
 
-ENV="cd $D/bin; export LD_LIBRARY_PATH=$D/lib"
+# Every DDS program here uses UDP only, as under SLM (DECISIONS.md D14): after
+# a kill -9, Fast-DDS shared memory left by the dead Agent made a reader miss
+# the restarted Agent's messages in one run.
+ENV="cd $D/bin; export LD_LIBRARY_PATH=$D/lib FASTRTPS_DEFAULT_PROFILES_FILE=$D/fastdds-udp-only.xml; rm -f /dev/shmem/fastrtps_*"
 
 run() {
   echo "# end-to-end on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
-  echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo '-dirty')"
-  echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  stamp
   t "uname -a"
 
   echo "== start: Agent on UDP 8888, Agent on /dev/ser2, ros2fs, two dds_echo readers"
@@ -89,3 +93,13 @@ pidin -f an | grep -E 'MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left run
 stage
 run 2>&1 | tee "$LOG"
 echo "e2e.sh: log in $LOG"
+
+# What the ROS 2 side must have received: all six /chatter lines (three
+# before the Agent was killed, three written while it was down) and ten
+# /mcu/temperature readings.
+chatter="$(grep -c '^/chatter: ' "$LOG" || true)"
+mcu="$(grep -c '^/mcu/temperature: ' "$LOG" || true)"
+echo "e2e.sh: the reader got $chatter of 6 /chatter messages and $mcu of 10 /mcu/temperature readings" |
+  tee -a "$LOG"
+[ "$chatter" -eq 6 ] && [ "$mcu" -eq 10 ] || { echo "e2e.sh: FAILED" | tee -a "$LOG"; exit 1; }
+echo "e2e.sh: passed" | tee -a "$LOG"

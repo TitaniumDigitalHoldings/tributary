@@ -18,6 +18,7 @@ if [ "$(uname -s)" != "Linux" ]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/stamp.sh"
 # Builds go to WSL's own disk: much faster than /mnt/c, and nothing to clean
 # in the repository.
 WORK="${HOST_CHECKS_WORK:-$HOME/micro-ros-bridge-checks}"
@@ -29,7 +30,7 @@ cd "$ROOT"
 
 PORTABLE_C=(src/ros2fs/topic_name.c src/ros2fs/msgq.c src/ros2fs/topics.c)
 QNX_C=(src/ros2fs/ros2fs.c src/ros2fs/publisher.c)
-ALL=(src/ros2fs/*.c src/ros2fs/*.h tests/*.cpp tools/*.c tools/*.cpp fuzz/*.c fuzz/*.cpp)
+ALL=(src/ros2fs/*.c src/ros2fs/*.h tests/*.c tests/*.cpp tools/*.c tools/*.cpp fuzz/*.c fuzz/*.cpp docs/codelab/*.c)
 CLIENT_INC="$ROOT/build/host/prefix/include"
 CDR_INC="$(ls -d "$ROOT"/build/host/prefix/microcdr-*/include 2>/dev/null | head -1)"
 
@@ -99,7 +100,8 @@ fuzz() {
 }
 
 {
-  echo "# host checks, commit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)$(git -C "$ROOT" diff --quiet 2>/dev/null || echo '-dirty'), $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  echo "# host checks"
+  stamp
   echo "# $(clang --version | head -1); $(cppcheck --version)"
   check "clang-format" format_check
   check "clang-tidy (portable files)" tidy_portable

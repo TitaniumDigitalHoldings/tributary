@@ -6,6 +6,7 @@
 # Log: results/host/aports-check.log.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 APK_DL="$OUT/tarballs/apk"
 LOG="$ROOT/results/host/aports-check.log"
@@ -19,7 +20,8 @@ declare -A PORT=([micro-xrce-dds-client]=Micro-XRCE-DDS-Client [micro-xrce-dds-a
 
 fail=0
 {
-  echo "# APKBUILD checks, commit $(git -C "$ROOT" rev-parse --short HEAD), $(date '+%Y-%m-%d %H:%M %Z')"
+  echo "# APKBUILD checks"
+  stamp
   for pkg in micro-cdr micro-xrce-dds-client micro-xrce-dds-agent; do
     dir="$ROOT/packaging/aports/extra/$pkg"
     echo "== $pkg"

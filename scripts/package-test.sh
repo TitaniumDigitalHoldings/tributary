@@ -7,6 +7,7 @@
 # Log: results/host/package-test.log.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 STAGING="$(cygpath -am "$OUT/pkg-staging")"
 DEPS="$(cygpath -am "$PREFIX")"
@@ -33,7 +34,8 @@ port() {
 }
 
 {
-  echo "# build-files ports built with QNX's make, commit $(git -C "$ROOT" rev-parse --short HEAD), $(date '+%Y-%m-%d %H:%M %Z')"
+  echo "# build-files ports built with QNX's make"
+  stamp
   port Micro-CDR
   port Micro-XRCE-DDS-Client BUILD_TESTING=ON FLAGS="-I$DEPS/include" \
     EXTRA_CMAKE_ARGS="\"-DCMAKE_PREFIX_PATH=$STAGING/x86_64/usr/local;$DEPS\""
@@ -46,7 +48,9 @@ port() {
 # The port-built Agent (shared libmicroxrcedds_agent) on the VM: one write
 # through ros2fs reaches /chatter. Skipped when the VM does not answer.
 D=/data/xrce/pkg
-if bash "$ROOT/scripts/target.sh" run true 2>/dev/null; then
+if ! bash "$ROOT/scripts/target.sh" run true 2>/dev/null; then
+  echo "== the port-built Agent on QNX: SKIPPED, the VM does not answer" | tee -a "$LOG"
+else
   {
     echo "== the port-built Agent on QNX"
     bash "$ROOT/scripts/target.sh" run "slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1; sleep 1; rm -rf $D; mkdir -p $D"

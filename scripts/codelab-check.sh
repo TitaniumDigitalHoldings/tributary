@@ -5,6 +5,7 @@
 # Needs the VM running (scripts/vm.sh run).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 LOG="$ROOT/results/qnx/codelab.log"
 W="$OUT/codelab"
@@ -14,7 +15,7 @@ t() { bash "$ROOT/scripts/target.sh" run "$1"; }
 
 {
   echo "# docs/CODELAB.md, every step on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
-  echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet -- . ':!results' || echo '-dirty'), $(date '+%Y-%m-%d %H:%M %Z')"
+  stamp
 
   echo "== step 2: build"
   for f in handoff flood; do

@@ -3,9 +3,16 @@
 # this room's QNX VM, runs every one there, and records the raw output in
 # results/qnx/. Needs scripts/xrce.sh to have built them and the VM running.
 #
-# Usage: scripts/qnx-tests.sh client|agent
+# Usage: scripts/qnx-tests.sh client|agent|port-client|port-agent
+#   client, agent:           the tests scripts/xrce.sh built (static)
+#   port-client, port-agent: the tests the build-files ports built
+#                            (scripts/package-test.sh; the Agent's are linked
+#                            to the shared libmicroxrcedds_agent)
+# Exits non-zero if any program fails other than the known failure recorded
+# in DECISIONS.md D7 (the Client's serial_comm_transport_test).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 BLD="$OUT/build"
 RESULTS="$ROOT/results/qnx"
@@ -40,13 +47,21 @@ data_files() {
   find "$1" -maxdepth 1 -type f \( -name '*.refs' -o -name '*.xml' \)
 }
 
+KNOWN_FAILURES="serial_comm_transport_test"
+
 run_suite() {
   local suite="$1" dir="$2"
+  shift 2
+  local extra_libs=("$@")
   local log="$RESULTS/$suite-unit-tests.log"
   local tests=()
   mapfile -t tests < <(elf_executables "$dir")
   [ ${#tests[@]} -gt 0 ] || die "no test executables in $dir"
   push_runtime
+  if [ ${#extra_libs[@]} -gt 0 ]; then
+    bash "$ROOT/scripts/target.sh" push "$TARGET_DIR/lib/" "${extra_libs[@]}"
+    bash "$ROOT/scripts/target.sh" run "cd $TARGET_DIR/lib && for l in *.so.*.*; do ln -sf \$l \${l%.*}; done"
+  fi
   bash "$ROOT/scripts/target.sh" run "rm -rf $TARGET_DIR/tests/$suite && mkdir -p $TARGET_DIR/tests/$suite"
   local names=() t n extra=()
   for t in "${tests[@]}"; do
@@ -58,8 +73,7 @@ run_suite() {
   done
   {
     echo "# $suite upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
-    echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo '-dirty')"
-    echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+    stamp
     echo "# programs: ${names[*]}"
     echo "# each program runs in its own folder with the data files CMake put next to it"
     bash "$ROOT/scripts/target.sh" run "
@@ -75,10 +89,25 @@ echo \"=== SUMMARY $suite: \$pass programs passed, \$fail failed\"
 "
   } 2>&1 | tee "$log" | grep -E '^=== (PROGRAM|SUMMARY)|^\[  (PASSED|FAILED)' || true
   echo "qnx-tests.sh: log in $log"
+  local failed unexpected=()
+  grep -q "^=== SUMMARY $suite:" "$log" || die "the run did not finish; see $log"
+  for failed in $(sed -n 's/^=== PROGRAM FAILED \([^ ]*\).*/\1/p' "$log"); do
+    case " $KNOWN_FAILURES " in
+      *" $failed "*) echo "qnx-tests.sh: $failed failed as recorded in DECISIONS.md D7" ;;
+      *) unexpected+=("$failed") ;;
+    esac
+  done
+  [ ${#unexpected[@]} -eq 0 ] || die "unexpected failures: ${unexpected[*]}"
 }
 
+PORTS="$ROOT/packaging/build-files/ports"
 case "${1:-}" in
   client) run_suite client "$BLD/Micro-XRCE-DDS-Client/test" ;;
   agent) run_suite agent "$BLD/Micro-XRCE-DDS-Agent/test" ;;
-  *) die "usage: scripts/qnx-tests.sh client|agent" ;;
+  port-client) run_suite port-client "$PORTS/Micro-XRCE-DDS-Client/nto-x86_64-o/build/test" ;;
+  port-agent)
+    run_suite port-agent "$PORTS/Micro-XRCE-DDS-Agent/nto-x86_64-o/build/test" \
+      "$OUT/pkg-staging/x86_64/usr/local/lib/libmicroxrcedds_agent.so.2.4"
+    ;;
+  *) die "usage: scripts/qnx-tests.sh client|agent|port-client|port-agent" ;;
 esac

@@ -13,6 +13,7 @@
 # No timings are published.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+source "$ROOT/scripts/stamp.sh"
 
 D=/data/xrce
 R="$ROOT/results/qnx/trace"
@@ -52,11 +53,12 @@ slay -f MicroXRCEAgent ros2fs >/dev/null 2>&1; true"
   echo "-- events the kernel dropped: $(grep -c 'CONTROL *:DROPPED' "$OUT/trace/$name.txt" || true) drop records"
   gzip -9 -c "$OUT/trace/$name.kev" >"$R/$name.kev.gz"
   echo "-- states each thread entered (tools/trace_summary.py)"
-  python -X utf8 "$ROOT/tools/trace_summary.py" "$OUT/trace/$name.txt" ros2fs writer_load MicroXRCEAgent
+  python -X utf8 "$ROOT/tools/trace_summary.py" "$OUT/trace/$name.txt" ros2fs writer_load cpu_hog MicroXRCEAgent
 }
 
 {
-  echo "# kernel traces on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c), commit $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet -- . ':!results' || echo '-dirty'), $(date '+%Y-%m-%d %H:%M %Z')"
+  echo "# kernel traces on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
+  stamp
   echo "# raw traces: results/qnx/trace/<run>.kev.gz (read with: traceprinter -f <run>.kev)"
   run control up off
   run loaded down on
