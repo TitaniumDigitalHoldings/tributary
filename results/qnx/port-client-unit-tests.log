@@ -1,7 +1,7 @@
 # port-client upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 96dec84
+# commit: b92d809
 # command: scripts/qnx-tests.sh port-client
-# host time: 2026-12-12 13:22:19 CST
+# host time: 2026-12-12 14:11:54 CST
 # programs: custom_transport_test serial_comm_transport_test CommonReliableStream InputBestEffortStream InputReliableStream ObjectId OutputBestEffortStream OutputReliableStream SeqNum Session SessionInfo StreamId StreamStorage Submessage Utils WriteReadAccess
 # each program runs in its own folder with the data files CMake put next to it
 QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
@@ -11,9 +11,9 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [----------] Global test environment set-up.
 [----------] 6 tests from CustomComm
 [ RUN      ] CustomComm.SingleWriteReadTest
-[       OK ] CustomComm.SingleWriteReadTest (18 ms)
+[       OK ] CustomComm.SingleWriteReadTest (23 ms)
 [ RUN      ] CustomComm.MultiWriteReadTest
-[       OK ] CustomComm.MultiWriteReadTest (16 ms)
+[       OK ] CustomComm.MultiWriteReadTest (21 ms)
 [ RUN      ] CustomComm.SingleOctetTest
 [       OK ] CustomComm.SingleOctetTest (0 ms)
 [ RUN      ] CustomComm.NoPayloadTest
@@ -21,11 +21,11 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [ RUN      ] CustomComm.WorstStuffingTest
 [       OK ] CustomComm.WorstStuffingTest (0 ms)
 [ RUN      ] CustomComm.FatigueTest
-[       OK ] CustomComm.FatigueTest (5488 ms)
-[----------] 6 tests from CustomComm (5524 ms total)
+[       OK ] CustomComm.FatigueTest (5577 ms)
+[----------] 6 tests from CustomComm (5623 ms total)
 
 [----------] Global test environment tear-down
-[==========] 6 tests from 1 test suite ran. (5525 ms total)
+[==========] 6 tests from 1 test suite ran. (5623 ms total)
 [  PASSED  ] 6 tests.
 === PROGRAM PASSED custom_transport_test
 === RUN PROGRAM serial_comm_transport_test
@@ -50,15 +50,15 @@ Expected equality of these values:
     Which is: 8595
   sent_counter
     Which is: 8597
-[  FAILED  ] SerialComm.FatigueTest (1532 ms)
+[  FAILED  ] SerialComm.FatigueTest (1705 ms)
 [ RUN      ] SerialComm.SplitMessageTest
 [       OK ] SerialComm.SplitMessageTest (79 ms)
 [ RUN      ] SerialComm.NoiseTest
-[       OK ] SerialComm.NoiseTest (12 ms)
-[----------] 8 tests from SerialComm (1651 ms total)
+[       OK ] SerialComm.NoiseTest (11 ms)
+[----------] 8 tests from SerialComm (1823 ms total)
 
 [----------] Global test environment tear-down
-[==========] 8 tests from 1 test suite ran. (1651 ms total)
+[==========] 8 tests from 1 test suite ran. (1823 ms total)
 [  PASSED  ] 7 tests.
 [  FAILED  ] 1 test, listed below:
 [  FAILED  ] SerialComm.FatigueTest

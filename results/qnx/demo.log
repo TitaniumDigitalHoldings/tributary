@@ -1,14 +1,14 @@
 # the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 96dec84
+# commit: b92d809
 # command: scripts/demo-check.sh
-# host time: 2026-12-12 13:25:39 CST
+# host time: 2026-12-12 14:15:04 CST
 == setup
 SLM started the bridge
 == who
-120803350          0 slm               
-120823831       1000 MicroXRCEAgent    
-120823832       1000 MicroXRCEAgent    
-120823833       1001 ros2fs            
+12771350          0 slm               
+12787735       1000 MicroXRCEAgent    
+12791832       1000 MicroXRCEAgent    
+12791833       1001 ros2fs            
 == reader (Terminal B), in the background
 == say hello from QNX
 written to /dev/ros2/chatter
@@ -16,13 +16,13 @@ written to /dev/ros2/chatter
 mcu_sim: 49 43.03 C
 mcu_sim: 50 42.91 C
 == kill-agent
-kill -9 120823831 (the UDP Agent)
-SLM restarted it: 121061399
+kill -9 12787735 (the UDP Agent)
+SLM restarted it: 13029399
 == say after the Agent restart
 written to /dev/ros2/chatter
 == kill-ros2fs
-kill -9 120823833 (ros2fs)
-SLM restarted it: 121208864
+kill -9 12791833 (ros2fs)
+SLM restarted it: 13176864
 == say after the ros2fs restart
 written to /dev/ros2/chatter
 == status
@@ -91,14 +91,14 @@ nothing left running
 /chatter: after the Agent restart
 /chatter: after the ros2fs restart
 == the reader's error output
-dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
-dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
+dds_echdod:s _reecho: readaidnign gr rtt//chattermcu/temperature  (std_msgs::msg::dds_::Float32_) on domain( 0
+std_msgs::msg::dds_::String_) on domain 0
 Terminated 
 demo-check.sh: ok: the reader printed /chatter: hello from QNX
 demo-check.sh: ok: the reader printed /chatter: after the Agent restart
 demo-check.sh: ok: the reader printed /chatter: after the ros2fs restart
 demo-check.sh: ok: two Agents run as 1000, ros2fs as 1001
-demo-check.sh: ok: SLM restarted the UDP Agent (120823831, then 121061399)
-demo-check.sh: ok: SLM restarted ros2fs (120823833, then 121208864)
+demo-check.sh: ok: SLM restarted the UDP Agent (12787735, then 13029399)
+demo-check.sh: ok: SLM restarted ros2fs (12791833, then 13176864)
 demo-check.sh: the reader printed 50 of the microcontroller's 50 readings
 demo-check.sh: passed
