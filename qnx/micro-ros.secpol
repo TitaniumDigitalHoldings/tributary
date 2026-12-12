@@ -8,7 +8,9 @@
 # Agents (xrce_agent_udp_t, xrce_agent_serial_t) and ros2fs (ros2fs_t), a
 # reader (ros2_reader_t), a writer (ros2_writer_t), the microcontroller on
 # the serial line, and an Agent restart. Everything below is as generated,
-# for the whole system, except for the changes listed here.
+# for the whole system, except for the changes listed here. Two generation
+# runs on fresh images gave the same output
+# (results/qnx/secpol-generated-run1.txt and results/qnx/secpol-generated.txt).
 #
 # Changes by hand:
 # 1. ros2_stranger_t: "ros2fs_t" taken out of channel_connect. The type was
@@ -429,17 +431,14 @@ allow_attach ros2fs_t {
     /dev/ros2
 };
 allow ros2fs_t self:ability {
-    nonroot
-    channel_connect:io_sock_t
-    network/jailroot
-};
-allow ros2fs_t self:ability {
     setuid:1001
     setgid:0,1001
     pathspace
     prot_exec
     map_fixed
     public_channel
+    channel_connect:io_sock_t
+    network/jailroot
 };
 
 # === Rules for type slogger_t ============

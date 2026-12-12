@@ -1,0 +1,52 @@
+# security policy, mode generate, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
+# commit: d174d58
+# command: scripts/secpol.sh generate
+# host time: 2026-12-12 14:00:11 CST
+== 1. SLM starts the Agents and ros2fs, each under its own type
+-- process, user, security type
+  860185          0 user_root_t      slm               
+  876570       1000 xrce_agent_udp_t MicroXRCEAgent    
+  880667       1000 xrce_agent_seria MicroXRCEAgent    
+  880668       1001 ros2fs_t         ros2fs            
+-- ros2fs output
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+== 2. a writer of type ros2_writer_t reaches a reader of type ros2_reader_t
+writer_load (pid 1064982): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+published: 1
+lost: 0
+== 3. the simulated microcontroller through the serial Agent
+mcu_sim: 9 42.17 C
+mcu_sim: 10 42.30 C
+== 4. kill -9 the UDP Agent; SLM restarts it under its type
+-- process, user, security type after the restart
+  880667       1000 xrce_agent_seria MicroXRCEAgent    
+  880668       1001 ros2fs_t         ros2fs            
+ 1191960       1000 xrce_agent_udp_t MicroXRCEAgent    
+writer_load (pid 1224726): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
+published: 3
+lost: 0
+== the stranger type, used once while the generator records
+writer_load (pid 1294358): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+== what the readers received
+dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
+/chatter: joint state 0
+/chatter: joint state 0
+/chatter: joint state 1
+dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
+/mcu/temperature: 41.00
+/mcu/temperature: 41.15
+/mcu/temperature: 41.30
+/mcu/temperature: 41.45
+/mcu/temperature: 41.60
+== stop SLM and everything it started
+nothing left running
+== the generator's errors (expected or not)
+# This file represents errors that have been encountered.  These errors might be
+# expected.  Alternatively, some of these rules might need to be added to the
+# security policy.
+
+2026-12-12 20:00:08 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+2026-12-12 20:00:08 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+
+secpol.sh: generated policy in /c/Users/user/qnx-hackathon/micro-ros-bridge/results/qnx/secpol-generated.txt (542 lines)
