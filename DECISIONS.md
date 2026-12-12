@@ -46,8 +46,9 @@ to define its OpenSSL targets), and the same upstream tags QNX names for
 Fast-CDR (v2.2.5), foonathan_memory_vendor (v1.3.1), asio, tinyxml2 and
 googletest. `scripts/deps.sh` records every commit and sha256.
 
-Trade-off: we compile what QNX would ship rather than download it; the result
-is the same code, at the cost of build time.
+Trade-off: we compile QNX's sources with QNX's options rather than download
+a binary. That is not proven byte-identical to what QNX would ship, and it
+costs build time.
 
 ## D4. Building on a Windows-hosted SDP
 
