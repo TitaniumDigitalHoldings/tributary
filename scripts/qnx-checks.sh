@@ -14,7 +14,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
-D=/data/home/root/xrce
+D=/data/xrce
 RESULTS="$ROOT/results/qnx"
 mkdir -p "$RESULTS"
 t() { bash "$ROOT/scripts/target.sh" run "$1"; }

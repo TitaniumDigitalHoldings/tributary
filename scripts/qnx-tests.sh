@@ -9,7 +9,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 BLD="$OUT/build"
 RESULTS="$ROOT/results/qnx"
-TARGET_DIR=/data/home/root/xrce
+TARGET_DIR=/data/xrce
 mkdir -p "$RESULTS"
 
 die() {
