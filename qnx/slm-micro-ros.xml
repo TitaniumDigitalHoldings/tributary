@@ -7,7 +7,8 @@
      network and the serial line and need no privileges. Their Fast-DDS
      participants use UDP only (fastdds-udp-only.xml). ROS 2 programs that
      read their topics should run as the same user (D14). ros2fs starts as
-     root only to register /dev/ros2, then gives root up (-U, D14).
+     root only to register /dev/ros2, then gives root up and runs as user1
+     (1001), apart from the network-facing Agents (-U, D14).
      Run as: slm -R 10/min /data/xrce/slm-micro-ros.xml -->
 <SLM:system>
   <SLM:component name="xrce-agent-udp">
@@ -34,7 +35,7 @@
 
   <SLM:component name="ros2fs">
     <SLM:command>/data/xrce/bin/ros2fs</SLM:command>
-    <SLM:args>-U 1000:1000 -m 0222</SLM:args>
+    <SLM:args>-U 1001:1001 -m 0222</SLM:args>
     <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
     <SLM:stderr iomode="a">/tmp/slm-ros2fs.log</SLM:stderr>
     <SLM:depend state="stateless">xrce-agent-udp</SLM:depend>
