@@ -174,6 +174,20 @@ slay handoff
 rm /tmp/handoff.kev
 ```
 
+## 8. What you learned
+
+- A `write()` to a path a resource manager registered is a QNX message to
+  that process; the writer waits only until the resource manager replies.
+- Replying at once, after a bounded copy into a fixed ring, keeps the
+  writer's wait short whatever the slow side is doing; a full ring answers
+  `EAGAIN` instead of making the writer wait.
+- QNX message passing serves each request at the client's priority, so a
+  real-time writer's request is handled as real-time work.
+- A mutex shared with a slower thread is the one place the fast side can
+  wait, and priority inheritance keeps that wait short; the trace shows it.
+- `tracelogger` records the kernel's events and `traceprinter` turns them
+  into text you can count with `grep`.
+
 ## Where to go next
 
 - **Use a real slow side:** replace `drain()`'s `printf` with a network send.
