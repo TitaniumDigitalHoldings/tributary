@@ -199,6 +199,33 @@ Trade-off: two copies through the network stack on the same machine.
   tool needs either QNX's ros2-jazzy package, which is not publicly
   downloadable, or a ROS 2 install on the host, which is the owner's call.
 
+## D13. Packaging for QNX's open-source program
+
+Both of QNX's formats, so QNX can take whichever it prefers:
+
+- **qnx-ports/build-files ports** (`packaging/build-files/ports/`): Micro-CDR,
+  the Client and the Agent, in the same layout and recipe as QNX's ports.
+  - Built with the SDP's own recursive `make` (`scripts/package-test.sh`).
+  - The packaged Agent (shared `libmicroxrcedds_agent`) carried a topic end
+    to end on QNX.
+  - The upstream patches sit in each port's `patches/` folder and are the
+    only copy our own build uses, so the port and this repository cannot
+    drift apart.
+  - Two changes from QNX's template, both explained in the ports: the
+    toolchain file also works on a Windows-hosted SDP, and each project
+    installs under one prefix so its exported CMake package stays valid.
+- **aports** (`packaging/aports/extra/`): APKBUILDs for QNX Developer Desktop.
+  - Not built: abuild runs on QNX Developer Desktop, which we do not have.
+  - `scripts/check-aports.sh` checks what can be checked here: checksums,
+    patches identical to the ports' copies, and every patch applying to the
+    tagged release.
+  - The Agent's aport needs a `fast-dds` package that does not exist yet
+    (Fast-DDS 2.14 is built inside `ros2-jazzy` today). The drafted pull
+    request says so.
+
+Trade-off: patches in the ports, not qnx-ports forks. Forks are QNX's usual
+way, but creating them is QNX's (or the owner's) call, not this room's.
+
 ## D14. SLM, and who runs as whom
 
 `qnx/slm-micro-ros.xml` runs the bridge under QNX's System Launch and
