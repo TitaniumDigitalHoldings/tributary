@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# End-to-end proof on this room's QNX VM, recorded in results/qnx/e2e.log:
+#   1. a shell `echo` into /dev/ros2/chatter reaches the ROS 2 topic /chatter;
+#   2. a simulated microcontroller on the VM's serial line publishes
+#      /mcu/temperature through the Agent's serial transport;
+#   3. the Agent is killed and restarted, and ros2fs opens a new session by
+#      itself and carries on publishing.
+# The ROS 2 side is read with dds_echo (Fast-DDS) on QNX. Needs the VM
+# running (scripts/vm.sh run) and the builds from xrce.sh, build.sh and
+# host-build.sh.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+
+LOG="$ROOT/results/qnx/e2e.log"
+D=/data/home/root/xrce
+mkdir -p "$ROOT/results/qnx"
+
+t() { bash "$ROOT/scripts/target.sh" run "$1"; }
+
+stage() {
+  # A running program's file cannot be replaced, so stop earlier runs first.
+  t "slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
+i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
+mkdir -p $D/bin $D/lib"
+  bash "$ROOT/scripts/target.sh" push "$D/bin/" \
+    "$OUT/build/Micro-XRCE-DDS-Agent/MicroXRCEAgent" \
+    "$OUT/stage/bin/ros2fs" "$OUT/stage/bin/dds_echo"
+  bash "$ROOT/scripts/target.sh" push "$D/lib/" \
+    "$QNX_TARGET/x86_64/usr/lib/libc++.so.2" "$QNX_TARGET/x86_64/usr/lib/libssl.so.3"
+  t "chmod +x $D/bin/*"
+}
+
+ENV="cd $D/bin; export LD_LIBRARY_PATH=$D/lib"
+
+run() {
+  echo "# end-to-end on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
+  echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo '-dirty')"
+  echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  t "uname -a"
+
+  echo "== start: Agent on UDP 8888, Agent on /dev/ser2, ros2fs, two dds_echo readers"
+  t "$ENV
+slay -f MicroXRCEAgent ros2fs dds_echo 2>/dev/null
+rm -f /tmp/e2e-*.log
+(./MicroXRCEAgent udp4 -p 8888 -v 4 > /tmp/e2e-agent-udp.log 2>&1 &)
+(./MicroXRCEAgent serial --dev /dev/ser2 -b 115200 -v 4 > /tmp/e2e-agent-serial.log 2>&1 &)
+(./ros2fs > /tmp/e2e-ros2fs.log 2>&1 &)
+(./dds_echo chatter string 6 > /tmp/e2e-echo-chatter.log 2>&1 &)
+(./dds_echo mcu/temperature float32 10 > /tmp/e2e-echo-mcu.log 2>&1 &)
+sleep 3
+echo '-- /dev/ros2/.status'; cat /dev/ros2/.status"
+
+  echo "== 1. a shell echo into /dev/ros2/chatter"
+  t 'for i in 1 2 3; do echo "hello from QNX $i" > /dev/ros2/chatter; done
+sleep 2; echo "-- /dev/ros2/.status"; cat /dev/ros2/.status'
+
+  echo "== 2. the simulated microcontroller on the serial line (runs in WSL)"
+  MSYS_NO_PATHCONV=1 timeout 60 wsl.exe -d Ubuntu-24.04 -- \
+    "/mnt/c$(cygpath -au "$ROOT/build/host/mcu_sim" | sed 's#^/c##')" 127.0.0.1 5402 20 | tail -3
+
+  echo "== 3. kill the UDP Agent, write while it is down, restart it"
+  t "$ENV
+slay -f -s KILL MicroXRCEAgent >/dev/null 2>&1
+echo 'agent killed'
+sleep 3
+for i in 4 5 6; do echo \"written while the Agent was down \$i\" > /dev/ros2/chatter && echo \"write \$i accepted\"; done
+echo '-- /dev/ros2/.status while the Agent is down'; cat /dev/ros2/.status
+(./MicroXRCEAgent udp4 -p 8888 -v 4 > /tmp/e2e-agent-udp-2.log 2>&1 &)
+echo 'agent restarted'
+i=0; while [ \$i -lt 30 ]; do grep -q 'session open' /tmp/e2e-ros2fs.log && [ \$(grep -c 'session open' /tmp/e2e-ros2fs.log) -ge 2 ] && break; sleep 1; i=\$((i+1)); done
+sleep 3
+echo '-- /dev/ros2/.status after the restart'; cat /dev/ros2/.status"
+
+  echo "== what the ROS 2 side received (dds_echo on QNX)"
+  t "sleep 2; echo '-- /chatter'; cat /tmp/e2e-echo-chatter.log; echo '-- /mcu/temperature'; cat /tmp/e2e-echo-mcu.log"
+
+  echo "== logs"
+  t "echo '-- ros2fs'; cat /tmp/e2e-ros2fs.log
+echo '-- Agent (UDP), first run'; grep -E 'session|created|running' /tmp/e2e-agent-udp.log | sed 's/\x1b\[[0-9;]*m//g'
+echo '-- Agent (UDP), after the restart'; grep -E 'session|created|running' /tmp/e2e-agent-udp-2.log | sed 's/\x1b\[[0-9;]*m//g'
+echo '-- Agent (serial)'; grep -E 'session|created|running' /tmp/e2e-agent-serial.log | sed 's/\x1b\[[0-9;]*m//g'"
+
+  echo "== stop everything on QNX"
+  t "slay -f MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
+i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
+pidin -f an | grep -E 'MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
+}
+
+stage
+run 2>&1 | tee "$LOG"
+echo "e2e.sh: log in $LOG"
