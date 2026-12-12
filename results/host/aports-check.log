@@ -1,4 +1,7 @@
-# APKBUILD checks, commit e80dbf0, 2026-12-12 10:37 CST
+# APKBUILD checks
+# commit: 1b22b37
+# command: scripts/check-aports.sh
+# host time: 2026-12-12 11:28:53 CST
 == micro-cdr
 sha512 ok: micro-cdr-2.0.1.tar.gz
 == micro-xrce-dds-client

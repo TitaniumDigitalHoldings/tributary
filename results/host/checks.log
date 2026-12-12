@@ -1,4 +1,7 @@
-# host checks, commit e361bbf-dirty, 2026-12-12 10:14:39 CST
+# host checks
+# commit: 1b22b37
+# command: scripts/host-checks.sh
+# host time: 2026-12-12 11:26:44 CST
 # Ubuntu clang version 18.1.3 (1ubuntu1); Cppcheck 2.13.0
 == clang-format
 -- clang-format: PASS
@@ -14,15 +17,15 @@
 -- clang-tidy (portable files): PASS
 == clang-tidy (QNX files, QNX target)
 [1/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/ros2fs.c.
-12302 warnings generated.
+12299 warnings generated.
 [2/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/publisher.c.
-16706 warnings generated.
+16703 warnings generated.
 -- clang-tidy (QNX files, QNX target): PASS
 == cppcheck
 -- cppcheck: PASS
 == unit tests with ASan and UBSan
 Running main() from ./googletest/src/gtest_main.cc
-[==========] Running 14 tests from 3 test suites.
+[==========] Running 15 tests from 3 test suites.
 [----------] Global test environment set-up.
 [----------] 6 tests from Msgq
 [ RUN      ] Msgq.KeepsOrderAndContent
@@ -36,7 +39,7 @@ Running main() from ./googletest/src/gtest_main.cc
 [ RUN      ] Msgq.PopTimesOutWhenEmpty
 [       OK ] Msgq.PopTimesOutWhenEmpty (50 ms)
 [ RUN      ] Msgq.HandsOverBetweenThreads
-[       OK ] Msgq.HandsOverBetweenThreads (4 ms)
+[       OK ] Msgq.HandsOverBetweenThreads (5 ms)
 [----------] 6 tests from Msgq (55 ms total)
 
 [----------] 5 tests from TopicName
@@ -52,23 +55,25 @@ Running main() from ./googletest/src/gtest_main.cc
 [       OK ] TopicName.RefusesASmallBufferOrABadName (0 ms)
 [----------] 5 tests from TopicName (0 ms total)
 
-[----------] 3 tests from Topics
+[----------] 4 tests from Topics
 [ RUN      ] Topics.AddsOnceAndFindsAgain
 [       OK ] Topics.AddsOnceAndFindsAgain (0 ms)
 [ RUN      ] Topics.RefusesInvalidNamesAndAFullTable
 [       OK ] Topics.RefusesInvalidNamesAndAFullTable (0 ms)
 [ RUN      ] Topics.NameLookupChecksBounds
 [       OK ] Topics.NameLookupChecksBounds (0 ms)
-[----------] 3 tests from Topics (0 ms total)
+[ RUN      ] Topics.FindNeverAdds
+[       OK ] Topics.FindNeverAdds (0 ms)
+[----------] 4 tests from Topics (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 14 tests from 3 test suites ran. (55 ms total)
-[  PASSED  ] 14 tests.
+[==========] 15 tests from 3 test suites ran. (56 ms total)
+[  PASSED  ] 15 tests.
 -- unit tests with ASan and UBSan: PASS
 == libFuzzer (60 s per target)
-Done 81991970 runs in 61 second(s)
-stat::number_of_executed_units: 81991970
-Done 141984 runs in 61 second(s)
-stat::number_of_executed_units: 141984
+Done 80277419 runs in 61 second(s)
+stat::number_of_executed_units: 80277419
+Done 127915 runs in 61 second(s)
+stat::number_of_executed_units: 127915
 -- libFuzzer (60 s per target): PASS
 == all host checks PASS

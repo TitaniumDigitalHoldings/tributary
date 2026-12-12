@@ -1,6 +1,7 @@
 # AddressSanitizer (ros2fs and its tests built with -fsanitize=address, ASLR off) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: e361bbf-dirty
-# host time: 2026-12-12 10:13:26 CST
+# commit: 1b22b37
+# command: scripts/qnx-checks.sh
+# host time: 2026-12-12 11:33:35 CST
 -- unit tests
 exit 1
 [ RUN      ] Msgq.HandsOverBetweenThreads
@@ -11,8 +12,8 @@ AddressSanitizer: nested bug in the same thread, aborting.
 -- unit tests without the one test that starts a second thread
 exit 0
 [----------] Global test environment tear-down
-[==========] 13 tests from 3 test suites ran. (56 ms total)
-[  PASSED  ] 13 tests.
+[==========] 14 tests from 3 test suites ran. (55 ms total)
+[  PASSED  ] 14 tests.
 -- integration test, Agent up
 FAIL a short write is accepted
 FAIL a 400-byte write is accepted
@@ -32,6 +33,9 @@ FAIL the seventeenth topic gets ENOSPC
 FAIL the status file says connected
 up: 15 failed
 exit 1
+-- integration test, as user1 (1001), without write access
+Could not access process control handle!
+exit 1
 -- integration test, Agent down
 FAIL a topic opens while the Agent is down
      0 writes accepted before the first refusal
@@ -50,5 +54,6 @@ AddressSanitizer:DEADLYSIGNAL
 =================================================================
 AddressSanitizer:DEADLYSIGNAL
 AddressSanitizer: nested bug in the same thread, aborting.
--- ASan reports found in the output above: 0
--- ASan refused to start (too little RAM): 0
+-- ASan error reports (ERROR: AddressSanitizer) from ros2fs: 0
+-- ASan stops (nested bug) from ros2fs: 1
+-- ok: single-threaded unit tests under ASan

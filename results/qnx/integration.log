@@ -1,6 +1,7 @@
 # integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: e361bbf-dirty
-# host time: 2026-12-12 10:12:25 CST
+# commit: 1b22b37
+# command: scripts/qnx-checks.sh
+# host time: 2026-12-12 11:33:00 CST
 -- integration test, Agent up
 PASS a short write is accepted
 PASS a 400-byte write is accepted
@@ -19,6 +20,13 @@ PASS topics beyond sixteen are refused
 PASS the seventeenth topic gets ENOSPC
 PASS the status file says connected
 up: 0 failed
+exit 0
+-- integration test, as user1 (1001), without write access
+PASS this check runs as a user other than root
+PASS a new topic without write access gets EACCES
+PASS stat of a topic that does not exist gets ENOENT
+PASS refused opens use up no topic slot
+noperm: 0 failed
 exit 0
 -- integration test, Agent down
 PASS a topic opens while the Agent is down
@@ -43,3 +51,7 @@ ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
 ros2fs: the Agent stopped answering; reopening the session
 ros2fs: signal 15, closing the session
+-- ok: integration test with the Agent up
+-- ok: integration test without write access
+-- ok: integration test with the Agent down
+-- ok: ros2fs stopped on SIGTERM
