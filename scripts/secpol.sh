@@ -27,7 +27,9 @@ MODE="${1:-}"
 case "$MODE" in generate | enforce) ;; *) echo "usage: scripts/secpol.sh generate|enforce" >&2; exit 2 ;; esac
 D=/data/xrce
 LOG="$ROOT/results/qnx/secpol.log"
-[ "$MODE" = enforce ] || LOG="$OUT/secpol/generate.log"
+[ "$MODE" = enforce ] || LOG="$ROOT/results/qnx/secpol-generate.log"
+# What the generator wrote, as it wrote it.
+GENERATED="$ROOT/results/qnx/secpol-generated.txt"
 mkdir -p "$OUT/secpol" "$ROOT/results/qnx"
 t() { bash "$ROOT/scripts/target.sh" run "$1"; }
 push() { bash "$ROOT/scripts/target.sh" push "$@"; }
@@ -128,13 +130,32 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
 } 2>&1 | tee "$LOG"
 
 if [ "$MODE" = generate ]; then
-  t "cat /dev/secpolgenerate/policy" >"$OUT/secpol/generated.secpol"
-  echo "secpol.sh: generated policy in $OUT/secpol/generated.secpol ($(wc -l <"$OUT/secpol/generated.secpol") lines)"
+  t "cat /dev/secpolgenerate/policy" >"$GENERATED"
+  echo "secpol.sh: generated policy in $GENERATED ($(wc -l <"$GENERATED") lines)" | tee -a "$LOG"
   exit 0
 fi
 
 # What the enforcing image must show.
 bad=0
+# The policy in force is the generator's output with only the change its
+# header lists: take the header off, undo that change, compare.
+if python -X utf8 - "$ROOT/qnx/micro-ros.secpol" "$GENERATED" <<'PY'
+import sys
+policy = open(sys.argv[1], encoding="utf-8").read()
+generated = open(sys.argv[2], encoding="utf-8").read()
+body = policy.split("\n\n", 1)[1]
+body = body.replace("# EDITED BY HAND: \"ros2fs_t\" removed from channel_connect (see the header).\n", "")
+stranger = "allow ros2_stranger_t self:ability {\n    nonroot\n    prot_exec\n    map_fixed\n    channel_connect:devb_t\n};"
+assert body.count(stranger) == 1
+body = body.replace(stranger, stranger.replace("channel_connect:devb_t", "channel_connect:devb_t,ros2fs_t"))
+sys.exit(0 if body == generated else 1)
+PY
+then
+  echo "-- ok: qnx/micro-ros.secpol is the generator's output with only the change its header lists" | tee -a "$LOG"
+else
+  echo "-- FAIL: qnx/micro-ros.secpol differs from the generator's output in more than the listed change" | tee -a "$LOG"
+  bad=1
+fi
 verdict() {
   if grep -qE "$1" "$LOG"; then echo "-- ok: $2" | tee -a "$LOG"; else echo "-- FAIL: $2" | tee -a "$LOG"; bad=1; fi
 }
