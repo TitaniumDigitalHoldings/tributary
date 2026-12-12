@@ -10,6 +10,7 @@
 #   scripts/vm.sh wait    wait until ssh answers
 #   scripts/vm.sh stop    stop this VM only (by its own pid file)
 #   scripts/vm.sh status  say whether this VM is running
+# The second UART is wired to 127.0.0.1:5402 in WSL for tools/mcu_sim.c.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
@@ -19,6 +20,9 @@ DISTRO=Ubuntu-24.04
 WSL_VM="$(printf '/mnt/c%s' "$(cygpath -au "$VM" | sed 's#^/c##')")"
 WSL_KEY=/root/.ssh/qnx_vm_ed25519
 WSL_KNOWN=/root/.ssh/known_hosts_qnxvm_c
+# The VM's second UART (/dev/ser2 on QNX) is a TCP socket on WSL's loopback,
+# where the simulated microcontroller (tools/mcu_sim.c) plugs in.
+MCU_PORT=5402
 
 die() {
   echo "vm.sh: $*" >&2
@@ -65,7 +69,9 @@ exec qemu-system-x86_64 -enable-kvm -cpu host,host-phys-bits-limit=39 -smp 4 -m 
   -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
   -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=$mac \
   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
-  -display none -pidfile output/qemu.pid -serial file:output/console.log -monitor none"
+  -display none -monitor none \
+  -serial file:output/console.log \
+  -serial tcp:127.0.0.1:$MCU_PORT,server=on,wait=off"
 }
 
 cmd_wait() {
@@ -80,12 +86,35 @@ cmd_wait() {
   die "ssh did not answer on $VM_IP"
 }
 
+# This VM's QEMU process, found by its own MAC address (QEMU's pid file does
+# not survive on the Windows drive), so another room's VM is never matched.
+qemu_pid() {
+  local mac
+  mac="$(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$VM/local/options")"
+  [ -n "$mac" ] || return 0
+  # "[q]emu" keeps the pattern from matching the shell that runs pgrep.
+  wsl_root "pgrep -f '[q]emu-system-x86_64 .*mac=$mac' || true"
+}
+
 cmd_stop() {
-  wsl_root "cd '$WSL_VM' && if [ -f output/qemu.pid ] && kill -0 \$(cat output/qemu.pid) 2>/dev/null; then kill \$(cat output/qemu.pid); echo stopped; else echo 'not running'; fi; rm -f output/qemu.pid"
+  local pid
+  pid="$(qemu_pid | tr -d '\r')"
+  if [ -n "$pid" ]; then
+    wsl_root "kill $pid"
+    echo "vm.sh: stopped QEMU pid $pid"
+  else
+    echo "vm.sh: not running"
+  fi
 }
 
 cmd_status() {
-  wsl_root "cd '$WSL_VM' && if [ -f output/qemu.pid ] && kill -0 \$(cat output/qemu.pid) 2>/dev/null; then echo \"running, pid \$(cat output/qemu.pid)\"; else echo 'not running'; fi"
+  local pid
+  pid="$(qemu_pid | tr -d '\r')"
+  if [ -n "$pid" ]; then
+    echo "vm.sh: running, QEMU pid $pid"
+  else
+    echo "vm.sh: not running"
+  fi
 }
 
 case "${1:-}" in
