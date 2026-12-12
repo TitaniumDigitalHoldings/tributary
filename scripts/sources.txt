@@ -1,0 +1,10 @@
+build-files.tar.gz https://github.com/qnx-ports/build-files/archive/445c4026dfc3abe0b2314355bb974073829e0484.tar.gz
+asio.tar.gz https://github.com/qnx-ports/asio/archive/c142007f88ef1f9c7b24a1cffe74dd11b17f779f.tar.gz
+tinyxml2.tar.gz https://github.com/qnx-ports/tinyxml2/archive/9dadb75f769c71562278ab5d3c2185041f3d337d.tar.gz
+foonathan_memory_vendor.tar.gz https://github.com/eProsima/foonathan_memory_vendor/archive/e91681a25711c1811b2eaf2ba1e6996e0d9ecc84.tar.gz
+Fast-CDR.tar.gz https://github.com/eProsima/Fast-CDR/archive/9f4e60f7ac958e0fbbfe949102de3929cbbc226f.tar.gz
+Fast-DDS.tar.gz https://github.com/qnx-ports/Fast-DDS/archive/d86d43d8660bfc5c4d7a0b3d923502acd93ee9cc.tar.gz
+spdlog.tar.gz https://github.com/gabime/spdlog/archive/eb3220622e73a4889eee355ffa37972b3cac3df5.tar.gz
+googletest.tar.gz https://github.com/qnx-ports/googletest/archive/989d25b8dbeefe942aef4560575c461ec95bec70.tar.gz
+Micro-XRCE-DDS-Agent.tar.gz https://github.com/eProsima/Micro-XRCE-DDS-Agent/archive/73622810d984349b80bbac0ef55fc0b694d62222.tar.gz
+Micro-XRCE-DDS-Client.tar.gz https://github.com/eProsima/Micro-XRCE-DDS-Client/archive/d44dc3fa0c488376e34d26ed92853f1c66dcb670.tar.gz
