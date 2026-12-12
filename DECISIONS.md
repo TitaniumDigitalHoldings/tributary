@@ -522,7 +522,7 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   with d174d58 in between). ros2fs now opens the socket before, in the
   caller, and the two stamped runs agree.
 
-**What it enforces** (`results/qnx/secpol.log`, 24 checks):
+**What it enforces** (`results/qnx/secpol.log`, 26 checks):
 
 - The bridge runs as before: both Agents as user 1000 under their types,
   ros2fs as 1001 under `ros2fs_t`; a writer's messages reach a reader, also

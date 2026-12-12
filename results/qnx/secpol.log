@@ -1,7 +1,9 @@
 # security policy, mode enforce, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
-# commit: 57e45a0
+# commit: 5e852ee
 # command: scripts/secpol.sh enforce
-# host time: 2026-12-12 14:21:27 CST
+# host time: 2026-12-12 14:39:32 CST
+-- image MAC (new for each image build): 52:54:00:d2:06:84
+-- VM boot: BootTime:Dec 12 20:39:23 UTC 2026
 -- binaries pushed (sha256)
 a2be2f5d1c9d4d7981745adb051f184d0e896493600534643b6321cf1961510e *build/Micro-XRCE-DDS-Agent/MicroXRCEAgent
 6484392ce2d5b9b4a331c9213a7a9500fd3740f9c652679e912ba19572907405 *stage/bin/ros2fs
@@ -9,15 +11,15 @@ b9ae338140bc61c216a3fe5645f2d5a192f36db68eef177974fa5e343d7a762a *stage/bin/dds_
 6bf2c631254c81be98227db65f12a21dac6588ed401e6bc1b9b37330edb926b1 *stage/bin/writer_load
 == 1. SLM starts the Agents and ros2fs, each under its own type
 -- process, user, security type
-  798742          0 user_root_t      slm               
-  815125       1000 xrce_agent_udp_t MicroXRCEAgent    
-  819224       1000 xrce_agent_seria MicroXRCEAgent    
-  819225       1001 ros2fs_t         ros2fs            
+  843798          0 user_root_t      slm               
+  860183       1000 xrce_agent_udp_t MicroXRCEAgent    
+  864280       1000 xrce_agent_seria MicroXRCEAgent    
+  864281       1001 ros2fs_t         ros2fs            
 -- ros2fs output
 ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
 == 2. a writer of type ros2_writer_t reaches a reader of type ros2_reader_t
-writer_load (pid 942103): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+writer_load (pid 987157): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
 published: 1
 lost: 0
 == 3. the simulated microcontroller through the serial Agent
@@ -25,20 +27,20 @@ mcu_sim: 9 42.17 C
 mcu_sim: 10 42.30 C
 == 4. kill -9 the UDP Agent; SLM restarts it under its type
 -- process, user, security type after the restart
-  819224       1000 xrce_agent_seria MicroXRCEAgent    
-  819225       1001 ros2fs_t         ros2fs            
- 1069077       1000 xrce_agent_udp_t MicroXRCEAgent    
-writer_load (pid 1097751): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
+  864280       1000 xrce_agent_seria MicroXRCEAgent    
+  864281       1001 ros2fs_t         ros2fs            
+ 1114135       1000 xrce_agent_udp_t MicroXRCEAgent    
+writer_load (pid 1142805): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
 published: 3
 lost: 0
 == 5. what the policy must refuse
 -- the policy in force
 policy id:c80050a4 (immutable)
 -- on -T sets the type: the same command form, with sleep, for each type tried below
-type-shown  1175578       1000 ros2_writer_t    sleep             
-type-shown  1183771       1000 xrce_agent_udp_t sleep             
-type-shown  1187869       1000 xrce_agent_seria sleep             
-type-shown  1196063       1000 ros2_stranger_t  sleep             
+type-shown  1220634       1000 ros2_writer_t    sleep             
+type-shown  1224725       1000 xrce_agent_udp_t sleep             
+type-shown  1232925       1000 xrce_agent_seria sleep             
+type-shown  1241118       1000 ros2_stranger_t  sleep             
 -- a program of type xrce_agent_udp_t, same user (1000) as the allowed writer, writes /dev/ros2/chatter
 writer_load: open /dev/ros2/chatter: Operation not permitted
 refused-write xrce_agent_udp_t exit 1
@@ -55,7 +57,7 @@ refused-serve stranger: 1
 ros2fs: cannot register /dev/ros2: Permission denied
 refused-serve root-shell: 1
 -- every ros2fs now running, with its type (only the one SLM started should be left)
-  819225 ros2fs_t         ros2fs            
+  864281 ros2fs_t         ros2fs            
 -- /dev/ros2/.status at the end
 final agent: connected
 final sessions: 2
@@ -79,6 +81,8 @@ dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
 == stop SLM and everything it started
 nothing left running
 -- ok: the two generation runs wrote the same policy
+-- ok: the two runs were on separately built images (52:54:00:39:73:7b, 52:54:00:e6:c6:96) and separate boots
+-- ok: both generation runs passed their own checks
 -- ok: qnx/micro-ros.secpol is the generator's output with only the change its header lists
 -- sha256 of qnx/micro-ros.secpol compiled here: 682a83348e3d1a43169158c36ae1689bf842ae1ff79aff9ebc398be1185dd33e
 -- sha256 of /proc/boot/secpol.bin on the VM:    682a83348e3d1a43169158c36ae1689bf842ae1ff79aff9ebc398be1185dd33e
