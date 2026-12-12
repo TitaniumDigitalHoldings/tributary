@@ -23,6 +23,8 @@ WSL_KNOWN=/root/.ssh/known_hosts_qnxvm_c
 # The VM's second UART (/dev/ser2 on QNX) is a TCP socket on WSL's loopback,
 # where the simulated microcontroller (tools/mcu_sim.c) plugs in.
 MCU_PORT=5402
+# AddressSanitizer on QNX needs at least 3 GiB, so the VM gets 4 GiB.
+VM_RAM="${VM_RAM:-4G}"
 
 die() {
   echo "vm.sh: $*" >&2
@@ -64,7 +66,7 @@ cmd_run() {
   wsl_root "set -e
 cd '$WSL_VM'
 ip link show virbr0 >/dev/null 2>&1 || virsh -c qemu:///system net-start default
-exec qemu-system-x86_64 -enable-kvm -cpu host,host-phys-bits-limit=39 -smp 4 -m 2G \
+exec qemu-system-x86_64 -enable-kvm -cpu host,host-phys-bits-limit=39 -smp 4 -m $VM_RAM \
   -kernel output/ifs.bin \
   -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
   -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=$mac \
