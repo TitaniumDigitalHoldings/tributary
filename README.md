@@ -42,7 +42,7 @@ came from; `results/check-all-summary.log` lists the last full run.
 | Claim | QNX technology | Files | Log |
 |---|---|---|---|
 | The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests, both as our static build and as the port builds them | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log`, `results/qnx/port-agent-unit-tests.log` |
-| The Client's own tests: 15 of 16 programs, 144 of 145 tests (one failure, analysed in DECISIONS.md D7, root cause not proven) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
+| The Client's own tests: 15 of 16 programs, 144 of 145 tests (one failure, analysed in DECISIONS.md D7, root cause not proven; the upstream tests not run on QNX, and why, are listed there too) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
 | `echo` into `/dev/ros2/chatter` reaches the ROS 2 topic `/chatter` | Resource manager (`resmgr_attach`, `iofunc`), message passing | `src/ros2fs/ros2fs.c`, `src/ros2fs/publisher.c` | `results/qnx/e2e.log` |
 | A simulated microcontroller on the VM's UART publishes through the Agent's serial transport | `devc-ser8250` (`/dev/ser2`), QNX termios | `tools/mcu_sim.c`, Agent patches 0002 and 0004 | `results/qnx/e2e.log` |
 | A writer never waits on the network: in both recorded traces the thread that answers writes only received, ran and was ready, at the writer's priority (by design it may also wait briefly for the queue's mutex) | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
@@ -138,8 +138,8 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
 
 - **A real upstream bug, found by Valgrind on QNX.** When it creates its
   participant, topics and data writers, the Client sends uninitialised stack
-  bytes. Valgrind groups reports with the same top stack frames, so we found
-  the three one at a time, zeroing one payload per run
+  bytes. Each Valgrind run showed one error context naming one origin, so we
+  found the three one at a time, zeroing one payload per run
   (`results/qnx/valgrind_unpatched.log`, then
   `results/qnx/valgrind-0004-*.log`). Reading the participant code, two
   one-byte flags are followed by a string whose length is 4-byte aligned, so
@@ -154,7 +154,8 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   that the result depends on how full the test's FIFO gets, but the root cause
   is not proven. Drafted as an upstream question.
 - **A non-root Fast-DDS participant cannot create shared memory on QNX** in
-  our setup; as root it can (`results/qnx/e2e.log`, step 4). So every DDS
+  our setup; as root it creates its segments (`results/qnx/e2e.log`,
+  step 4). So every DDS
   program that talks to the Agents runs as the same user and uses UDP
   (DECISIONS.md D14).
 

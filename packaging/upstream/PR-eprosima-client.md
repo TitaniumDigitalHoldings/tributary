@@ -27,10 +27,14 @@ issue.
    `CREATE_Payload` on the stack, and CDR alignment skips bytes without
    writing them, so they go out on the wire uninitialised. In the
    participant, two one-byte flags are followed by a 4-byte-aligned string
-   length. Valgrind on QNX reported each of the three ("Syscall param
-   MsgSendv(siov[2]) points to uninitialised byte(s)", origin: stack
-   allocation in that function), one per run, because Valgrind groups
-   reports with the same top frames. One `memset` each. The subscriber,
+   length; in the topic, padding before the type name's length; in the
+   data writer, one byte before the 16-bit QoS flags. Valgrind on QNX
+   reported each of the three ("Syscall param MsgSendv(siov[2]) points to
+   uninitialised byte(s)", origin: stack allocation in that function), one
+   origin per run: each run showed one error context and named one origin.
+   Our reading is that Valgrind merged the sends into one context because
+   their top stack frames match; the counts fit that (3 errors without the
+   change, then 2 with the participant zeroed). One `memset` each. The subscriber,
    data reader, requester and replier functions look the same, but our
    program does not call them, so we have no evidence for them and leave
    them to you. Nothing in this code path is QNX-specific.
@@ -39,9 +43,10 @@ issue.
 
 - QNX SDP 8.0, GCC 12.2, x86_64, QEMU/KVM. Unit and transport tests run on
   the target.
-- Valgrind memcheck on QNX, the same program without change 4, with it
-  for one and two functions, and with all three: one report per run until
-  all three are zeroed, then none from the Client. Some runs
+- Valgrind memcheck on QNX, the same program without change 4 (3 errors in
+  one context, origin: participant), with only the participant zeroed (2
+  errors, origin: topic), with participant and topic zeroed (2 errors,
+  origin: data writer), and with all three (none from the Client). Some runs
   report uninitialised bytes inside QNX libc's own `poll()`. QNX's Valgrind
   suppression file has an entry for that case, but in those runs Valgrind
   could not unwind the stack far enough for it to match. One early run's

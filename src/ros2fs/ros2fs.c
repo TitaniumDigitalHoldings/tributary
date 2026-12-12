@@ -77,7 +77,9 @@ static int may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
         return status;
     }
     status = iofunc_check_access(ctp, &new_topic_attr, S_IWRITE, info);
-    (void)iofunc_client_info_ext_free(&info);
+    if (iofunc_client_info_ext_free(&info) != EOK) {
+        (void)fprintf(stderr, "ros2fs: iofunc_client_info_ext_free failed\n");
+    }
     return status;
 }
 
@@ -281,7 +283,7 @@ static void *signal_main(void *arg)
         /* sigwait fails only for a bad set, which this code never passes;
          * keep waiting rather than exit without closing the session. */
         (void)fprintf(stderr, "ros2fs: sigwait failed, waiting again\n");
-        (void)sleep(1);
+        (void)sleep(1); /* returns the seconds left, not an error */
     }
     (void)fprintf(stderr, "ros2fs: signal %d, closing the session\n", sig);
     ros2fs_publisher_stop(&publisher);
@@ -364,9 +366,11 @@ int main(int argc, char **argv)
     }
 
     /* SIGTERM and SIGINT are taken by one thread, so the session is closed. */
-    (void)sigemptyset(&signals);
-    (void)sigaddset(&signals, SIGTERM);
-    (void)sigaddset(&signals, SIGINT);
+    if (sigemptyset(&signals) != 0 || sigaddset(&signals, SIGTERM) != 0 ||
+        sigaddset(&signals, SIGINT) != 0) {
+        (void)fprintf(stderr, "ros2fs: cannot build the signal set: %s\n", strerror(errno));
+        return EXIT_FAILURE;
+    }
     rc = pthread_sigmask(SIG_BLOCK, &signals, NULL);
     if (rc == 0) {
         rc = pthread_create(&signal_thread, NULL, signal_main, &signals);

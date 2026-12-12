@@ -24,9 +24,10 @@ marked TBD are filled when the repository is public and the video is up.
 A robot's main computer is only part of it. The motor drivers, IMUs and
 sensor boards are microcontrollers, and micro-ROS is how they join a ROS 2
 system. QNX already packages ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2,
-but not the micro-ROS Agent, the bridge those boards talk to. We checked
-QNX's open-source dashboard, every qnx-ports repository, issue and pull
-request, and this hackathon's entries: nobody had ported it.
+but not the micro-ROS Agent, the bridge those boards talk to. On December
+12, 2026 we searched QNX's open-source dashboard, the qnx-ports
+repositories, issues and pull requests, and this hackathon's entries, and
+found no port (the searches are listed in DECISIONS.md D1).
 
 ## What it does
 
@@ -56,7 +57,7 @@ request, and this hackathon's entries: nobody had ported it.
   - Agent: QNX uses its POSIX transports, plus termios fixes.
 - **Packaging:** qnx-ports build-files ports and APKBUILDs, so QNX's
   open-source program can take it in.
-- **ros2fs:** about 1,000 lines of C, headers included, on QNX's resource-manager framework and the
+- **ros2fs:** about 1,200 lines of C, headers included, on QNX's resource-manager framework and the
   XRCE-DDS Client. A fixed queue sits between the receiving thread and the
   publisher thread.
 

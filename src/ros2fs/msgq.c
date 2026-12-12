@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "msgq.h"
 
+#include "must.h"
+
 #include <errno.h>
 #include <string.h>
 #include <time.h>
@@ -22,18 +24,18 @@ int ros2fs_msgq_init(struct ros2fs_msgq *q)
         if (rc == 0) {
             rc = pthread_cond_init(&q->nonempty, &attr);
         }
-        (void)pthread_condattr_destroy(&attr);
+        ros2fs_must(pthread_condattr_destroy(&attr), "pthread_condattr_destroy");
     }
     if (rc != 0) {
-        (void)pthread_mutex_destroy(&q->lock);
+        ros2fs_must(pthread_mutex_destroy(&q->lock), "pthread_mutex_destroy");
     }
     return rc;
 }
 
 void ros2fs_msgq_destroy(struct ros2fs_msgq *q)
 {
-    (void)pthread_cond_destroy(&q->nonempty);
-    (void)pthread_mutex_destroy(&q->lock);
+    ros2fs_must(pthread_cond_destroy(&q->nonempty), "pthread_cond_destroy");
+    ros2fs_must(pthread_mutex_destroy(&q->lock), "pthread_mutex_destroy");
 }
 
 bool ros2fs_msgq_push(struct ros2fs_msgq *q, uint16_t topic, const void *data, size_t len)
@@ -56,9 +58,9 @@ bool ros2fs_msgq_push(struct ros2fs_msgq *q, uint16_t topic, const void *data, s
         }
         ++q->count;
         pushed = true;
-        (void)pthread_cond_signal(&q->nonempty);
+        ros2fs_must(pthread_cond_signal(&q->nonempty), "pthread_cond_signal");
     }
-    (void)pthread_mutex_unlock(&q->lock);
+    ros2fs_must(pthread_mutex_unlock(&q->lock), "pthread_mutex_unlock");
     return pushed;
 }
 
@@ -102,7 +104,7 @@ bool ros2fs_msgq_pop(struct ros2fs_msgq *q, struct ros2fs_msg *out, unsigned tim
         --q->count;
         popped = true;
     }
-    (void)pthread_mutex_unlock(&q->lock);
+    ros2fs_must(pthread_mutex_unlock(&q->lock), "pthread_mutex_unlock");
     return popped;
 }
 
@@ -112,7 +114,7 @@ unsigned ros2fs_msgq_count(struct ros2fs_msgq *q)
 
     if (pthread_mutex_lock(&q->lock) == 0) {
         n = q->count;
-        (void)pthread_mutex_unlock(&q->lock);
+        ros2fs_must(pthread_mutex_unlock(&q->lock), "pthread_mutex_unlock");
     }
     return n;
 }

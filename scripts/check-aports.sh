@@ -44,6 +44,19 @@ fail=0
           echo "DIFFERS from the port's copy: $(basename "$p")"; fail=1
         fi
       done
+      # And the other way: every port patch is in the aport, and every
+      # patch in the aport is listed in its APKBUILD's sources and sums.
+      for p in "$ROOT/packaging/build-files/ports/${PORT[$pkg]}/patches"/*.patch; do
+        [ -f "$dir/$(basename "$p")" ] || { echo "MISSING from the aport: $(basename "$p")"; fail=1; }
+      done
+      for p in "$dir"/*.patch; do
+        n="$(basename "$p")"
+        if grep -qE "^[[:space:]]+$n\$" "$dir/APKBUILD" && grep -qE "^[0-9a-f]{128}  $n\$" "$dir/APKBUILD"; then
+          echo "listed in source= and sha512sums: $n"
+        else
+          echo "NOT LISTED in the APKBUILD: $n"; fail=1
+        fi
+      done
       work="$OUT/aports-check/$pkg"
       rm -rf "$work"; mkdir -p "$work"
       tar -xzf "$APK_DL/$tarball" -C "$work" --strip-components=1

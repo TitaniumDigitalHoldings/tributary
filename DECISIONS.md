@@ -15,7 +15,13 @@ had ported. micro-ROS's XRCE-DDS Agent and Client came out first:
 - QNX packages ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2, but not the bridge
   that lets a robot's microcontrollers join ROS 2.
 - Nothing on oss.qnx.com, in qnx-ports (repositories, issues, pull requests,
-  open or closed) or on Devpost, checked December 12, 2026.
+  open or closed) or on Devpost, checked December 12, 2026, 9:00 to 9:15 AM
+  CT. The searches: oss.qnx.com's package list; qnx-ports repositories,
+  aports and build-files; issues and pull requests, open or closed, for
+  "micro-ros", "micro_ros" and "xrce"; both upstream repositories' issues
+  for "QNX"; the packages in QNX's ROS 2 Jazzy; Devpost for "qnx micro-ros
+  agent" (9 entries, none about micro-ROS or XRCE) and "qnx xrce" (none).
+  This is a record of the searches, not a log; a search is a snapshot.
 
 Trade-off: no QNX issue asks for it by name; the case rests on the gap next to
 QNX's ROS 2 work. The scan is in the room's report to Claudia.
@@ -119,6 +125,17 @@ test macros (`#ifdef CRTSCTS`) before OS names where that reads cleanly.
 ## D7. Upstream test results, reported in full
 
 - Agent: 10 of 10 test programs pass on QNX (107 tests).
+- What "all" means: every test program the projects build with their test
+  option on (`UAGENT_BUILD_TESTS`, `UCLIENT_BUILD_TESTS`). Not run on QNX:
+  - both projects' `test/case` (packaging and installation checks behind a
+    separate CI option, not unit tests);
+  - the Client's `test/shared_memory`, which upstream builds only on Linux:
+    it runs a nested superbuild that downloads its own dependencies (D5);
+  - the Client's `test/memory/consumption`, Linux-only and off by default
+    (`UCLIENT_MEMORY_TESTS`); it measures memory use, which we do not
+    publish (RULEBOOK 2.3);
+  - Micro-CDR's own tests, which need its superbuild; the Client's tests
+    exercise it.
 - Client: 15 of 16 pass (144 of 145 tests). `SerialComm.FatigueTest` loses 2 of
   8597 frames, the same 2 on every run.
 - What we know: `tools/fifo_probe.c` shows QNX's FIFO is POSIX-correct. A
@@ -365,9 +382,11 @@ later.
     definitely lost; see the QNX libc note below);
   - Valgrind also found a real upstream bug: the Client sends uninitialised
     stack bytes. CDR alignment skips padding bytes without writing them.
-    Valgrind groups reports whose top stack frames match, and every send
-    goes through the same frames, so one report can hide others. We found
-    them one at a time:
+    Each run showed one error context naming one origin. Our reading, not
+    shown in a log of its own: Valgrind merges reports whose top stack
+    frames match, every send goes through the same frames, so one context
+    hid the others. The counts fit it: 3 errors without the patch, 2 with
+    the participant zeroed. We found the origins one at a time:
     - without patch 0004: origin `uxr_buffer_create_participant_bin`
       (`results/qnx/valgrind_unpatched.log`, check `valgrind_unpatched`);
     - with the participant zeroed: origin `uxr_buffer_create_topic_bin`

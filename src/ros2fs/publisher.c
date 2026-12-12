@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "publisher.h"
 
+#include "must.h"
+
 #include <ucdr/microcdr.h>
 #include <uxr/client/client.h>
 #include <uxr/client/util/ping.h>
@@ -79,7 +81,9 @@ static bool open_session(struct ros2fs_publisher *p, struct link *l)
     request = uxr_buffer_create_participant_bin(&l->session, l->out, participant,
                                                 p->config.domain_id, "ros2fs", UXR_REPLACE);
     if (!uxr_run_session_until_all_status(&l->session, CREATE_TIMEOUT_MS, &request, &status, 1)) {
-        (void)uxr_delete_session_retries(&l->session, 1);
+        if (!uxr_delete_session_retries(&l->session, 1)) {
+            note("the Agent did not confirm closing the half-open session");
+        }
         return false;
     }
     memset(l->created, 0, sizeof(l->created));
@@ -229,11 +233,15 @@ static void *publisher_main(void *arg)
         }
     }
     if (atomic_load(&p->stats->connected)) {
-        (void)uxr_delete_session_retries(&l.session, 1);
+        if (!uxr_delete_session_retries(&l.session, 1)) {
+            note("the Agent did not confirm closing the session");
+        }
         atomic_store(&p->stats->connected, false);
     }
     if (l.transport_open) {
-        (void)uxr_close_udp_transport(&l.transport);
+        if (!uxr_close_udp_transport(&l.transport)) {
+            note("could not close the UDP transport");
+        }
         l.transport_open = false;
     }
     return NULL;
@@ -264,7 +272,7 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     if (rc == 0) {
         atomic_store(&p->started, true);
     }
-    (void)pthread_attr_destroy(&attr);
+    ros2fs_must(pthread_attr_destroy(&attr), "pthread_attr_destroy");
     return rc;
 }
 
@@ -272,6 +280,10 @@ void ros2fs_publisher_stop(struct ros2fs_publisher *p)
 {
     atomic_store(&p->stop, true);
     if (atomic_load(&p->started)) {
-        (void)pthread_join(p->thread, NULL);
+        int rc = pthread_join(p->thread, NULL);
+
+        if (rc != 0) {
+            (void)fprintf(stderr, "ros2fs: joining the publisher thread: %s\n", strerror(rc));
+        }
     }
 }

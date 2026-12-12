@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "topics.h"
 
+#include "must.h"
+
 #include <string.h>
 
 int ros2fs_topics_init(struct ros2fs_topics *t)
@@ -11,7 +13,7 @@ int ros2fs_topics_init(struct ros2fs_topics *t)
 
 void ros2fs_topics_destroy(struct ros2fs_topics *t)
 {
-    (void)pthread_mutex_destroy(&t->lock);
+    ros2fs_must(pthread_mutex_destroy(&t->lock), "pthread_mutex_destroy");
 }
 
 /* Caller holds t->lock. */
@@ -35,7 +37,7 @@ int ros2fs_topics_find(struct ros2fs_topics *t, const char *name)
         return -1;
     }
     index = find_locked(t, name);
-    (void)pthread_mutex_unlock(&t->lock);
+    ros2fs_must(pthread_mutex_unlock(&t->lock), "pthread_mutex_unlock");
     return index;
 }
 
@@ -56,7 +58,7 @@ int ros2fs_topics_find_or_add(struct ros2fs_topics *t, const char *name)
         index = (int)t->count;
         ++t->count;
     }
-    (void)pthread_mutex_unlock(&t->lock);
+    ros2fs_must(pthread_mutex_unlock(&t->lock), "pthread_mutex_unlock");
     return index;
 }
 
@@ -71,6 +73,6 @@ bool ros2fs_topics_name(struct ros2fs_topics *t, unsigned index, char *out, size
         memcpy(out, t->names[index], strlen(t->names[index]) + 1);
         found = true;
     }
-    (void)pthread_mutex_unlock(&t->lock);
+    ros2fs_must(pthread_mutex_unlock(&t->lock), "pthread_mutex_unlock");
     return found;
 }

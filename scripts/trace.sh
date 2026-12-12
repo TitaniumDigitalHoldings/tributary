@@ -66,6 +66,7 @@ slay -f MicroXRCEAgent ros2fs >/dev/null 2>&1; true"
   echo "# kernel traces on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
   stamp
   echo "# raw traces: results/qnx/trace/<run>.kev.gz (read with: traceprinter -f <run>.kev)"
+  echo "-- CPUs: $(t "pidin info" | grep -cE '^ *Processor[0-9]+:')"
   run control up off
   run loaded down on
 } 2>&1 | tee "$R/summary.log"
@@ -86,6 +87,13 @@ def check(cond, what):
 
 
 runs = dict(re.findall(r"== run: (\w+) .*?\n(.*?)(?=== run: |\Z)", text, re.S))
+# A trace with dropped events could hide a state, so drops fail the check.
+for name in ("control", "loaded"):
+    drops = re.search(r"-- events the kernel dropped: (\d+) drop records", runs.get(name, ""))
+    check(drops is not None and drops.group(1) == "0", f"{name} run: the kernel dropped no trace events")
+cpus = re.search(r"-- CPUs: (\d+)", text)
+check(cpus is not None and int(cpus.group(1)) == 4,
+      f"the VM has {cpus.group(1) if cpus else '?'} CPUs, one busy loop each in the loaded run")
 allowed = {"RECEIVE", "RUNNING", "READY", "MUTEX", "MUON_MUTEX", "CREATE"}
 for name in ("control", "loaded"):
     block = runs.get(name, "")

@@ -78,7 +78,7 @@ the bridge opens a new session by itself. Now kill the bridge. SLM brings
 the thread that answers writes only receives and runs, at the writer's
 priority. Valgrind on QNX also found a real bug upstream: uninitialised bytes
 sent on the wire. That fix, the QNX patches and packaging for QNX's
-open-source program are ready to go upstream."
+open-source program are drafted for upstream."
 
 ## 2:45 to 2:58: close
 
