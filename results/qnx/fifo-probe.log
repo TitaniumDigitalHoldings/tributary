@@ -1,0 +1,19 @@
+# tools/fifo_probe.c on QNX OS 8.0 x86_64 (qnxvm-c), commit 16eb497, 2026-12-12 09:44 CST
+write size    1: PIPE_BUF 5120, filled 65536 bytes, short writes 0, last error Resource temporarily unavailable
+write size  100: PIPE_BUF 5120, filled 65500 bytes, short writes 0, last error Resource temporarily unavailable
+write size  513: PIPE_BUF 5120, filled 65151 bytes, short writes 0, last error Resource temporarily unavailable
+write size 1000: PIPE_BUF 5120, filled 65000 bytes, short writes 0, last error Resource temporarily unavailable
+write size 1500: PIPE_BUF 5120, filled 64500 bytes, short writes 0, last error Resource temporarily unavailable
+# SerialComm.FatigueTest repeated three times:
+    Which is: 8595
+    Which is: 8597
+[  FAILED  ] SerialComm.FatigueTest (1521 ms)
+[  FAILED  ] SerialComm.FatigueTest
+    Which is: 8595
+    Which is: 8597
+[  FAILED  ] SerialComm.FatigueTest (1530 ms)
+[  FAILED  ] SerialComm.FatigueTest
+    Which is: 8595
+    Which is: 8597
+[  FAILED  ] SerialComm.FatigueTest (1516 ms)
+[  FAILED  ] SerialComm.FatigueTest

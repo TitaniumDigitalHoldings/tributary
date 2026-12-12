@@ -1,0 +1,486 @@
+# client upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: 16eb497
+# host time: 2026-12-12 09:43:26 CST
+# programs: custom_transport_test serial_comm_transport_test CommonReliableStream InputBestEffortStream InputReliableStream ObjectId OutputBestEffortStream OutputReliableStream SeqNum Session SessionInfo StreamId StreamStorage Submessage Utils WriteReadAccess
+# each program runs in its own folder with the data files CMake put next to it
+QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+=== RUN PROGRAM custom_transport_test
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from CustomComm
+[ RUN      ] CustomComm.SingleWriteReadTest
+[       OK ] CustomComm.SingleWriteReadTest (21 ms)
+[ RUN      ] CustomComm.MultiWriteReadTest
+[       OK ] CustomComm.MultiWriteReadTest (28 ms)
+[ RUN      ] CustomComm.SingleOctetTest
+[       OK ] CustomComm.SingleOctetTest (0 ms)
+[ RUN      ] CustomComm.NoPayloadTest
+[       OK ] CustomComm.NoPayloadTest (0 ms)
+[ RUN      ] CustomComm.WorstStuffingTest
+[       OK ] CustomComm.WorstStuffingTest (0 ms)
+[ RUN      ] CustomComm.FatigueTest
+[       OK ] CustomComm.FatigueTest (5407 ms)
+[----------] 6 tests from CustomComm (5458 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (5458 ms total)
+[  PASSED  ] 6 tests.
+=== PROGRAM PASSED custom_transport_test
+=== RUN PROGRAM serial_comm_transport_test
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from SerialComm
+[ RUN      ] SerialComm.SingleWriteReadTest
+[       OK ] SerialComm.SingleWriteReadTest (12 ms)
+[ RUN      ] SerialComm.MultiWriteReadTest
+[       OK ] SerialComm.MultiWriteReadTest (12 ms)
+[ RUN      ] SerialComm.SingleOctetTest
+[       OK ] SerialComm.SingleOctetTest (0 ms)
+[ RUN      ] SerialComm.NoPayloadTest
+[       OK ] SerialComm.NoPayloadTest (0 ms)
+[ RUN      ] SerialComm.WorstStuffingTest
+[       OK ] SerialComm.WorstStuffingTest (1 ms)
+[ RUN      ] SerialComm.FatigueTest
+C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/Micro-XRCE-DDS-Client/test/transport/serial_comm/SerialComm.cpp:167: Failure
+Expected equality of these values:
+  recv_counter
+    Which is: 8595
+  sent_counter
+    Which is: 8597
+[  FAILED  ] SerialComm.FatigueTest (1539 ms)
+[ RUN      ] SerialComm.SplitMessageTest
+[       OK ] SerialComm.SplitMessageTest (84 ms)
+[ RUN      ] SerialComm.NoiseTest
+[       OK ] SerialComm.NoiseTest (11 ms)
+[----------] 8 tests from SerialComm (1662 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (1662 ms total)
+[  PASSED  ] 7 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] SerialComm.FatigueTest
+
+ 1 FAILED TEST
+=== PROGRAM FAILED serial_comm_transport_test (exit 1)
+=== RUN PROGRAM CommonReliableStream
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from CommonReliableStreamTest
+[ RUN      ] CommonReliableStreamTest.GetBufferSize
+[       OK ] CommonReliableStreamTest.GetBufferSize (0 ms)
+[ RUN      ] CommonReliableStreamTest.GetBuffer
+[       OK ] CommonReliableStreamTest.GetBuffer (0 ms)
+[ RUN      ] CommonReliableStreamTest.SetGetBufferLength
+[       OK ] CommonReliableStreamTest.SetGetBufferLength (0 ms)
+[----------] 3 tests from CommonReliableStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 3 tests.
+=== PROGRAM PASSED CommonReliableStream
+=== RUN PROGRAM InputBestEffortStream
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from InputBestEffortStreamTest
+[ RUN      ] InputBestEffortStreamTest.Reset
+[       OK ] InputBestEffortStreamTest.Reset (0 ms)
+[ RUN      ] InputBestEffortStreamTest.ReceiveExpected
+[       OK ] InputBestEffortStreamTest.ReceiveExpected (0 ms)
+[ RUN      ] InputBestEffortStreamTest.ReceiveNoExpectedLost
+[       OK ] InputBestEffortStreamTest.ReceiveNoExpectedLost (0 ms)
+[ RUN      ] InputBestEffortStreamTest.ReceiveNoExpected
+[       OK ] InputBestEffortStreamTest.ReceiveNoExpected (0 ms)
+[----------] 4 tests from InputBestEffortStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 4 tests.
+=== PROGRAM PASSED InputBestEffortStream
+=== RUN PROGRAM InputReliableStream
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 15 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 15 tests from InputReliableStreamTest
+[ RUN      ] InputReliableStreamTest.UpToDate
+[       OK ] InputReliableStreamTest.UpToDate (0 ms)
+[ RUN      ] InputReliableStreamTest.NotUpToDate
+[       OK ] InputReliableStreamTest.NotUpToDate (0 ms)
+[ RUN      ] InputReliableStreamTest.ReceiveValidMessage
+[       OK ] InputReliableStreamTest.ReceiveValidMessage (0 ms)
+[ RUN      ] InputReliableStreamTest.ReceiveValidMessageForStoring
+[       OK ] InputReliableStreamTest.ReceiveValidMessageForStoring (0 ms)
+[ RUN      ] InputReliableStreamTest.ReceiveInvalidMessageAlreadyReceived
+[       OK ] InputReliableStreamTest.ReceiveInvalidMessageAlreadyReceived (0 ms)
+[ RUN      ] InputReliableStreamTest.ReceiveInvalidMessageTooHigh
+[       OK ] InputReliableStreamTest.ReceiveInvalidMessageTooHigh (0 ms)
+[ RUN      ] InputReliableStreamTest.GetFirstUnacked
+[       OK ] InputReliableStreamTest.GetFirstUnacked (0 ms)
+[ RUN      ] InputReliableStreamTest.ProcessNewHeartbeat
+[       OK ] InputReliableStreamTest.ProcessNewHeartbeat (0 ms)
+[ RUN      ] InputReliableStreamTest.ProcessOldHeartbeat
+[       OK ] InputReliableStreamTest.ProcessOldHeartbeat (0 ms)
+[ RUN      ] InputReliableStreamTest.NextBufferAvailable
+[       OK ] InputReliableStreamTest.NextBufferAvailable (0 ms)
+[ RUN      ] InputReliableStreamTest.NextBufferUnavailable
+[       OK ] InputReliableStreamTest.NextBufferUnavailable (0 ms)
+[ RUN      ] InputReliableStreamTest.NextBufferUnavailableAfterReceive
+[       OK ] InputReliableStreamTest.NextBufferUnavailableAfterReceive (0 ms)
+[ RUN      ] InputReliableStreamTest.Reset
+[       OK ] InputReliableStreamTest.Reset (0 ms)
+[ RUN      ] InputReliableStreamTest.FragmentationJumpToNextBuffer
+[       OK ] InputReliableStreamTest.FragmentationJumpToNextBuffer (0 ms)
+[ RUN      ] InputReliableStreamTest.FragmentationJumpToNextBufferLastPosition
+[       OK ] InputReliableStreamTest.FragmentationJumpToNextBufferLastPosition (0 ms)
+[----------] 15 tests from InputReliableStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 15 tests.
+=== PROGRAM PASSED InputReliableStream
+=== RUN PROGRAM ObjectId
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from ObjectIdTest
+[ RUN      ] ObjectIdTest.Initialization
+[       OK ] ObjectIdTest.Initialization (0 ms)
+[ RUN      ] ObjectIdTest.FromRaw
+[       OK ] ObjectIdTest.FromRaw (0 ms)
+[ RUN      ] ObjectIdTest.ToRaw
+[       OK ] ObjectIdTest.ToRaw (0 ms)
+[----------] 3 tests from ObjectIdTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 3 tests.
+=== PROGRAM PASSED ObjectId
+=== RUN PROGRAM OutputBestEffortStream
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from OutputBestEffortStreamTest
+[ RUN      ] OutputBestEffortStreamTest.PrepareToWriteOk
+[       OK ] OutputBestEffortStreamTest.PrepareToWriteOk (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.PrepareToWriteOk2
+[       OK ] OutputBestEffortStreamTest.PrepareToWriteOk2 (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.PrepareToWriteOkFit
+[       OK ] OutputBestEffortStreamTest.PrepareToWriteOkFit (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.PrepareToWriteFails
+[       OK ] OutputBestEffortStreamTest.PrepareToWriteFails (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.PrepareToSend
+[       OK ] OutputBestEffortStreamTest.PrepareToSend (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.PrepareToSendFails
+[       OK ] OutputBestEffortStreamTest.PrepareToSendFails (0 ms)
+[ RUN      ] OutputBestEffortStreamTest.Reset
+[       OK ] OutputBestEffortStreamTest.Reset (0 ms)
+[----------] 7 tests from OutputBestEffortStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 7 tests.
+=== PROGRAM PASSED OutputBestEffortStream
+=== RUN PROGRAM OutputReliableStream
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 24 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 24 tests from OutputReliableStreamTest
+[ RUN      ] OutputReliableStreamTest.UpToDate
+[       OK ] OutputReliableStreamTest.UpToDate (0 ms)
+[ RUN      ] OutputReliableStreamTest.NotUpToDate
+[       OK ] OutputReliableStreamTest.NotUpToDate (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteOneMessageSameSlot
+[       OK ] OutputReliableStreamTest.WriteOneMessageSameSlot (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteTwoMessagesSameSlot
+[       OK ] OutputReliableStreamTest.WriteTwoMessagesSameSlot (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteThreeMessagessTwoSlots
+[       OK ] OutputReliableStreamTest.WriteThreeMessagessTwoSlots (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteFragmentMessage
+[       OK ] OutputReliableStreamTest.WriteFragmentMessage (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteTwoFragmentMessage
+[       OK ] OutputReliableStreamTest.WriteTwoFragmentMessage (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteMultipleFragmentsAndCheckSubHeaders
+[       OK ] OutputReliableStreamTest.WriteMultipleFragmentsAndCheckSubHeaders (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteMaxSubmessageSize
+[       OK ] OutputReliableStreamTest.WriteMaxSubmessageSize (0 ms)
+[ RUN      ] OutputReliableStreamTest.WriteMessagesUntilFullBuffer
+[       OK ] OutputReliableStreamTest.WriteMessagesUntilFullBuffer (0 ms)
+[ RUN      ] OutputReliableStreamTest.PrepareToSendOneMessage
+[       OK ] OutputReliableStreamTest.PrepareToSendOneMessage (0 ms)
+[ RUN      ] OutputReliableStreamTest.PrepareToSendNoMessage
+[       OK ] OutputReliableStreamTest.PrepareToSendNoMessage (0 ms)
+[ RUN      ] OutputReliableStreamTest.PrepareToSendAllMessages
+[       OK ] OutputReliableStreamTest.PrepareToSendAllMessages (0 ms)
+[ RUN      ] OutputReliableStreamTest.HeartbeatWithUpToDate
+[       OK ] OutputReliableStreamTest.HeartbeatWithUpToDate (0 ms)
+[ RUN      ] OutputReliableStreamTest.HeartbeatFirstTry
+[       OK ] OutputReliableStreamTest.HeartbeatFirstTry (0 ms)
+[ RUN      ] OutputReliableStreamTest.HeartbeatSuccessfulTry
+[       OK ] OutputReliableStreamTest.HeartbeatSuccessfulTry (0 ms)
+[ RUN      ] OutputReliableStreamTest.HeartbeatTwoSuccessfulTry
+[       OK ] OutputReliableStreamTest.HeartbeatTwoSuccessfulTry (0 ms)
+[ RUN      ] OutputReliableStreamTest.HeartbeatUnsuccessfulSecondHeartbeat
+[       OK ] OutputReliableStreamTest.HeartbeatUnsuccessfulSecondHeartbeat (0 ms)
+[ RUN      ] OutputReliableStreamTest.AcknackProcessNoLost
+[       OK ] OutputReliableStreamTest.AcknackProcessNoLost (0 ms)
+[ RUN      ] OutputReliableStreamTest.AcknackProcessLost
+[       OK ] OutputReliableStreamTest.AcknackProcessLost (0 ms)
+[ RUN      ] OutputReliableStreamTest.SendMessageLostNoLost
+[       OK ] OutputReliableStreamTest.SendMessageLostNoLost (0 ms)
+[ RUN      ] OutputReliableStreamTest.SendMessageLost
+[       OK ] OutputReliableStreamTest.SendMessageLost (0 ms)
+[ RUN      ] OutputReliableStreamTest.FragmentedSerialization
+[       OK ] OutputReliableStreamTest.FragmentedSerialization (0 ms)
+[ RUN      ] OutputReliableStreamTest.GetAvailableSeqNum
+[       OK ] OutputReliableStreamTest.GetAvailableSeqNum (0 ms)
+[----------] 24 tests from OutputReliableStreamTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 24 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 24 tests.
+=== PROGRAM PASSED OutputReliableStream
+=== RUN PROGRAM SeqNum
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 15 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 15 tests from SeqNumTest
+[ RUN      ] SeqNumTest.AddFromNegative
+[       OK ] SeqNumTest.AddFromNegative (0 ms)
+[ RUN      ] SeqNumTest.AddFromPositive
+[       OK ] SeqNumTest.AddFromPositive (0 ms)
+[ RUN      ] SeqNumTest.AddMax
+[       OK ] SeqNumTest.AddMax (0 ms)
+[ RUN      ] SeqNumTest.SubToNegative
+[       OK ] SeqNumTest.SubToNegative (0 ms)
+[ RUN      ] SeqNumTest.SubToPositive
+[       OK ] SeqNumTest.SubToPositive (0 ms)
+[ RUN      ] SeqNumTest.SubMax
+[       OK ] SeqNumTest.SubMax (0 ms)
+[ RUN      ] SeqNumTest.CmpEQ
+[       OK ] SeqNumTest.CmpEQ (0 ms)
+[ RUN      ] SeqNumTest.CmpLT
+[       OK ] SeqNumTest.CmpLT (0 ms)
+[ RUN      ] SeqNumTest.CmpGR
+[       OK ] SeqNumTest.CmpGR (0 ms)
+[ RUN      ] SeqNumTest.CmpGTMax
+[       OK ] SeqNumTest.CmpGTMax (0 ms)
+[ RUN      ] SeqNumTest.CmpGTMaxInverted
+[       OK ] SeqNumTest.CmpGTMaxInverted (0 ms)
+[ RUN      ] SeqNumTest.CmpLTMax
+[       OK ] SeqNumTest.CmpLTMax (0 ms)
+[ RUN      ] SeqNumTest.CmpLTMaxInverted
+[       OK ] SeqNumTest.CmpLTMaxInverted (0 ms)
+[ RUN      ] SeqNumTest.CmpLTNegative
+[       OK ] SeqNumTest.CmpLTNegative (0 ms)
+[ RUN      ] SeqNumTest.CmpGRNegative
+[       OK ] SeqNumTest.CmpGRNegative (0 ms)
+[----------] 15 tests from SeqNumTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 15 tests.
+=== PROGRAM PASSED SeqNum
+=== RUN PROGRAM Session
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 29 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 29 tests from SessionTest
+[ RUN      ] SessionTest.SetStatusCallback
+[       OK ] SessionTest.SetStatusCallback (0 ms)
+[ RUN      ] SessionTest.SetTopicCallback
+[       OK ] SessionTest.SetTopicCallback (0 ms)
+[ RUN      ] SessionTest.SetTimeCallback
+[       OK ] SessionTest.SetTimeCallback (0 ms)
+[ RUN      ] SessionTest.CreateOk
+[       OK ] SessionTest.CreateOk (0 ms)
+[ RUN      ] SessionTest.CreateNoOk
+[       OK ] SessionTest.CreateNoOk (9999 ms)
+[ RUN      ] SessionTest.DeleteOk
+[       OK ] SessionTest.DeleteOk (0 ms)
+[ RUN      ] SessionTest.DeleteNoOk
+[       OK ] SessionTest.DeleteNoOk (9999 ms)
+[ RUN      ] SessionTest.Listen
+[       OK ] SessionTest.Listen (0 ms)
+[ RUN      ] SessionTest.ListenTimeout
+[       OK ] SessionTest.ListenTimeout (0 ms)
+[ RUN      ] SessionTest.ListenReliably
+[       OK ] SessionTest.ListenReliably (0 ms)
+[ RUN      ] SessionTest.ListenReliablyTimeout
+[       OK ] SessionTest.ListenReliablyTimeout (0 ms)
+[ RUN      ] SessionTest.FlashStreams
+[       OK ] SessionTest.FlashStreams (0 ms)
+[ RUN      ] SessionTest.WaitSessionStatusBad
+[       OK ] SessionTest.WaitSessionStatusBad (9999 ms)
+[ RUN      ] SessionTest.SendMessageOk
+[       OK ] SessionTest.SendMessageOk (0 ms)
+[ RUN      ] SessionTest.SendMessageError
+[       OK ] SessionTest.SendMessageError (0 ms)
+[ RUN      ] SessionTest.RecvMessageOk
+[       OK ] SessionTest.RecvMessageOk (0 ms)
+[ RUN      ] SessionTest.RecvMessageError
+[       OK ] SessionTest.RecvMessageError (0 ms)
+[ RUN      ] SessionTest.SendHeartbeat
+[       OK ] SessionTest.SendHeartbeat (0 ms)
+[ RUN      ] SessionTest.SendAcknack
+[       OK ] SessionTest.SendAcknack (0 ms)
+[ RUN      ] SessionTest.ProcessStatus
+[       OK ] SessionTest.ProcessStatus (0 ms)
+[ RUN      ] SessionTest.WriteBestEffortOk
+[       OK ] SessionTest.WriteBestEffortOk (0 ms)
+[ RUN      ] SessionTest.WriteBestEffortTooLong
+[       OK ] SessionTest.WriteBestEffortTooLong (0 ms)
+[ RUN      ] SessionTest.WriteReliableOk
+[       OK ] SessionTest.WriteReliableOk (0 ms)
+[ RUN      ] SessionTest.WriteReliableFragment
+[       OK ] SessionTest.WriteReliableFragment (0 ms)
+[ RUN      ] SessionTest.FragmentationInfoNoFragment
+[       OK ] SessionTest.FragmentationInfoNoFragment (0 ms)
+[ RUN      ] SessionTest.FragmentationInfoIntermediateFragment
+[       OK ] SessionTest.FragmentationInfoIntermediateFragment (0 ms)
+[ RUN      ] SessionTest.FragmentationInfoLastFragment
+[       OK ] SessionTest.FragmentationInfoLastFragment (0 ms)
+[ RUN      ] SessionTest.ReadUint64
+[       OK ] SessionTest.ReadUint64 (0 ms)
+[ RUN      ] SessionTest.WriteUint64
+[       OK ] SessionTest.WriteUint64 (0 ms)
+[----------] 29 tests from SessionTest (30000 ms total)
+
+[----------] Global test environment tear-down
+[==========] 29 tests from 1 test suite ran. (30000 ms total)
+[  PASSED  ] 29 tests.
+=== PROGRAM PASSED Session
+=== RUN PROGRAM SessionInfo
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from SessionInfoTest
+[ RUN      ] SessionInfoTest.CreateSessionSize
+[       OK ] SessionInfoTest.CreateSessionSize (0 ms)
+[ RUN      ] SessionInfoTest.DeleteSessionSize
+[       OK ] SessionInfoTest.DeleteSessionSize (0 ms)
+[ RUN      ] SessionInfoTest.RequestIdGeneration
+[       OK ] SessionInfoTest.RequestIdGeneration (0 ms)
+[ RUN      ] SessionInfoTest.BaseObjectRequestConversion
+[       OK ] SessionInfoTest.BaseObjectRequestConversion (0 ms)
+[ RUN      ] SessionInfoTest.SessionHeaderOffset
+[       OK ] SessionInfoTest.SessionHeaderOffset (0 ms)
+[ RUN      ] SessionInfoTest.WriteReadSessionHeaderWithKey
+[       OK ] SessionInfoTest.WriteReadSessionHeaderWithKey (0 ms)
+[ RUN      ] SessionInfoTest.WriteReadSessionHeaderWithoutKey
+[       OK ] SessionInfoTest.WriteReadSessionHeaderWithoutKey (0 ms)
+[----------] 7 tests from SessionInfoTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 7 tests.
+=== PROGRAM PASSED SessionInfo
+=== RUN PROGRAM StreamId
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from StreamIdTest
+[ RUN      ] StreamIdTest.InitializationNone
+[       OK ] StreamIdTest.InitializationNone (0 ms)
+[ RUN      ] StreamIdTest.InitializationBestEffort
+[       OK ] StreamIdTest.InitializationBestEffort (0 ms)
+[ RUN      ] StreamIdTest.InitializationReliable
+[       OK ] StreamIdTest.InitializationReliable (0 ms)
+[ RUN      ] StreamIdTest.FromRawNone
+[       OK ] StreamIdTest.FromRawNone (0 ms)
+[ RUN      ] StreamIdTest.FromRawBestEffort
+[       OK ] StreamIdTest.FromRawBestEffort (0 ms)
+[ RUN      ] StreamIdTest.FromRawReliable
+[       OK ] StreamIdTest.FromRawReliable (0 ms)
+[----------] 6 tests from StreamIdTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 6 tests.
+=== PROGRAM PASSED StreamId
+=== RUN PROGRAM StreamStorage
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 9 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 9 tests from StreamStorageTest
+[ RUN      ] StreamStorageTest.Reset
+[       OK ] StreamStorageTest.Reset (0 ms)
+[ RUN      ] StreamStorageTest.InputBestEffortInitialization
+[       OK ] StreamStorageTest.InputBestEffortInitialization (0 ms)
+[ RUN      ] StreamStorageTest.OutputBestEffortInitialization
+[       OK ] StreamStorageTest.OutputBestEffortInitialization (0 ms)
+[ RUN      ] StreamStorageTest.InputReliableInitialization
+[       OK ] StreamStorageTest.InputReliableInitialization (0 ms)
+[ RUN      ] StreamStorageTest.OutputReliableInitialization
+[       OK ] StreamStorageTest.OutputReliableInitialization (0 ms)
+[ RUN      ] StreamStorageTest.GetOk
+[       OK ] StreamStorageTest.GetOk (0 ms)
+[ RUN      ] StreamStorageTest.GetNoOk
+[       OK ] StreamStorageTest.GetNoOk (0 ms)
+[ RUN      ] StreamStorageTest.OutputStreamConfirmed
+[       OK ] StreamStorageTest.OutputStreamConfirmed (0 ms)
+[ RUN      ] StreamStorageTest.OutputStreamNoConfirmed
+[       OK ] StreamStorageTest.OutputStreamNoConfirmed (0 ms)
+[----------] 9 tests from StreamStorageTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 9 tests.
+=== PROGRAM PASSED StreamStorage
+=== RUN PROGRAM Submessage
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 3 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from SubmessageTest
+[ RUN      ] SubmessageTest.WriteReadHeader
+[       OK ] SubmessageTest.WriteReadHeader (0 ms)
+[ RUN      ] SubmessageTest.WriteReadHeaderNoFits
+[       OK ] SubmessageTest.WriteReadHeaderNoFits (0 ms)
+[----------] 2 tests from SubmessageTest (0 ms total)
+
+[----------] 1 test from SubmessageTest_
+[ RUN      ] SubmessageTest_.PaddingHeader
+[       OK ] SubmessageTest_.PaddingHeader (0 ms)
+[----------] 1 test from SubmessageTest_ (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 2 test suites ran. (0 ms total)
+[  PASSED  ] 3 tests.
+=== PROGRAM PASSED Submessage
+=== RUN PROGRAM Utils
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from UtilsTest
+[ RUN      ] UtilsTest.ConvertToNanos
+[       OK ] UtilsTest.ConvertToNanos (0 ms)
+[----------] 1 test from UtilsTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+=== PROGRAM PASSED Utils
+=== RUN PROGRAM WriteReadAccess
+Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from WriteReadAccessTest
+[ RUN      ] WriteReadAccessTest.PrepareStreamToWriteSubmessage
+[       OK ] WriteReadAccessTest.PrepareStreamToWriteSubmessage (0 ms)
+[ RUN      ] WriteReadAccessTest.BufferRequest
+[       OK ] WriteReadAccessTest.BufferRequest (0 ms)
+[ RUN      ] WriteReadAccessTest.BufferReply
+[       OK ] WriteReadAccessTest.BufferReply (0 ms)
+[ RUN      ] WriteReadAccessTest.BufferTopic
+[       OK ] WriteReadAccessTest.BufferTopic (0 ms)
+[ RUN      ] WriteReadAccessTest.ReadFormatData
+[       OK ] WriteReadAccessTest.ReadFormatData (0 ms)
+[----------] 5 tests from WriteReadAccessTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 5 tests.
+=== PROGRAM PASSED WriteReadAccess
+=== SUMMARY client: 15 programs passed, 1 failed
