@@ -1,0 +1,96 @@
+# Devpost submission text (draft)
+
+For the owner to paste. The name and the README voice are his call. Fields
+marked TBD are filled when the repository is public and the video is up.
+
+- **Project name:** TBD (DECISIONS.md D16: Tributary, Feedthrough or Spurline)
+- **Tagline:** micro-ROS's bridge on QNX 8.0: microcontrollers, and any QNX
+  process, on ROS 2.
+- **Category:** Open-Source Contribution & Ports
+- **Upstream projects:**
+  - https://github.com/eProsima/Micro-XRCE-DDS-Agent
+  - https://github.com/eProsima/Micro-XRCE-DDS-Client
+- **Upstream PR URL:** none opened yet (drafts in `packaging/upstream/`;
+  opening them is the owner's yes)
+- **Repository:** TBD
+- **Video:** TBD
+- **Codelab (Best Codelab/Tutorial field):** TBD/docs/CODELAB.md, "A QNX
+  8.0 resource manager that never makes its clients wait"
+- **Built with:** c, c++, qnx, qnx-sdp-8.0, qemu, cmake, micro-ros,
+  micro-xrce-dds, fast-dds, ros2, valgrind, tracelogger
+
+## Inspiration
+
+A robot's main computer is only part of it. The motor drivers, IMUs and
+sensor boards are microcontrollers, and micro-ROS is how they join a ROS 2
+system. QNX already packages ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2,
+but not the micro-ROS Agent, the bridge those boards talk to. We checked
+QNX's open-source dashboard, every qnx-ports repository, issue and pull
+request, and this hackathon's entries: nobody had ported it.
+
+## What it does
+
+- **The port:** the Micro XRCE-DDS Agent and Client, the exact versions
+  micro-ROS Jazzy pins, now build and run on QNX OS 8.0, with their own test
+  suites passing there. The Agent's serial transport learned QNX's termios,
+  so a microcontroller on a UART reaches ROS 2 through QNX's serial driver.
+- **ros2fs:** a QNX resource manager at `/dev/ros2`. Any process, even a shell
+  `echo`, publishes to a ROS 2 topic with a plain `write()`. The thread that
+  answers a write only copies it and replies; the network is handled
+  elsewhere, so a real-time writer never waits on it.
+- **Robust:** QNX's System Launch and Monitor starts it all and restarts any
+  piece that dies. Kill the Agent with `kill -9` and the bridge reconnects
+  by itself.
+
+## How we built it
+
+- **Dependencies:** built with QNX's own qnx-ports recipes and sources
+  (Fast-DDS from QNX's `qnx_v2.14.4` branch).
+- **Toolchain:** QNX SDP 8.0 (qcc/q++, GCC 12.2, libc++), targeting x86_64 in
+  QEMU.
+- **Upstream patches:** eight small ones, each explained in DECISIONS.md.
+  - Client: QNX joins its POSIX platform, one missing header, one Linux-only
+    test call, and zeroed buffers.
+  - Agent: QNX uses its POSIX transports, plus termios fixes.
+- **Packaging:** qnx-ports build-files ports and APKBUILDs, so QNX's
+  open-source program can take it in.
+- **ros2fs:** about 600 lines of C on QNX's resource-manager framework and the
+  XRCE-DDS Client. A fixed queue sits between the receiving thread and the
+  publisher thread.
+
+## Challenges
+
+- QNX's recipes assume a Linux host; we had the Windows-hosted SDP. Four
+  small adaptations, all in DECISIONS.md D4, without changing what runs.
+- Valgrind on QNX found that the upstream Client sent uninitialised stack
+  bytes on the wire with every entity creation (CDR padding). We fixed it and
+  drafted the upstream PR.
+- One upstream test fails on QNX by 2 frames in 8597. We traced the cause and
+  wrote a probe showing QNX's FIFO behaves as POSIX requires. It is drafted
+  as an upstream issue rather than hidden.
+
+## Accomplishments
+
+- **Upstream tests on QNX:** the Agent passes 10 of 10 programs (107 tests);
+  the Client passes 15 of 16.
+- **End to end on QNX:** a shell echo, a simulated microcontroller over a
+  real serial path, and a killed and restarted Agent.
+- **A kernel trace proves the design.** With the Agent dead and every CPU
+  busy, the thread that answers writes only receives and runs, at the
+  writer's priority.
+
+## What we learned
+
+- QNX message passing gives a server its client's priority for free; the
+  design only has to keep slow work off that thread.
+- On QNX, Fast-DDS shared memory does not work across users in our setup, so
+  every DDS program that talks to the Agents runs as one user.
+
+## What's next
+
+- Open the upstream pull requests, and offer a `fast-dds` aport so the
+  Agent's aport can build.
+- Typed messages in ros2fs, a QNX CAN transport for the Agent, a security
+  policy, and runs on aarch64 hardware.
+
+AI disclosure: built with an AI-native process.

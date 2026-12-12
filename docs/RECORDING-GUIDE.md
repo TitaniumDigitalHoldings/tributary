@@ -1,0 +1,82 @@
+# Recording guide
+
+How to record `docs/VIDEO-SCRIPT.md`. About 15 minutes to set up and 3 to
+record. **Not during the UGREEN test window** (Saturday 10 PM to Sunday 9 PM
+CT): it runs a VM.
+
+## Before you start (once)
+
+1. Everything must be built:
+   - `scripts/deps.sh`, `scripts/xrce.sh`, `scripts/build.sh` and
+     `scripts/host-build.sh`;
+   - `build/qnx/stage/bin/ros2fs` and `build/host/mcu_sim` exist.
+2. Start the VM in Git Bash, in the repository folder, and leave that window
+   alone:
+
+   ```sh
+   bash scripts/vm.sh run
+   ```
+
+3. In a second Git Bash window:
+
+   ```sh
+   bash scripts/vm.sh wait
+   bash scripts/demo.sh setup        # prints: SLM started the bridge
+   ```
+
+## Screen layout
+
+- **Two Git Bash windows side by side, same font size (16 pt or larger):**
+  - Terminal A (left) runs the steps.
+  - Terminal B (right) shows the ROS 2 side.
+- **Close everything else.** No browser tabs or logos on screen.
+- **For the 0:00 and 2:15 shots,** open the README and the two result files
+  in a plain text editor beforehand, so you only switch windows.
+
+## The shots, in order
+
+| Time | Window | Type | What appears | Runs for |
+|---|---|---|---|---|
+| 0:00 | editor | (README) | the first screen | |
+| 0:20 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
+| 0:45 | A | `bash scripts/demo.sh who` | slm, two MicroXRCEAgent and ros2fs; the last three with user 1000 | 2 s |
+| 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open | keep open |
+| 1:00 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
+| 1:20 | A | `bash scripts/demo.sh mcu` | A: 50 readings; B: `/mcu/temperature: ...` lines | 6 s |
+| 1:40 | A | `bash scripts/demo.sh kill-agent` | `kill -9 <pid>`, then "SLM restarted it: <new pid>" | 4 s |
+| 1:50 | A | `bash scripts/demo.sh say after the Agent restart` | B prints it | 2 s |
+| 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `.status` | 4 s |
+| 2:08 | A | `bash scripts/demo.sh say after the ros2fs restart` | B prints it | 2 s |
+| 2:15 | editor | (`results/qnx/trace/summary.log`) | the loaded run, `ros2fs` thread 1 | |
+| 2:35 | editor | (`packaging/upstream/README.md`) | the drafted pull requests | |
+| 2:45 | editor | (README) | the evidence table | |
+
+- **Wait a beat after a restart:** after `kill-agent`, give the bridge about 3
+  seconds before the next `say`, because it reopens its session first.
+- **The first write after a restart** of ros2fs makes a new data writer. If
+  Terminal B misses it, say it once more. That is ordinary ROS 2 behaviour,
+  in the README's Limitations.
+
+## Reset for another take
+
+```sh
+bash scripts/demo.sh stop
+bash scripts/demo.sh setup
+```
+
+In Terminal B, stop the reader with Ctrl+C and start it again.
+
+## When you are done
+
+```sh
+bash scripts/demo.sh stop
+bash scripts/vm.sh stop
+bash scripts/vm.sh status         # must say: not running
+```
+
+## Before you upload
+
+- The video is under 3:00, with no third-party logos and no music you do
+  not own.
+- Narration matches what is on screen; no claim beyond the README.
+- The README's evidence table gets the video time of each shot.
