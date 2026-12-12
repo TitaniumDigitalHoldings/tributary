@@ -158,6 +158,25 @@ Typed messages would need generated serializers in every client.
 - The publisher thread runs at a fixed priority, by default 10 with
   `SCHED_RR`, below a typical control loop.
 
+**Evidence: kernel traces.** `scripts/trace.sh` records QNX tracelogger
+traces while a priority-60 writer makes 200 writes. The raw traces and the
+summary are in `results/qnx/trace/`. Two runs:
+
+- the Agent up, no load;
+- the Agent killed and every CPU busy with a priority-10 loop.
+
+In both runs:
+
+- ros2fs's resource-manager thread entered only RECEIVE, RUNNING and READY,
+  at the writer's priority 60. It never waited on anything but the next
+  request.
+- The writer entered only REPLY (its write to ros2fs) and NANOSLEEP (its own
+  period).
+- Every network wait (REPLY to the network stack, condition variable, mutex)
+  belongs to the publisher thread.
+
+No timings are published, by design.
+
 Trade-off: when the Agent is gone for long, new writes are refused rather
 than buffered without bound. Messages already taken off the queue when the
 Agent stops answering are counted as lost, not retried.
