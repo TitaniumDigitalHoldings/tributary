@@ -30,6 +30,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
   add_executable(ros2fs_integration tests/ros2fs_integration.c)
   install(TARGETS ros2fs_integration RUNTIME DESTINATION bin)
 
+  # A high-priority writer for the kernel-trace evidence (scripts/trace.sh).
+  add_executable(writer_load tools/writer_load.c)
+  add_executable(cpu_hog tools/cpu_hog.c)
+  install(TARGETS writer_load cpu_hog RUNTIME DESTINATION bin)
+
   # A test tool: reads one ROS 2 topic straight from DDS with Fast-DDS.
   find_package(fastcdr REQUIRED)
   find_package(fastrtps REQUIRED)
