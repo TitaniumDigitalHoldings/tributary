@@ -359,7 +359,9 @@ later.
   publisher thread, with the bytes "created by a stack allocation" in
   libc's `_poll`. The full check run at 6c2e096 had 3 (kept as
   `results/qnx/valgrind-poll-reports.log`, whose verdict says FAIL: the
-  classifier below came after it); other runs had 0. The verdict lines in
+  classifier below came after it. Its stamp says "-dirty" because the
+  cppcheck fix was edited in during that run, after the build); other runs
+  had 0. The verdict lines in
   `results/qnx/valgrind.log` say which case the latest run is.
   - Why it is not ours: the bytes are on `_poll`'s own stack frame, and that
     frame exists only while `poll()` runs on that thread. The XRCE UDP
