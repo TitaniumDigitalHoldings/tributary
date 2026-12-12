@@ -54,6 +54,9 @@ from the sources listed at the end; no text is copied from them.
 7. Fixed limits are named constants with a stated reason. Nothing grows
    without bound because a client asked it to.
 8. Compile with `-Wall -Wextra` and treat warnings in our code as errors.
+9. Codelab examples may leave out a check only where the call cannot fail
+   with the objects they pass (for example a statically initialised mutex),
+   and must say so in the file.
 
 ## 5. QNX
 

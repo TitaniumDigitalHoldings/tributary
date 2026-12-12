@@ -6,6 +6,10 @@
  * instead of waiting. Codelab: docs/CODELAB.md.
  *
  *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff handoff.c
+ *
+ * To keep it short, the pthread calls on the statically initialised mutex and
+ * condition variable are not checked: with valid, initialised objects they
+ * cannot fail.
  */
 #include <sys/iofunc.h>
 
@@ -19,7 +23,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define SLOTS 8     /* messages the ring holds */
+#define SLOTS 8      /* messages the ring holds */
 #define SLOT_SIZE 64 /* bytes per message */
 
 static struct {
@@ -126,6 +130,10 @@ int main(void)
     printf("handoff: serving /dev/handoff\n");
     fflush(stdout);
     ctp = dispatch_context_alloc(dpp);
+    if (ctp == NULL) {
+        perror("handoff: dispatch_context_alloc");
+        return EXIT_FAILURE;
+    }
     for (;;) {
         ctp = dispatch_block(ctp);
         if (ctp == NULL) {
