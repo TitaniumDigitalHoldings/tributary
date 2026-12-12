@@ -9,8 +9,8 @@
 # reader (ros2_reader_t), a writer (ros2_writer_t), the microcontroller on
 # the serial line, and an Agent restart. Everything below is as generated,
 # for the whole system, except for the changes listed here. Two generation
-# runs on fresh images gave the same output
-# (results/qnx/secpol-generated-run1.txt and results/qnx/secpol-generated.txt).
+# runs, each on a freshly built image, gave the same output
+# (results/qnx/secpol-generated-run1.txt and -run2.txt, with their logs).
 #
 # Changes by hand:
 # 1. ros2_stranger_t: "ros2fs_t" taken out of channel_connect. The type was

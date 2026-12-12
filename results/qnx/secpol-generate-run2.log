@@ -1,0 +1,64 @@
+# security policy, mode generate, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
+# generation run 2
+# commit: 85b0eb0
+# command: scripts/secpol.sh generate
+# host time: 2026-12-12 14:20:23 CST
+-- binaries pushed (sha256)
+a2be2f5d1c9d4d7981745adb051f184d0e896493600534643b6321cf1961510e *build/Micro-XRCE-DDS-Agent/MicroXRCEAgent
+6484392ce2d5b9b4a331c9213a7a9500fd3740f9c652679e912ba19572907405 *stage/bin/ros2fs
+b9ae338140bc61c216a3fe5645f2d5a192f36db68eef177974fa5e343d7a762a *stage/bin/dds_echo
+6bf2c631254c81be98227db65f12a21dac6588ed401e6bc1b9b37330edb926b1 *stage/bin/writer_load
+== ros2fs gets -x for this run (the SLM file on the VM, changed)
+    <SLM:args>-U 1001:1001 -m 0222 -x</SLM:args>
+== 1. SLM starts the Agents and ros2fs, each under its own type
+-- process, user, security type
+  962583          0 user_root_t      slm               
+  974872       1000 xrce_agent_udp_t MicroXRCEAgent    
+  983065       1000 xrce_agent_seria MicroXRCEAgent    
+  983066       1001 ros2fs_t         ros2fs            
+-- ros2fs output
+ros2fs: -x: not checking that root cannot be regained
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+== 2. a writer of type ros2_writer_t reaches a reader of type ros2_reader_t
+writer_load (pid 1105942): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+published: 1
+lost: 0
+== 3. the simulated microcontroller through the serial Agent
+mcu_sim: 9 42.17 C
+mcu_sim: 10 42.30 C
+== 4. kill -9 the UDP Agent; SLM restarts it under its type
+-- process, user, security type after the restart
+  983065       1000 xrce_agent_seria MicroXRCEAgent    
+  983066       1001 ros2fs_t         ros2fs            
+ 1232920       1000 xrce_agent_udp_t MicroXRCEAgent    
+writer_load (pid 1261590): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
+published: 3
+lost: 0
+== the stranger type, used once while the generator records
+writer_load (pid 1331222): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+== what the readers received
+dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
+/chatter: joint state 0
+/chatter: joint state 0
+/chatter: joint state 1
+dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
+/mcu/temperature: 41.00
+/mcu/temperature: 41.15
+/mcu/temperature: 41.30
+/mcu/temperature: 41.45
+/mcu/temperature: 41.60
+== stop SLM and everything it started
+nothing left running
+== the generator's errors (expected or not)
+# This file represents errors that have been encountered.  These errors might be
+# expected.  Alternatively, some of these rules might need to be added to the
+# security policy.
+
+2026-12-12 20:20:18 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+2026-12-12 20:20:18 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+
+secpol.sh: generated policy in results/qnx/secpol-generated-run2.txt (542 lines, sha256 b94a2a4cf323b376)
+== after saving the policy: ros2fs without -x on the develop image
+ros2fs: root could be regained; stopping
+develop-regain: 1
