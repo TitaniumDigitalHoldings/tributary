@@ -66,7 +66,7 @@ static bool may_write_topic(resmgr_context_t *ctp, const io_open_t *msg)
     struct _client_info *info = NULL;
     bool allowed;
 
-    if (iofunc_client_info_ext(ctp, msg->connect.ioflag, &info, IOFUNC_CLIENTINFO_GETGROUPS) !=
+    if (iofunc_client_info_ext(ctp, (int)msg->connect.ioflag, &info, IOFUNC_CLIENTINFO_GETGROUPS) !=
         EOK) {
         return false;
     }

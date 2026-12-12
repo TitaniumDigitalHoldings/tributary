@@ -21,6 +21,12 @@
 #define IDLE_WAIT_MS 250
 /* With nothing to publish, ping the Agent every this many idle waits. */
 #define PING_EVERY_IDLE 4
+/* After a topic's data writer is created, wait this long before publishing
+ * on it, so DDS discovery can match the readers first. With the ROS 2
+ * default (volatile) QoS, a reader misses anything sent before it matched:
+ * messages queued while the Agent was down reached the restarted Agent but
+ * not the reader (DECISIONS.md D10). */
+#define DISCOVERY_GRACE_MS 1000
 
 #define ROS2_STRING_TYPE "std_msgs::msg::dds_::String_"
 
@@ -180,6 +186,7 @@ static void *publisher_main(void *arg)
                 drop_session(p, "could not create the topic; reopening the session");
                 continue;
             }
+            sleep_ms(DISCOVERY_GRACE_MS);
         }
         if (publish(&l, &m)) {
             atomic_fetch_add(&p->stats->published, 1UL);
