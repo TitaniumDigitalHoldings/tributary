@@ -14,10 +14,39 @@
 #   scripts/vm.sh stop    stop this VM only (found by its own MAC address)
 #   scripts/vm.sh status  say whether this VM is running
 # The second UART is wired to 127.0.0.1:5402 in WSL for tools/mcu_sim.c.
+#
+# VM_KIND=secpol works on a second, smaller image in build/vm-secpol for the
+# security policy (DECISIONS.md D17): VM_SECPOL=develop builds it with QNX's
+# policy generator running, VM_SECPOL=secure builds it enforcing
+# qnx/micro-ros.secpol. It has the same address, hostname and ssh host keys
+# as the main image, so only one of the two may run at a time.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
-VM="$ROOT/build/vm"
+VM_KIND="${VM_KIND:-main}"
+case "$VM_KIND" in
+  main)
+    VM="$ROOT/build/vm"
+    OTHER_VM="$ROOT/build/vm-secpol"
+    IMAGE_OPTS="--data-size=2048 --valgrind=yes --sanitizers=yes"
+    # AddressSanitizer on QNX needs at least 3 GiB, so the VM gets 4 GiB.
+    VM_RAM="${VM_RAM:-4G}"
+    ;;
+  secpol)
+    VM="$ROOT/build/vm-secpol"
+    OTHER_VM="$ROOT/build/vm"
+    VM_SECPOL="${VM_SECPOL:-develop}"
+    case "$VM_SECPOL" in
+      develop) POLICY=none ;;
+      secure) POLICY=micro-ros.secpol ;;
+      *) echo "vm.sh: VM_SECPOL must be develop or secure" >&2; exit 2 ;;
+    esac
+    # Small on purpose: the C: drive's free-space floor (README).
+    IMAGE_OPTS="--data-size=128 --valgrind=no --sanitizers=no --secpol=$VM_SECPOL --policy=$POLICY"
+    VM_RAM="${VM_RAM:-2G}"
+    ;;
+  *) echo "vm.sh: VM_KIND must be main or secpol" >&2; exit 2 ;;
+esac
 VM_IP=192.168.122.40
 DISTRO=Ubuntu-24.04
 WSL_VM="$(printf '/mnt/c%s' "$(cygpath -au "$VM" | sed 's#^/c##')")"
@@ -26,8 +55,6 @@ WSL_KNOWN=/root/.ssh/known_hosts_qnxvm_c
 # The VM's second UART (/dev/ser2 on QNX) is a TCP socket on WSL's loopback,
 # where the simulated microcontroller (tools/mcu_sim.c) plugs in.
 MCU_PORT=5402
-# AddressSanitizer on QNX needs at least 3 GiB, so the VM gets 4 GiB.
-VM_RAM="${VM_RAM:-4G}"
 
 die() {
   echo "vm.sh: $*" >&2
@@ -40,6 +67,16 @@ wsl_root() {
 
 cmd_image() {
   mkdir -p "$VM/local/misc_files"
+  if [ "$VM_KIND" = secpol ]; then
+    # The same host keys as the main image, so the one known_hosts entry
+    # fits both; and a fresh build each time, so no option is left over.
+    cp "$ROOT/build/vm/local/misc_files"/ssh_host_* "$VM/local/misc_files/" ||
+      die "build the main image first (scripts/vm.sh image)"
+    rm -rf "$VM/output" "$VM/local/options"
+    if [ "$POLICY" != none ]; then
+      cp "$ROOT/qnx/micro-ros.secpol" "$VM/$POLICY" || die "no qnx/micro-ros.secpol yet"
+    fi
+  fi
   wsl_root "cat $WSL_KEY.pub" >"$VM/ssh-ident.pub"
   # mkqnximage cannot find ssh-keygen with the Windows-hosted SDP, and then
   # the VM's ssh server has no host keys; make them here once.
@@ -53,7 +90,7 @@ cmd_image() {
 @echo off
 call $(cygpath -aw "$QNX_SDP")\\qnxsdp-env.bat >nul
 cd /d $(cygpath -aw "$VM")
-mkqnximage --noprompt --force --type=qemu --arch=x86_64 --cpu=4 --ram=2G --hostname=qnxvm-c --ip=$VM_IP --ssh-ident=ssh-ident.pub --data-size=2048 --valgrind=yes --sanitizers=yes $again
+mkqnximage --noprompt --force --type=qemu --arch=x86_64 --cpu=4 --ram=2G --hostname=qnxvm-c --ip=$VM_IP --ssh-ident=ssh-ident.pub $IMAGE_OPTS $again
 EOF
   cmd.exe //c "$(cygpath -aw "$VM/make-image.bat")" >"$VM/make-image.log" 2>&1 ||
     die "mkqnximage failed, see $VM/make-image.log"
@@ -63,6 +100,7 @@ EOF
 
 cmd_run() {
   [ -f "$VM/output/ifs.bin" ] || die "no image; run: scripts/vm.sh image"
+  [ -z "$(VM=$OTHER_VM qemu_pid | tr -d '\r')" ] || die "the other image ($OTHER_VM) is running; stop it first"
   local mac
   mac="$(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$VM/local/options")"
   [ -n "$mac" ] || die "no OPT_MACADDR in $VM/local/options"
@@ -95,6 +133,7 @@ cmd_wait() {
 # not survive on the Windows drive), so another room's VM is never matched.
 qemu_pid() {
   local mac
+  [ -f "$VM/local/options" ] || return 0
   mac="$(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$VM/local/options")"
   [ -n "$mac" ] || return 0
   # "[q]emu" keeps the pattern from matching the shell that runs pgrep.

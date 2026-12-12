@@ -227,10 +227,12 @@ static void usage(const char *prog)
     (void)fprintf(
         stderr,
         "usage: %s [-a agent_ip] [-p agent_port] [-d domain_id] [-k session_key]\n"
-        "          [-m topic_mode] [-P publisher_priority] [-U uid:gid]\n"
+        "          [-m topic_mode] [-P publisher_priority] [-U uid:gid [-x]]\n"
         "defaults: -a 127.0.0.1 -p 8888 -d 0 -m 0220 -P 10, and -k 0x5232 followed by\n"
         "          the low 16 bits of the process ID (4 hex digits)\n"
-        "-U: after registering /dev/ros2, give up root and run as uid:gid (both non-zero)\n",
+        "-U: after registering /dev/ros2, give up root and run as uid:gid (both non-zero)\n"
+        "-x: with -U, skip the check that root cannot be regained (only while recording\n"
+        "    a security policy with secpolgenerate, DECISIONS.md D17)\n",
         prog);
 }
 
@@ -299,6 +301,7 @@ int main(int argc, char **argv)
     pthread_t signal_thread;
     unsigned long value;
     bool drop_root = false;
+    bool check_regain = true;
     uid_t run_uid = 0;
     gid_t run_gid = 0;
     unsigned i;
@@ -314,7 +317,7 @@ int main(int argc, char **argv)
     publisher.config.session_key = 0x52320000UL | ((uint32_t)getpid() & 0xffffUL);
     publisher.config.priority = 10;
 
-    while ((opt = getopt(argc, argv, "a:p:d:k:m:P:U:h")) != -1) {
+    while ((opt = getopt(argc, argv, "a:p:d:k:m:P:U:xh")) != -1) {
         switch (opt) {
         case 'a':
             publisher.config.agent_ip = optarg;
@@ -358,6 +361,9 @@ int main(int argc, char **argv)
                 return EXIT_FAILURE;
             }
             drop_root = true;
+            break;
+        case 'x':
+            check_regain = false;
             break;
         default:
             usage(argv[0]);
@@ -427,7 +433,10 @@ int main(int argc, char **argv)
             (void)fprintf(stderr, "ros2fs: cannot give up root: %s\n", strerror(errno));
             return EXIT_FAILURE;
         }
-        if (setuid(0) == 0 || setgid(0) == 0) {
+        /* Check that root cannot be regained. -x skips this, only while
+         * QNX's policy generator records: it grants any ability asked for,
+         * and would write this one into the policy (DECISIONS.md D17). */
+        if (check_regain && (setuid(0) == 0 || setgid(0) == 0)) {
             (void)fprintf(stderr, "ros2fs: root could be regained; stopping\n");
             return EXIT_FAILURE;
         }

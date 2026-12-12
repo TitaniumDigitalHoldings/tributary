@@ -10,12 +10,16 @@
      read their topics should run as the same user (D14). ros2fs starts as
      root only to register /dev/ros2, then gives root up and runs as user1
      (1001), apart from the network-facing Agents (-U, D14).
+     Each component has its own security-policy type (SLM:type). On an image
+     without a policy SLM ignores them; on the secpol image they are what the
+     policy names (qnx/micro-ros.secpol, DECISIONS.md D17).
      Run as: slm -R 10/min /data/xrce/slm-micro-ros.xml -->
 <SLM:system>
   <SLM:component name="xrce-agent-udp">
     <SLM:command>/data/xrce/bin/MicroXRCEAgent</SLM:command>
     <SLM:args>udp4 -p 8888 -v 4</SLM:args>
     <SLM:user>1000:1000</SLM:user>
+    <SLM:type>xrce_agent_udp_t</SLM:type>
     <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
     <SLM:envvar>FASTRTPS_DEFAULT_PROFILES_FILE=/data/xrce/fastdds-udp-only.xml</SLM:envvar>
     <SLM:stdout iomode="a">/tmp/slm-agent-udp.log</SLM:stdout>
@@ -27,6 +31,7 @@
     <SLM:command>/data/xrce/bin/MicroXRCEAgent</SLM:command>
     <SLM:args>serial --dev /dev/ser2 -b 115200 -v 4</SLM:args>
     <SLM:user>1000:1000</SLM:user>
+    <SLM:type>xrce_agent_serial_t</SLM:type>
     <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
     <SLM:envvar>FASTRTPS_DEFAULT_PROFILES_FILE=/data/xrce/fastdds-udp-only.xml</SLM:envvar>
     <SLM:stdout iomode="a">/tmp/slm-agent-serial.log</SLM:stdout>
@@ -37,6 +42,7 @@
   <SLM:component name="ros2fs">
     <SLM:command>/data/xrce/bin/ros2fs</SLM:command>
     <SLM:args>-U 1001:1001 -m 0222</SLM:args>
+    <SLM:type>ros2fs_t</SLM:type>
     <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
     <SLM:stderr iomode="a">/tmp/slm-ros2fs.log</SLM:stderr>
     <SLM:depend state="stateless">xrce-agent-udp</SLM:depend>
