@@ -72,13 +72,15 @@ the bridge opens a new session by itself. Now kill the bridge. SLM brings
 
 - `results/qnx/trace/summary.log`, the `ros2fs` thread 1 lines: RECEIVE,
   RUNNING, READY at priority 60.
+- Then `results/qnx/secpol.log`, the `-- ok:` lines for the refusals.
 - Then `packaging/upstream/README.md`.
 
-**Say:** "A kernel trace shows it. With the Agent dead and every CPU busy,
+**Say:** "A kernel trace shows it: with the Agent dead and every CPU busy,
 the thread that answers writes only receives and runs, at the writer's
-priority. Valgrind on QNX also found a real bug upstream: uninitialised bytes
-sent on the wire. That fix, the QNX patches and packaging for QNX's
-open-source program are drafted for upstream."
+priority. A QNX security policy, on a second image, keeps the network-facing
+Agents away from /dev/ros2: same user as a writer, wrong type, refused.
+Valgrind on QNX found an upstream bug, now patched, and the patches and
+packaging are drafted for upstream."
 
 ## 2:45 to 2:58: close
 

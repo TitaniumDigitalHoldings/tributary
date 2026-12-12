@@ -48,6 +48,7 @@ CT): it runs a VM.
 | 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `.status` | 4 s |
 | 2:08 | A | `bash scripts/demo.sh say after the ros2fs restart` | B prints it | 2 s |
 | 2:15 | editor | (`results/qnx/trace/summary.log`) | the loaded run, `ros2fs` thread 1 | |
+| 2:25 | editor | (`results/qnx/secpol.log`) | the `-- ok:` lines for the refusals | |
 | 2:35 | editor | (`packaging/upstream/README.md`) | the drafted pull requests | |
 | 2:45 | editor | (README) | the evidence table | |
 

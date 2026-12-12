@@ -44,6 +44,11 @@ found no port (the searches are listed in DECISIONS.md D1).
 - **Robust:** QNX's System Launch and Monitor starts it all and restarts any
   piece that dies. Kill the Agent with `kill -9` and the bridge reconnects
   by itself.
+- **Locked down:** a QNX security policy, generated from the bridge's own
+  scenario and enforced on a second image, gives every piece its own type.
+  The network-facing Agents cannot reach `/dev/ros2` even as the same user
+  as an allowed writer, and only ros2fs's type may register the path, not
+  even root's shell.
 
 ## How we built it
 
@@ -83,6 +88,11 @@ found no port (the searches are listed in DECISIONS.md D1).
 - **Kernel traces back the design.** With the Agent dead and every CPU busy,
   the thread that answers writes only received, ran and was ready, at the
   writer's priority.
+- **QNX's policy generator found two things to fix.** Its development mode
+  grants any ability asked for, so ros2fs's own check that it cannot regain
+  root would have written that ability into the policy; and two runs
+  disagreed until ros2fs opened its socket at a fixed point. Two fresh runs
+  now produce the same policy.
 
 ## What we learned
 

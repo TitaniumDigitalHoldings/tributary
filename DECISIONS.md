@@ -366,13 +366,14 @@ Monitor:
 - A production system would set up Fast-DDS for several users, or use one
   service account for all ROS 2 programs.
 
-Not done: a QNX security policy (secpol) for these programs. Rooms A and B
-show secpol on their entries. Here the separate non-root users keep a
-compromised Agent from signalling ros2fs or reading its memory. They do not
-protect the topics: with `-m 0222` any local user, an Agent included, can
-open all 16 topic slots and keep the queue full. A tighter mode (the default
-0220 with a writers' group) or a policy would close that. Candidate for
-later.
+The separate non-root users keep a compromised Agent from signalling
+ros2fs or reading its memory. On their own they do not protect the topics:
+with `-m 0222` any local user, an Agent included, can open all 16 topic
+slots and keep the queue full. On the secpol image the policy closes that
+for the Agents: a program of an Agent's type is refused `/dev/ros2` by the
+kernel, whatever its user (D17). On the main image, which has no policy,
+the gap remains; a tighter mode (the default 0220 with a writers' group)
+would narrow it.
 
 ## D15. What the checkers cover, and where they stop
 
@@ -468,3 +469,130 @@ or "micro-ROS" as the whole name. A quick web knockout was run on December
 
 Room C's lean: Tributary. It says what the bridge does without a technical
 word.
+
+## D17. A security policy, generated from the scenario and enforced
+
+**Decision.** A second, small image enforces a QNX security policy,
+`qnx/micro-ros.secpol` (mkqnximage `--secpol=secure`;
+`VM_KIND=secpol VM_SECPOL=secure scripts/vm.sh image`). SLM starts each
+program under its own type (`SLM:type` in `qnx/slm-micro-ros.xml`):
+`xrce_agent_udp_t`, `xrce_agent_serial_t` and `ros2fs_t`. The scenario adds
+`ros2_reader_t` and `ros2_writer_t`, for programs that read and write ROS 2
+topics, and `ros2_stranger_t`, for a program that may run but may not reach
+the bridge. On the main image, which has no policy, SLM ignores the types.
+
+**How it was made.**
+
+- QNX's `secpolgenerate` ran on a development image (`VM_SECPOL=develop`)
+  while `scripts/secpol.sh generate` played the bridge's scenario: SLM
+  starting both Agents and ros2fs, a writer and a reader, the
+  microcontroller on the serial line, and an Agent restart. It recorded
+  every ability, path registration and channel connection each type used.
+- Two generation runs, each on a freshly built image, gave the same 542
+  lines (`results/qnx/secpol-generated-run1.txt`,
+  `results/qnx/secpol-generated.txt`; the log of the second run is
+  `results/qnx/secpol-generate.log`).
+- The policy is that output, for the whole system, with one change by
+  hand, listed in its header: the stranger type was used once so that it
+  exists, and its connection to ros2fs was taken out.
+  `scripts/secpol.sh enforce` checks that the committed policy differs from
+  the generator's output in that change only.
+
+**Found on the way.**
+
+- ros2fs checks that it cannot become root again after giving root up
+  (D14). The development image grants any ability asked for, so the check
+  failed there, and the generator would have written `setuid:0` into the
+  policy. So ros2fs has `-x`, which skips the check; the generation run
+  alone uses it. On the enforcing image the check runs, and passes: the
+  policy lets `ros2fs_t` set its user only to 1001 (and its group to 0 or
+  1001), and only while it is still root (the rule has no `nonroot`).
+- Denying and locking the abilities in the process (`procmgr_ability`) did
+  not stop the development image from granting them, so that was not kept.
+- The first two generation runs disagreed about ros2fs's network rules:
+  the publisher thread opened its UDP socket sometimes before ros2fs gave up
+  root and sometimes after. ros2fs now opens it before, in the caller, and
+  the runs agree.
+
+**What it enforces** (`results/qnx/secpol.log`, 17 checks):
+
+- The bridge runs as before: both Agents as user 1000 under their types,
+  ros2fs as 1001 under `ros2fs_t`; a writer's messages reach a reader, also
+  after an Agent restart, and the microcontroller's readings arrive.
+- A program of the UDP Agent's type, run as the same user as the allowed
+  writer, is refused `/dev/ros2/chatter` with `EPERM`. So is a program of
+  the stranger type. The kernel refuses the connection before ros2fs sees a
+  message, so a compromised Agent cannot fill ros2fs's queue.
+- Only `ros2fs_t` may register `/dev/ros2`. A second ros2fs of the stranger
+  type, run as root, cannot even create its channel; root's own ssh shell,
+  in its login type, is refused the registration.
+- ros2fs may set its user to 1001 only, and only while it is root.
+
+**Limits.**
+
+- The policy allows what one scenario did and refuses everything else. The
+  upstream tests, the integration test, Valgrind, the sanitizers, the
+  traces and the codelab therefore run on the main image, without a
+  policy.
+- Root's login type may still connect to ros2fs's channel (the scenario
+  reads `/dev/ros2/.status` from it) and may start programs under the
+  bridge's types, as it must to start the bridge. Root stays trusted.
+- It governs abilities, path registrations and channel connections, not
+  file permissions.
+- It was generated, not written rule by rule; a production policy would be
+  reviewed line by line.
+
+**Tradeoff.** Two images to keep in step, and the policy has to be
+generated again when a program starts doing something new. The second
+image has a 128 MB data partition and no Valgrind or sanitizers, about
+0.25 GB on disk, because the C: drive has a free-space floor.
+
+## D18. A clean-room version of the port build files (planned, not built)
+
+**Why.** Our three ports' `Makefile`, `common.mk`, `nto-*` folders and
+toolchain files follow and adapt the templates of qnx-ports/build-files,
+which has no license file (README, Provenance). If the owner prefers not to
+publish files derived from unlicensed ones, they can be replaced by files
+written in a clean room. Nothing is built until he says so.
+
+**What changes.**
+
+- Replaced: for each of Micro-CDR, the Client and the Agent, the top
+  `Makefile`, `common.mk`, the `nto-x86_64-o` and `nto-aarch64-le`
+  makefiles, and the CMake toolchain file.
+- Kept: our patches, `project_hooks.cmake` (ours), the port READMEs, the
+  APKBUILDs, and every script. `scripts/deps.sh` keeps using QNX's recipes
+  for the dependencies as fetched archives, which are not in this
+  repository.
+
+**How, so it is a real clean room.**
+
+1. Room C writes a specification in plain words: the targets
+   (`all`, `install`, `clean`), the CPU folders, the CMake options each
+   project needs (the ones `scripts/xrce.sh` passes), where files install,
+   and how QNX's `make` must be able to run it. The specification copies no
+   text from build-files or from our current files.
+2. A fresh agent that has never seen build-files or our current port files
+   writes the new files from the specification and public documents only:
+   QNX's "Conventions for Recursive Makefiles and Directories" (SDP 8.0
+   Programmer's Guide), CMake's "Cross Compiling for QNX"
+   (cmake-toolchains(7)), and eProsima's build instructions
+   (micro-xrce-dds.docs.eprosima.com, "Installation") and each project's
+   own CMake options. It works in a folder that holds neither.
+3. Room C checks the result with the existing checks:
+   `scripts/package-test.sh` (QNX's `make` builds the three ports, and the
+   packaged Agent carries a message on QNX) and `scripts/qnx-tests.sh
+   port-agent` and `port-client` (the port-built tests on QNX).
+4. The README's provenance row for build-files changes to "conventions
+   followed, no files used", and the build-files pull request draft is
+   rewritten to match.
+
+**How long.** About three hours: the specification about half an hour, the
+clean-room files one to two hours, the checks and docs about an hour. It
+does not touch the port, the tests or ros2fs.
+
+**Risk.** QNX's `make` layout is a convention that the clean-room files
+must still follow, or `scripts/package-test.sh` fails; that check is the
+gate. The qnx-ports pull request would then offer files QNX did not write,
+which its maintainers may want to adjust to their templates anyway.
+

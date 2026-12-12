@@ -49,6 +49,7 @@ came from; `results/check-all-summary.log` lists the last full run.
 | With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
 | `kill -9` the Agent, then ros2fs: SLM restarts each, and publishing carries on; the video's demo, run end to end with the guide's pauses, does the same with the microcontroller on the serial Agent | System Launch and Monitor | `qnx/slm-micro-ros.xml`, `scripts/slm-demo.sh`, `scripts/demo-check.sh` | `results/qnx/slm.log`, `results/qnx/demo.log` |
 | The Agents run as `qnxuser`; ros2fs gives up root after registering `/dev/ros2` and runs as `user1` | Path registration, `setgroups`/`setgid`/`setuid` after `resmgr_attach` | `qnx/slm-micro-ros.xml`, `src/ros2fs/ros2fs.c` (`-U`) | `results/qnx/slm.log` (user IDs) |
+| A QNX security policy, generated from the scenario and enforced on a second image: the bridge runs as before, while a program of an Agent's type, or a stranger type, is refused `/dev/ros2` with the same user as the allowed writer, and only ros2fs's type may register `/dev/ros2` (not even root's shell) | Security policies (secpol): `secpolgenerate`, `SLM:type`, `on -T`, mkqnximage `--secpol=secure` | `qnx/micro-ros.secpol`, `qnx/slm-micro-ros.xml`, `scripts/secpol.sh` | `results/qnx/secpol.log`, `results/qnx/secpol-generate.log` |
 | UBSan and Valgrind report nothing in our code on QNX (Valgrind's occasional reports from QNX libc's `poll()`, and one earlier unreproduced run, are explained in DECISIONS.md D15) | UBSan and Valgrind on the QNX target | `scripts/qnx-checks.sh` | `results/qnx/ubsan.log`, `results/qnx/valgrind.log` |
 | Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from the Client's participant, topic and data-writer creation; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind-0004-*.log`, `results/qnx/valgrind.log` |
 | The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
@@ -123,6 +124,14 @@ bash scripts/trace.sh               # the kernel traces
 bash scripts/host-checks.sh         # clang-format, clang-tidy, cppcheck, sanitizers, fuzzing
 bash scripts/package-test.sh        # the qnx-ports ports with QNX's make
 bash scripts/vm.sh stop
+
+# The security policy, on a second, small image (DECISIONS.md D17):
+VM_KIND=secpol VM_SECPOL=secure bash scripts/vm.sh image
+VM_KIND=secpol bash scripts/vm.sh run &
+VM_KIND=secpol bash scripts/vm.sh wait
+bash scripts/secpol.sh enforce      # the scenario, and what the policy refuses
+VM_KIND=secpol bash scripts/vm.sh stop
+# (to make the policy again: VM_SECPOL=develop for the image, then scripts/secpol.sh generate)
 ```
 
 Micro-CDR's own tests are not built: they need its superbuild. The Client's
@@ -132,7 +141,8 @@ without patch 0004; `scripts/check-all.sh` does that.
 
 `ros2fs` options: `-a` Agent address, `-p` port, `-d` ROS domain, `-m` topic
 mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
-`/dev/ros2`). See `ros2fs -h`.
+`/dev/ros2`), `-x` (with `-U`, skip the check that root cannot be regained;
+only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 
 ## What the tests found
 
@@ -146,6 +156,11 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   CDR skips two padding bytes without writing them. Client patch 0004 zeroes
   those three payloads first; with it, Valgrind reports none
   (`results/qnx/valgrind.log`). To be offered upstream.
+- **QNX's policy generator found two things in ros2fs** (DECISIONS.md D17).
+  Its development mode grants any ability asked for, so ros2fs's check that
+  it cannot regain root would have written that ability into the policy
+  (ros2fs got `-x` for the generation run only). And two runs disagreed until
+  ros2fs opened its UDP socket at a fixed point, before giving root up.
 - **QNX's termios has its own flow-control flags and speed fields,** and the
   Agent's serial transport did not set the line speed on QNX. Agent patches
   0002 and 0004.
@@ -190,9 +205,11 @@ mode, `-P` publisher priority, `-U uid:gid` (give up root after registering
   and the threaded test stop with ASan's "nested bug" message and no report;
   we have no stack trace and did not find the cause. Valgrind and UBSan cover
   them on QNX, and ASan covers the portable code on the host.
-- **No security policy (secpol)** for these programs yet. Under SLM, the
-  Agents and ros2fs run as separate non-root users; that limits, but does not
-  replace, a policy.
+- **The security policy is on a second image only** (DECISIONS.md D17). It
+  was generated from one scenario, so the tests, Valgrind, the sanitizers,
+  the traces and the codelab run on the main image, without it. Root's login
+  type stays trusted: it may still connect to ros2fs and start the bridge's
+  types.
 - **No performance numbers** are published, by design.
 
 ## Provenance
