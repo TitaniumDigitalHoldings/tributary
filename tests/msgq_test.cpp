@@ -10,8 +10,9 @@ extern "C" {
 #include "msgq.h"
 }
 
-class Msgq : public ::testing::Test {
-protected:
+class Msgq : public ::testing::Test
+{
+  protected:
     void SetUp() override { ASSERT_EQ(ros2fs_msgq_init(&q), 0); }
     void TearDown() override { ros2fs_msgq_destroy(&q); }
     struct ros2fs_msgq q;

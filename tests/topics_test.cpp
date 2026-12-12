@@ -6,8 +6,9 @@ extern "C" {
 #include "topics.h"
 }
 
-class Topics : public ::testing::Test {
-protected:
+class Topics : public ::testing::Test
+{
+  protected:
     void SetUp() override { ASSERT_EQ(ros2fs_topics_init(&t), 0); }
     void TearDown() override { ros2fs_topics_destroy(&t); }
     struct ros2fs_topics t;

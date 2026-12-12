@@ -30,11 +30,13 @@ using namespace eprosima::fastdds::dds;
 using eprosima::fastrtps::rtps::InstanceHandle_t;
 using eprosima::fastrtps::rtps::SerializedPayload_t;
 
-namespace {
+namespace
+{
 
 // A ROS 2 message with one field (std_msgs String or Float32), read only.
-class OneFieldType : public TopicDataType {
-public:
+class OneFieldType : public TopicDataType
+{
+  public:
     explicit OneFieldType(bool is_string) : is_string_(is_string)
     {
         setName(is_string ? "std_msgs::msg::dds_::String_" : "std_msgs::msg::dds_::Float32_");
@@ -42,12 +44,13 @@ public:
         m_isGetKeyDefined = false;
     }
 
-    bool serialize(void*, SerializedPayload_t*) override { return false; }
+    bool serialize(void *, SerializedPayload_t *) override { return false; }
 
-    bool deserialize(SerializedPayload_t* payload, void* data) override
+    bool deserialize(SerializedPayload_t *payload, void *data) override
     {
-        auto* out = static_cast<std::string*>(data);
-        eprosima::fastcdr::FastBuffer buffer(reinterpret_cast<char*>(payload->data), payload->length);
+        auto *out = static_cast<std::string *>(data);
+        eprosima::fastcdr::FastBuffer buffer(reinterpret_cast<char *>(payload->data),
+                                             payload->length);
         eprosima::fastcdr::Cdr cdr(buffer, eprosima::fastcdr::Cdr::DEFAULT_ENDIAN,
                                    eprosima::fastcdr::CdrVersion::XCDRv1);
         try {
@@ -67,24 +70,25 @@ public:
         return true;
     }
 
-    std::function<uint32_t()> getSerializedSizeProvider(void*) override
+    std::function<uint32_t()> getSerializedSizeProvider(void *) override
     {
         return [] { return 4U + 4U + 4096U; };
     }
 
-    void* createData() override { return new std::string(); }
-    void deleteData(void* data) override { delete static_cast<std::string*>(data); }
-    bool getKey(void*, InstanceHandle_t*, bool) override { return false; }
+    void *createData() override { return new std::string(); }
+    void deleteData(void *data) override { delete static_cast<std::string *>(data); }
+    bool getKey(void *, InstanceHandle_t *, bool) override { return false; }
 
-private:
+  private:
     bool is_string_;
 };
 
-class Printer : public DataReaderListener {
-public:
+class Printer : public DataReaderListener
+{
+  public:
     Printer(std::string topic, long limit) : topic_(std::move(topic)), limit_(limit) {}
 
-    void on_data_available(DataReader* reader) override
+    void on_data_available(DataReader *reader) override
     {
         std::string value;
         SampleInfo info;
@@ -99,15 +103,15 @@ public:
 
     bool done() const { return limit_ > 0 && received_.load() >= limit_; }
 
-private:
+  private:
     std::string topic_;
     long limit_;
     std::atomic<long> received_{0};
 };
 
-}  // namespace
+} // namespace
 
-int main(int argc, char** argv)
+int main(int argc, char **argv)
 {
     if (argc < 3 || (std::strcmp(argv[2], "string") != 0 && std::strcmp(argv[2], "float32") != 0)) {
         std::fprintf(stderr, "usage: %s <topic> string|float32 [count] [domain]\n", argv[0]);
@@ -118,21 +122,22 @@ int main(int argc, char** argv)
     const long limit = argc > 3 ? std::strtol(argv[3], nullptr, 10) : 0;
     const int domain = argc > 4 ? std::atoi(argv[4]) : 0;
 
-    DomainParticipant* participant =
-        DomainParticipantFactory::get_instance()->create_participant(domain, PARTICIPANT_QOS_DEFAULT);
+    DomainParticipant *participant = DomainParticipantFactory::get_instance()->create_participant(
+        domain, PARTICIPANT_QOS_DEFAULT);
     if (participant == nullptr) {
         std::fprintf(stderr, "dds_echo: cannot create a participant\n");
         return EXIT_FAILURE;
     }
     TypeSupport type(new OneFieldType(is_string));
     type.register_type(participant);
-    Topic* dds_topic = participant->create_topic("rt/" + topic, type.get_type_name(), TOPIC_QOS_DEFAULT);
-    Subscriber* subscriber = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
+    Topic *dds_topic =
+        participant->create_topic("rt/" + topic, type.get_type_name(), TOPIC_QOS_DEFAULT);
+    Subscriber *subscriber = participant->create_subscriber(SUBSCRIBER_QOS_DEFAULT);
     DataReaderQos qos = DATAREADER_QOS_DEFAULT;
     qos.reliability().kind = RELIABLE_RELIABILITY_QOS;
     qos.durability().kind = VOLATILE_DURABILITY_QOS;
     Printer printer(topic, limit);
-    DataReader* reader = (dds_topic != nullptr && subscriber != nullptr)
+    DataReader *reader = (dds_topic != nullptr && subscriber != nullptr)
                              ? subscriber->create_datareader(dds_topic, qos, &printer)
                              : nullptr;
     if (reader == nullptr) {

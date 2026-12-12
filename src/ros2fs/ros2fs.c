@@ -26,8 +26,8 @@
 #include <stdlib.h>
 #include <string.h>
 /* iofunc.h first: it sets the OCB type that dispatch.h and resmgr.h use. */
-#include <sys/iofunc.h>
 #include <sys/dispatch.h>
+#include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -263,7 +263,8 @@ int main(int argc, char **argv)
             topic_mode = (mode_t)value;
             break;
         case 'P':
-            if (!parse_ulong(optarg, 255, &value) || (int)value < sched_get_priority_min(SCHED_RR) ||
+            if (!parse_ulong(optarg, 255, &value) ||
+                (int)value < sched_get_priority_min(SCHED_RR) ||
                 (int)value > sched_get_priority_max(SCHED_RR)) {
                 usage(argv[0]);
                 return EXIT_FAILURE;

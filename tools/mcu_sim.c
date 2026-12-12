@@ -10,8 +10,8 @@
  *
  *   mcu_sim <host> <port> [count]
  */
-#include <uxr/client/client.h>
 #include <ucdr/microcdr.h>
+#include <uxr/client/client.h>
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -89,13 +89,18 @@ int main(int argc, char **argv)
         (void)fprintf(stderr, "mcu_sim: no Agent answered on the serial line\n");
         return EXIT_FAILURE;
     }
-    out = uxr_create_output_reliable_stream(&session, out_buffer, sizeof(out_buffer), STREAM_HISTORY);
+    out =
+        uxr_create_output_reliable_stream(&session, out_buffer, sizeof(out_buffer), STREAM_HISTORY);
     (void)uxr_create_input_reliable_stream(&session, in_buffer, sizeof(in_buffer), STREAM_HISTORY);
-    requests[0] = uxr_buffer_create_participant_bin(&session, out, participant, 0, "mcu_sim", UXR_REPLACE);
-    requests[1] = uxr_buffer_create_topic_bin(&session, out, topic, participant, "rt/mcu/temperature",
-                                              "std_msgs::msg::dds_::Float32_", UXR_REPLACE);
-    requests[2] = uxr_buffer_create_publisher_bin(&session, out, publisher, participant, UXR_REPLACE);
-    requests[3] = uxr_buffer_create_datawriter_bin(&session, out, writer, publisher, topic, qos, UXR_REPLACE);
+    requests[0] =
+        uxr_buffer_create_participant_bin(&session, out, participant, 0, "mcu_sim", UXR_REPLACE);
+    requests[1] =
+        uxr_buffer_create_topic_bin(&session, out, topic, participant, "rt/mcu/temperature",
+                                    "std_msgs::msg::dds_::Float32_", UXR_REPLACE);
+    requests[2] =
+        uxr_buffer_create_publisher_bin(&session, out, publisher, participant, UXR_REPLACE);
+    requests[3] =
+        uxr_buffer_create_datawriter_bin(&session, out, writer, publisher, topic, qos, UXR_REPLACE);
     if (!uxr_run_session_until_all_status(&session, 2000, requests, status, 4)) {
         (void)fprintf(stderr, "mcu_sim: the Agent refused the entities (%u %u %u %u)\n", status[0],
                       status[1], status[2], status[3]);

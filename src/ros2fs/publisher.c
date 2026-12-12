@@ -1,8 +1,8 @@
 #include "publisher.h"
 
+#include <ucdr/microcdr.h>
 #include <uxr/client/client.h>
 #include <uxr/client/util/ping.h>
-#include <ucdr/microcdr.h>
 
 #include <errno.h>
 #include <sched.h>
@@ -95,10 +95,10 @@ static bool create_topic(struct ros2fs_publisher *p, struct link *l, unsigned in
     }
     requests[0] = uxr_buffer_create_topic_bin(&l->session, l->out, topic, participant, dds_name,
                                               ROS2_STRING_TYPE, UXR_REPLACE);
-    requests[1] = uxr_buffer_create_publisher_bin(&l->session, l->out, publisher, participant,
-                                                  UXR_REPLACE);
-    requests[2] = uxr_buffer_create_datawriter_bin(&l->session, l->out, writer, publisher, topic, qos,
-                                                   UXR_REPLACE);
+    requests[1] =
+        uxr_buffer_create_publisher_bin(&l->session, l->out, publisher, participant, UXR_REPLACE);
+    requests[2] = uxr_buffer_create_datawriter_bin(&l->session, l->out, writer, publisher, topic,
+                                                   qos, UXR_REPLACE);
     return uxr_run_session_until_all_status(&l->session, CREATE_TIMEOUT_MS, requests, status, 3);
 }
 
@@ -114,7 +114,8 @@ static bool publish(struct link *l, const struct ros2fs_msg *m)
     text[m->len] = '\0';
     /* The CDR string: a 4-byte length, the bytes and the NUL. */
     size = 4U + (uint32_t)m->len + 1U;
-    if (uxr_prepare_output_stream(&l->session, l->out, writer, &ub, size) == UXR_INVALID_REQUEST_ID) {
+    if (uxr_prepare_output_stream(&l->session, l->out, writer, &ub, size) ==
+        UXR_INVALID_REQUEST_ID) {
         return false;
     }
     if (!ucdr_serialize_string(&ub, text)) {

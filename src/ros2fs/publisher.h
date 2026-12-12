@@ -18,11 +18,11 @@
 
 struct ros2fs_stats {
     atomic_bool connected;
-    atomic_uint sessions;  /* sessions opened with the Agent */
-    atomic_ulong accepted; /* writes queued */
-    atomic_ulong refused;  /* writes answered EAGAIN: queue full */
+    atomic_uint sessions;   /* sessions opened with the Agent */
+    atomic_ulong accepted;  /* writes queued */
+    atomic_ulong refused;   /* writes answered EAGAIN: queue full */
     atomic_ulong published; /* messages the Agent confirmed */
-    atomic_ulong lost;     /* messages taken off the queue but not confirmed */
+    atomic_ulong lost;      /* messages taken off the queue but not confirmed */
 };
 
 struct ros2fs_publisher_config {
