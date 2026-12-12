@@ -1,14 +1,20 @@
 # the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 1e2b5df
+# commit: 2ed45cf
 # command: scripts/demo-check.sh
-# host time: 2026-12-12 14:34:34 CST
+# host time: 2026-12-12 14:45:17 CST
+== qnx
+On the VM:
+QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:3886MB/4095MB BootTime:Dec 12 20:44:59 UTC 2026
+Built on this PC with: 12.2.0,gcc_ntox86_64 (default)
+ros2fs is: ELF 64-bit LSB pie executable, x86-64
 == setup
 SLM started the bridge
 == who
-12795926          0 slm               
-12816407       1000 MicroXRCEAgent    
-12816408       1000 MicroXRCEAgent    
-12816409       1001 ros2fs            
+ 1245206          0 slm               
+ 1257493       1000 MicroXRCEAgent    
+ 1265688       1000 MicroXRCEAgent    
+ 1265689       1001 ros2fs            
 == reader (Terminal B), in the background
 == say hello from QNX
 written to /dev/ros2/chatter
@@ -16,13 +22,13 @@ written to /dev/ros2/chatter
 mcu_sim: 49 43.03 C
 mcu_sim: 50 42.91 C
 == kill-agent
-kill -9 12816407 (the UDP Agent)
-SLM restarted it: 13053975
+kill -9 1257493 (the UDP Agent)
+SLM restarted it: 1503253
 == say after the Agent restart
 written to /dev/ros2/chatter
 == kill-ros2fs
-kill -9 12816409 (ros2fs)
-SLM restarted it: 13201440
+kill -9 1265689 (ros2fs)
+SLM restarted it: 1650720
 == say after the ros2fs restart
 written to /dev/ros2/chatter
 == status
@@ -97,8 +103,9 @@ Terminated
 demo-check.sh: ok: the reader printed /chatter: hello from QNX
 demo-check.sh: ok: the reader printed /chatter: after the Agent restart
 demo-check.sh: ok: the reader printed /chatter: after the ros2fs restart
+demo-check.sh: ok: the qnx step shows QNX 8.0.0 on the VM and qcc's x86_64 target
 demo-check.sh: ok: two Agents run as 1000, ros2fs as 1001
-demo-check.sh: ok: SLM restarted the UDP Agent (12816407, then 13053975)
-demo-check.sh: ok: SLM restarted ros2fs (12816409, then 13201440)
+demo-check.sh: ok: SLM restarted the UDP Agent (1257493, then 1503253)
+demo-check.sh: ok: SLM restarted ros2fs (1265689, then 1650720)
 demo-check.sh: the reader printed 50 of the microcontroller's 50 readings
 demo-check.sh: passed
