@@ -101,6 +101,7 @@ EOF
 
 cmd_run() {
   [ -f "$VM/output/ifs.bin" ] || die "no image; run: scripts/vm.sh image"
+  [ -z "$(qemu_pid | tr -d '\r')" ] || die "this VM is already running"
   [ -z "$(VM=$OTHER_VM qemu_pid | tr -d '\r')" ] || die "the other image ($OTHER_VM) is running; stop it first"
   local mac
   mac="$(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$VM/local/options")"
