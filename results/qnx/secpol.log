@@ -1,18 +1,23 @@
 # security policy, mode enforce, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
-# commit: 64d9a4a
+# commit: 57e45a0
 # command: scripts/secpol.sh enforce
-# host time: 2026-12-12 14:01:16 CST
+# host time: 2026-12-12 14:21:27 CST
+-- binaries pushed (sha256)
+a2be2f5d1c9d4d7981745adb051f184d0e896493600534643b6321cf1961510e *build/Micro-XRCE-DDS-Agent/MicroXRCEAgent
+6484392ce2d5b9b4a331c9213a7a9500fd3740f9c652679e912ba19572907405 *stage/bin/ros2fs
+b9ae338140bc61c216a3fe5645f2d5a192f36db68eef177974fa5e343d7a762a *stage/bin/dds_echo
+6bf2c631254c81be98227db65f12a21dac6588ed401e6bc1b9b37330edb926b1 *stage/bin/writer_load
 == 1. SLM starts the Agents and ros2fs, each under its own type
 -- process, user, security type
-  688152          0 user_root_t      slm               
-  704535       1000 xrce_agent_udp_t MicroXRCEAgent    
-  708634       1000 xrce_agent_seria MicroXRCEAgent    
-  708635       1001 ros2fs_t         ros2fs            
+  798742          0 user_root_t      slm               
+  815125       1000 xrce_agent_udp_t MicroXRCEAgent    
+  819224       1000 xrce_agent_seria MicroXRCEAgent    
+  819225       1001 ros2fs_t         ros2fs            
 -- ros2fs output
 ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
 == 2. a writer of type ros2_writer_t reaches a reader of type ros2_reader_t
-writer_load (pid 897049): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+writer_load (pid 942103): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
 published: 1
 lost: 0
 == 3. the simulated microcontroller through the serial Agent
@@ -20,29 +25,46 @@ mcu_sim: 9 42.17 C
 mcu_sim: 10 42.30 C
 == 4. kill -9 the UDP Agent; SLM restarts it under its type
 -- process, user, security type after the restart
-  708634       1000 xrce_agent_seria MicroXRCEAgent    
-  708635       1001 ros2fs_t         ros2fs            
- 1024023       1000 xrce_agent_udp_t MicroXRCEAgent    
-writer_load (pid 1052693): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
+  819224       1000 xrce_agent_seria MicroXRCEAgent    
+  819225       1001 ros2fs_t         ros2fs            
+ 1069077       1000 xrce_agent_udp_t MicroXRCEAgent    
+writer_load (pid 1097751): 2 writes: 2 accepted, 0 refused with EAGAIN, 0 other errors
 published: 3
 lost: 0
 == 5. what the policy must refuse
 -- the policy in force
 policy id:c80050a4 (immutable)
--- a program of the UDP Agent type, same user as the writer above, writes /dev/ros2/chatter
+-- on -T sets the type: the same command form, with sleep, for each type tried below
+type-shown  1175578       1000 ros2_writer_t    sleep             
+type-shown  1183771       1000 xrce_agent_udp_t sleep             
+type-shown  1187869       1000 xrce_agent_seria sleep             
+type-shown  1196063       1000 ros2_stranger_t  sleep             
+-- a program of type xrce_agent_udp_t, same user (1000) as the allowed writer, writes /dev/ros2/chatter
 writer_load: open /dev/ros2/chatter: Operation not permitted
-refusal-agent exit 1
--- a program of type ros2_stranger_t, same user, writes /dev/ros2/chatter
+refused-write xrce_agent_udp_t exit 1
+-- a program of type xrce_agent_serial_t, same user (1000) as the allowed writer, writes /dev/ros2/chatter
 writer_load: open /dev/ros2/chatter: Operation not permitted
-refusal-stranger exit 1
--- a second ros2fs, of type ros2_stranger_t and run as root, tries to register /dev/ros2
+refused-write xrce_agent_serial_t exit 1
+-- a program of type ros2_stranger_t, same user (1000) as the allowed writer, writes /dev/ros2/chatter
+writer_load: open /dev/ros2/chatter: Operation not permitted
+refused-write ros2_stranger_t exit 1
+-- a second ros2fs, of type ros2_stranger_t and run as root, tries to serve /dev/ros2
 ros2fs: dispatch_create_channel: Operation not permitted
-refusal-register: 0
+refused-serve stranger: 1
 -- the same from root's own ssh shell, in its login type
 ros2fs: cannot register /dev/ros2: Permission denied
-root-register: 1
+refused-serve root-shell: 1
 -- every ros2fs now running, with its type (only the one SLM started should be left)
-  708635 ros2fs_t         ros2fs            
+  819225 ros2fs_t         ros2fs            
+-- /dev/ros2/.status at the end
+final agent: connected
+final sessions: 2
+final topics: 1
+final queued: 0
+final accepted: 3
+final refused: 0
+final published: 3
+final lost: 0
 == what the readers received
 dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
 /chatter: joint state 0
@@ -56,21 +78,30 @@ dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
 /mcu/temperature: 41.60
 == stop SLM and everything it started
 nothing left running
+-- ok: the two generation runs wrote the same policy
 -- ok: qnx/micro-ros.secpol is the generator's output with only the change its header lists
+-- sha256 of qnx/micro-ros.secpol compiled here: 682a83348e3d1a43169158c36ae1689bf842ae1ff79aff9ebc398be1185dd33e
+-- sha256 of /proc/boot/secpol.bin on the VM:    682a83348e3d1a43169158c36ae1689bf842ae1ff79aff9ebc398be1185dd33e
+-- ok: the policy in force is qnx/micro-ros.secpol, byte for byte
 -- ok: a compiled, immutable policy is in force
 -- ok: the UDP Agent runs as 1000, type xrce_agent_udp_t
 -- ok: the serial Agent runs as 1000, type xrce_agent_serial_t
 -- ok: ros2fs runs as 1001, type ros2fs_t
--- ok: ros2fs started, so its check that root cannot be regained passed
--- ok: the writer's three messages were published, one of them after an Agent restart
--- ok: nothing lost
--- ok: the reader got all three /chatter messages
--- ok: the reader got five microcontroller readings
--- ok: a program of the UDP Agent's type cannot write to /dev/ros2
+-- ok: ros2fs started without -x, so its check that root cannot be regained passed
+-- ok: the reader got all three /chatter messages, one after an Agent restart
+-- ok: the reader got five microcontroller readings through the serial Agent
+-- ok: on -T ros2_writer_t -u 1000:1000 gives a process of that type and user
+-- ok: on -T xrce_agent_udp_t -u 1000:1000 gives a process of that type and user
+-- ok: on -T xrce_agent_serial_t -u 1000:1000 gives a process of that type and user
+-- ok: on -T ros2_stranger_t -u 1000:1000 gives a process of that type and user
+-- ok: a program of type xrce_agent_udp_t cannot write to /dev/ros2
+-- ok: a program of type xrce_agent_serial_t cannot write to /dev/ros2
 -- ok: a program of type ros2_stranger_t cannot write to /dev/ros2
--- ok: both were refused by the policy (EPERM), with the same user as the allowed writer
+-- ok: all three were refused with EPERM, the same user as the allowed writer
 -- ok: a second ros2fs of type ros2_stranger_t, run as root, cannot serve /dev/ros2
 -- ok: root's own ssh shell cannot register /dev/ros2
 -- ok: no second ros2fs was left running
+-- ok: at the end, the writer's three messages were published
+-- ok: at the end, nothing lost
 -- ok: everything stopped
 secpol.sh: passed
