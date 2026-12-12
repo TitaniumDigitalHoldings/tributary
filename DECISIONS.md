@@ -72,7 +72,7 @@ where none of this applies.
 
 ## D5. The upstream patches, and why each is the smallest change
 
-Client (`patches/Micro-XRCE-DDS-Client/`):
+Client (`packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/`):
 
 - 0001: QNX joins the Client's POSIX platform (like Linux and macOS), links
   `libsocket`, and builds the serial and custom transport tests. The
@@ -82,7 +82,7 @@ Client (`patches/Micro-XRCE-DDS-Client/`):
   families there; Linux happens to get them through `<arpa/inet.h>`.
 - 0003: set the test FIFO's size only where `F_SETPIPE_SZ` exists (Linux).
 
-Agent (`patches/Micro-XRCE-DDS-Agent/`):
+Agent (`packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/`):
 
 - 0001: QNX uses the Agent's POSIX ("Linux") transports, turns off SocketCAN
   like macOS and Windows do, links `libsocket`, and builds the serial

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Cross-builds Micro-CDR, the Micro XRCE-DDS Client and the Micro XRCE-DDS
 # Agent for QNX OS 8.0 x86_64, with their upstream unit tests, at the
-# versions micro-ROS Jazzy pins. Our QNX patches (patches/<project>/*.patch)
-# are applied on top of the pinned upstream sources. Needs scripts/deps.sh
-# to have run first.
+# versions micro-ROS Jazzy pins. Our QNX patches, kept in each port's folder
+# (packaging/build-files/ports/<project>/patches/), are applied on top of the
+# pinned upstream sources. Needs scripts/deps.sh to have run first.
 #
 # Usage: scripts/xrce.sh [STEP...]   (default: microcdr client agent)
 set -euo pipefail
@@ -30,7 +30,7 @@ prepare() {
   mkdir -p "$SRC/$name"
   tar -xzf "$file" -C "$SRC/$name" --strip-components=1
   local p
-  for p in "$ROOT/patches/$name"/*.patch; do
+  for p in "$ROOT/packaging/build-files/ports/$name/patches"/*.patch; do
     [ -e "$p" ] || continue
     patch -s -p1 -d "$SRC/$name" <"$p" || die "$name: patch $(basename "$p") does not apply"
     echo "   applied $(basename "$p")"
