@@ -1,11 +1,11 @@
 # Devpost submission text
 
 For the owner to paste. Fields in square brackets are filled when the name is
-chosen (one command, `name.py` in the recording kit) or when the repository
-and the video are public.
+chosen (Tributary, Feedthrough or Spurline, DECISIONS.md D16; one command,
+`name.py` in the recording kit) or when the repository and the video are
+public.
 
-- **Project name:** [ENTRY NAME] (the owner picks: Tributary, Feedthrough or
-  Spurline; DECISIONS.md D16)
+- **Project name:** [ENTRY NAME]
 - **Tagline:** micro-ROS's bridge on QNX 8.0: microcontrollers, and any QNX
   process, on ROS 2.
 - **Category:** Open-Source Contribution & Ports
@@ -16,7 +16,8 @@ and the video are public.
   `packaging/upstream/`; opening them is his yes).
 - **Repository:** [REPO URL]
 - **Video:** [VIDEO URL] (2:53)
-- **Best Codelab/Tutorial field:** [REPO URL]/blob/main/docs/CODELAB.md,
+- **Best Codelab/Tutorial field:** [REPO URL]/blob/master/docs/CODELAB.md
+  (the repository's branch is `master`),
   "A QNX 8.0 resource manager that never makes its clients wait on slow
   work". The same tutorial as a PDF: `docs/TUTORIAL.pdf`.
 - **Project guide (PDF):** `docs/PROJECT-GUIDE.pdf`
@@ -56,8 +57,8 @@ found no port (the searches are listed in DECISIONS.md D1).
   answers a write only copies it and replies; the network is handled
   elsewhere, so a real-time writer never waits on the network. When the
   queue is full, the writer gets `EAGAIN` at once.
-- **Robust:** QNX's System Launch and Monitor starts it all and restarts any
-  piece that dies. Kill the Agent with `kill -9` and the bridge reconnects
+- **Robust:** QNX's System Launch and Monitor starts it all and restarts a
+  piece that dies (shown for the UDP Agent and ros2fs). Kill the Agent with `kill -9` and the bridge reconnects
   by itself.
 - **A security policy:** a QNX security policy, generated from the
   bridge's own scenario and enforced on a second image, gives every piece

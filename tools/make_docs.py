@@ -210,17 +210,17 @@ def guide(name: str) -> str:
   priority, with the Agent dead and every CPU busy (`results/qnx/trace/summary.log`).
 - **Resource managers.** Any QNX program, even a shell, can publish to ROS 2 with a plain `write()`; the
   kernel and the file-system API do the rest.
-- **SLM.** QNX's System Launch and Monitor starts the Agents and ros2fs and restarts any that dies; the bridge
-  reconnects by itself (`results/qnx/slm.log`, `results/qnx/demo.log`).
-- **Security policies.** Each piece runs under its own type; the Agents cannot reach `/dev/ros2` at all
-  (`results/qnx/secpol.log`).
+- **SLM.** QNX's System Launch and Monitor starts the Agents and ros2fs and restarts one that dies (shown for
+  the UDP Agent and ros2fs); the bridge reconnects by itself (`results/qnx/slm.log`, `results/qnx/demo.log`).
+- **Security policies.** On a second image, each piece runs under its own type, and a program of an Agent's
+  type cannot write to `/dev/ros2` (`results/qnx/secpol.log`).
 - **QNX's own ROS 2 stack** has ROS 2 Jazzy, Nav2, ros2_control and MoveIt 2, but not micro-ROS's Agent, the
   bridge a robot's microcontrollers need.
 """
     parts = [
         cover(name, "micro-ROS's bridge, ported to QNX OS 8.0, with a plain write() into ROS 2",
               ["Project guide", "QNX Global Hackathon 2026, Open-Source Contribution & Ports",
-               f"Repository commit {git('rev-parse', '--short', 'HEAD')}, {git('log', '-1', '--format=%cd', '--date=format:%B %d, %Y')}"]),
+               f"Built from repository commit {git('rev-parse', '--short', 'HEAD')}, {git('log', '-1', '--format=%cd', '--date=format:%B %d, %Y')}"]),
         "<h2>What it is</h2>", md(intro.replace("[ENTRY NAME]", name)),
         md(why),
         '<h2 class="break">How it fits together</h2>', DIAGRAM, md(fits),

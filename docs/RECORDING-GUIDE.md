@@ -1,8 +1,7 @@
 # Recording guide
 
 How to record `docs/VIDEO-SCRIPT.md`. About 15 minutes to set up and 3 to
-record. **Not during the UGREEN test window** (Saturday 10 PM to Sunday 9 PM
-CT): it runs a VM.
+record. It runs a VM, so pick a time when nothing else needs the machine.
 
 ## Before you start (once)
 
@@ -30,8 +29,10 @@ CT): it runs a VM.
   - Terminal A (left) runs the steps.
   - Terminal B (right) shows the ROS 2 side.
 - **Close everything else.** No browser tabs or logos on screen.
-- **For the 0:00 and 2:15 shots,** open the README and the two result files
-  in a plain text editor beforehand, so you only switch windows.
+- **For the editor shots (0:04, 0:36, 2:12 to 2:39),** open the README,
+  `results/qnx/agent-unit-tests.log`, `results/qnx/trace/summary.log`,
+  `results/qnx/secpol.log` and `packaging/upstream/README.md` in a plain
+  text editor beforehand, so you only switch windows.
 
 ## The shots, in order
 
@@ -39,7 +40,7 @@ CT): it runs a VM.
 |---|---|---|---|---|
 | 0:04 | editor | (README) | the first screen | |
 | 0:20 | A | `bash scripts/demo.sh qnx` | QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program | 3 s |
-| 0:32 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
+| 0:36 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
 | 0:44 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
 | 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open [ROS 2 TOOL] | keep open |
 | 0:55 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
@@ -49,7 +50,7 @@ CT): it runs a VM.
 | 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `/dev/ros2` listed | 4 s |
 | 2:08 | A | `bash scripts/demo.sh say after the ros2fs restart` | B prints it | 2 s |
 | 2:12 | editor | (`results/qnx/trace/summary.log`) | the loaded run, `ros2fs` thread 1 | |
-| 2:25 | editor | (`results/qnx/secpol.log`) | the `-- ok:` lines for the refusals | |
+| 2:23 | editor | (`results/qnx/secpol.log`) | the `-- ok:` lines for the refusals | |
 | 2:33 | editor | (`packaging/upstream/README.md`) | the drafted pull requests | |
 | 2:39 | editor | (README) | the evidence table | |
 

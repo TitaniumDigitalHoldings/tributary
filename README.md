@@ -1,6 +1,6 @@
 # micro-ROS's bridge on QNX OS 8.0
 
-*Working title. The entry's name is still to be chosen (DECISIONS.md D16).*
+*Entry name: [ENTRY NAME] (to be chosen, DECISIONS.md D16).*
 
 A ROS 2 robot is more than its main computer. Its motor drivers, IMUs and
 sensor boards are microcontrollers. micro-ROS is how they join the ROS 2
@@ -86,8 +86,9 @@ Tested with:
 
 What you need on the machine:
 
-- **Windows:** the QNX SDP 8.0 (set `QNX_SDP` to its folder; the scripts
-  default to `C:/Users/user/qnx800`), Git Bash, and Python 3.
+- **Windows:** the QNX SDP 8.0 (set `QNX_SDP` to its folder, for example
+  `C:/qnx800`; the scripts' default is the folder on the machine they were
+  written on), Git Bash, and Python 3.
 - **WSL Ubuntu-24.04** (named exactly that), with:
   - QEMU and KVM (`qemu-system-x86`, `/dev/kvm`), and libvirt's default
     network, which gives the bridge `virbr0` at 192.168.122.1/24. QEMU's
@@ -96,7 +97,8 @@ What you need on the machine:
     `scripts/vm.sh image` puts its public half into the VM image.
   - For `scripts/host-checks.sh` and `scripts/host-build.sh`: clang 18,
     clang-format, clang-tidy, cppcheck, CMake, `libgtest-dev` and python3.
-    Set `QNX_SDP_WSL` if the SDP is not at `/mnt/c/Users/user/qnx800`.
+    Set `QNX_SDP_WSL` to the SDP's folder as WSL sees it (for example
+    `/mnt/c/qnx800`).
 - **Network access** once, for `scripts/deps.sh` and `scripts/xrce.sh` to
   fetch the pinned source archives (checked against `scripts/deps.sha256`).
 
