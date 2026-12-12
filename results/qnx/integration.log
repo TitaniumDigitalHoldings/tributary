@@ -1,7 +1,7 @@
 # unit tests and integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: f11cbab
+# commit: 96dec84
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 12:41:24 CST
+# host time: 2026-12-12 13:23:04 CST
 -- unit tests
 unit exit 0
 [  PASSED  ] 15 tests.
@@ -68,6 +68,6 @@ ros2fs: signal 15, closing the session
 -- ok: integration test with the Agent up
 -- ok: integration test without write access
 -- ok: integration test with the Agent down
--- ok: everything accepted with the Agent up was published, nothing lost
+-- ok: everything accepted with the Agent up was published (published = accepted), nothing lost
 -- ok: ros2fs took SIGTERM and closed its session
 -- ok: ros2fs stopped on SIGTERM

@@ -1,7 +1,7 @@
 # APKBUILD checks
-# commit: f11cbab
+# commit: 96dec84
 # command: scripts/check-aports.sh
-# host time: 2026-12-12 12:37:08 CST
+# host time: 2026-12-12 13:18:17 CST
 == micro-cdr
 sha512 ok: micro-cdr-2.0.1.tar.gz
 == micro-xrce-dds-client
@@ -9,15 +9,15 @@ sha512 ok: micro-xrce-dds-client-2.4.3.tar.gz
 sha512 ok: 0001-Build-on-QNX-with-the-POSIX-transports.patch
 sha512 ok: 0002-Include-sys-socket.h-for-the-address-families.patch
 sha512 ok: 0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
-sha512 ok: 0004-Zero-buffers-whose-CDR-padding-is-sent.patch
+sha512 ok: 0004-Zero-the-create-payloads-before-serializing.patch
 same as the port's copy: 0001-Build-on-QNX-with-the-POSIX-transports.patch
 same as the port's copy: 0002-Include-sys-socket.h-for-the-address-families.patch
 same as the port's copy: 0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
-same as the port's copy: 0004-Zero-buffers-whose-CDR-padding-is-sent.patch
+same as the port's copy: 0004-Zero-the-create-payloads-before-serializing.patch
 applies to the tag: 0001-Build-on-QNX-with-the-POSIX-transports.patch
 applies to the tag: 0002-Include-sys-socket.h-for-the-address-families.patch
 applies to the tag: 0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
-applies to the tag: 0004-Zero-buffers-whose-CDR-padding-is-sent.patch
+applies to the tag: 0004-Zero-the-create-payloads-before-serializing.patch
 == micro-xrce-dds-agent
 sha512 ok: micro-xrce-dds-agent-2.4.3.tar.gz
 sha512 ok: 0001-Build-on-QNX-with-the-POSIX-transports.patch
