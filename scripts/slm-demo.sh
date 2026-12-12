@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Runs the bridge under QNX's System Launch and Monitor (qnx/slm-micro-ros.xml)
+# on this room's VM and records results/qnx/slm.log:
+#   1. SLM starts both Agents (as qnxuser) and ros2fs (which gives up root);
+#   2. a shell echo reaches /chatter;
+#   3. kill -9 the UDP Agent: SLM restarts it, ros2fs reopens its session,
+#      and the next echo reaches /chatter;
+#   4. kill -9 ros2fs: SLM restarts it, /dev/ros2 comes back, and the next
+#      echo reaches /chatter.
+# Needs the VM running and the builds from xrce.sh and build.sh.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+
+LOG="$ROOT/results/qnx/slm.log"
+D=/data/xrce
+t() { bash "$ROOT/scripts/target.sh" run "$1"; }
+
+t "slay -f slm MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
+i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'slm|MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
+mkdir -p $D/bin $D/lib; rm -f /tmp/slm-*.log; rm -f /dev/shmem/fastrtps_*"
+bash "$ROOT/scripts/target.sh" push "$D/bin/" "$OUT/build/Micro-XRCE-DDS-Agent/MicroXRCEAgent" \
+  "$OUT/stage/bin/ros2fs" "$OUT/stage/bin/dds_echo" "$QNX_TARGET/x86_64/usr/sbin/slm"
+bash "$ROOT/scripts/target.sh" push "$D/lib/" "$QNX_TARGET/x86_64/usr/lib/libc++.so.2" \
+  "$QNX_TARGET/x86_64/usr/lib/libssl.so.3"
+bash "$ROOT/scripts/target.sh" push "$D/" "$ROOT/qnx/slm-micro-ros.xml" "$ROOT/qnx/fastdds-udp-only.xml"
+t "chmod +x $D/bin/*"
+
+{
+  echo "# the bridge under SLM on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)"
+  echo "# commit: $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet -- . ':!results' || echo '-dirty')"
+  echo "# host time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+  echo "== 1. SLM starts the Agents and ros2fs"
+  t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib
+(./slm -R 10/min $D/slm-micro-ros.xml > /tmp/slm-slm.log 2>&1 &)
+i=0; while [ \$i -lt 30 ] && [ ! -e /dev/ros2 ]; do sleep 1; i=\$((i+1)); done
+i=0; while [ \$i -lt 30 ] && ! grep -q 'session open' /tmp/slm-ros2fs.log 2>/dev/null; do sleep 1; i=\$((i+1)); done
+echo '-- processes and their user IDs'
+pidin -F '%a %U %N' | grep -E 'slm|MicroXRCEAgent|ros2fs'
+# The reader runs as qnxuser too, like the Agents (DECISIONS.md D14).
+(FASTRTPS_DEFAULT_PROFILES_FILE=$D/fastdds-udp-only.xml on -u 1000:1000 ./dds_echo chatter string 3 > /tmp/slm-echo.log 2>&1 &)
+sleep 3"
+
+  echo "== 2. a shell echo reaches /chatter"
+  t "echo 'before any failure' > /dev/ros2/chatter && echo 'write accepted'"
+
+  echo "== 3. kill -9 the UDP Agent; SLM restarts it"
+  t "echo \"-- Agent processes before: \$(pidin -F '%a %N %A' | grep '[M]icroXRCEAgent.*udp4' | sed 's/^ *//' | cut -d' ' -f1)\"
+kill -9 \$(pidin -F '%a %N %A' | grep '[M]icroXRCEAgent.*udp4' | sed 's/^ *//' | cut -d' ' -f1)
+sleep 4
+echo \"-- Agent processes after:  \$(pidin -F '%a %N %A' | grep '[M]icroXRCEAgent.*udp4' | sed 's/^ *//' | cut -d' ' -f1)\"
+i=0; while [ \$i -lt 30 ] && [ \$(grep -c 'session open' /tmp/slm-ros2fs.log) -lt 2 ]; do sleep 1; i=\$((i+1)); done
+echo 'after the Agent restart' > /dev/ros2/chatter && echo 'write accepted'
+sleep 2; echo '-- /dev/ros2/.status'; cat /dev/ros2/.status"
+
+  echo "== 4. kill -9 ros2fs; SLM restarts it"
+  t "echo \"-- ros2fs before: \$(pidin -F '%a %N' | grep 'ros2fs' | sed 's/^ *//' | cut -d' ' -f1)\"
+kill -9 \$(pidin -F '%a %N' | grep 'ros2fs' | sed 's/^ *//' | cut -d' ' -f1)
+sleep 1
+i=0; while [ \$i -lt 30 ] && [ ! -e /dev/ros2 ]; do sleep 1; i=\$((i+1)); done
+echo \"-- ros2fs after:  \$(pidin -F '%a %N' | grep 'ros2fs' | sed 's/^ *//' | cut -d' ' -f1)\"
+i=0; while [ \$i -lt 30 ] && ! cat /dev/ros2/.status 2>/dev/null | grep -q 'agent: connected'; do sleep 1; i=\$((i+1)); done
+# The new ros2fs has a new data writer; a volatile reader (the ROS 2 default)
+# only gets what is published after DDS discovery has matched the two.
+sleep 3
+echo 'after the ros2fs restart' > /dev/ros2/chatter && echo 'write accepted'
+sleep 3"
+
+  echo "== what /chatter received (dds_echo on QNX)"
+  t "cat /tmp/slm-echo.log"
+  echo "== logs"
+  t "echo '-- ros2fs (both runs)'; cat /tmp/slm-ros2fs.log
+echo '-- SLM'; cat /tmp/slm-slm.log
+echo '-- Agent (UDP) starts'; grep -c 'running...' /tmp/slm-agent-udp.log"
+  echo "== stop SLM and everything it started"
+  t "slay -f slm MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
+i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'slm|MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
+pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
+} 2>&1 | tee "$LOG"
+echo "slm-demo.sh: log in $LOG"

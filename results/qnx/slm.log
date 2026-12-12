@@ -1,0 +1,48 @@
+# the bridge under SLM on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
+# commit: f31b628-dirty
+# host time: 2026-12-12 10:27:25 CST
+== 1. SLM starts the Agents and ros2fs
+-- processes and their user IDs
+17805334          0 slm               
+17817621       1000 MicroXRCEAgent    
+17817624       1000 MicroXRCEAgent    
+17817625       1000 ros2fs            
+== 2. a shell echo reaches /chatter
+write accepted
+== 3. kill -9 the UDP Agent; SLM restarts it
+-- Agent processes before: 17817621
+-- Agent processes after:  18030613
+write accepted
+-- /dev/ros2/.status
+agent: connected
+sessions: 2
+topics: 1
+queued: 0
+accepted: 2
+refused: 0
+published: 2
+lost: 0
+== 4. kill -9 ros2fs; SLM restarts it
+-- ros2fs before: 17817625
+-- ros2fs after:  18198555
+write accepted
+== what /chatter received (dds_echo on QNX)
+dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
+/chatter: before any failure
+/chatter: after the Agent restart
+/chatter: after the ros2fs restart
+== logs
+-- ros2fs (both runs)
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+ros2fs: the Agent stopped answering; reopening the session
+ros2fs: session open with the Agent
+ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
+ros2fs: session open with the Agent
+-- SLM
+slm: Component 'xrce-agent-udp' (pid 17817621) terminated by uncaught signal 9
+slm: Component 'ros2fs' (pid 17817625) terminated by uncaught signal 9
+-- Agent (UDP) starts
+2
+== stop SLM and everything it started
+nothing left running
