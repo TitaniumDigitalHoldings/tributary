@@ -68,6 +68,7 @@ wsl_root() {
 cmd_image() {
   mkdir -p "$VM/local/misc_files"
   if [ "$VM_KIND" = secpol ]; then
+    [ -z "$(qemu_pid | tr -d '\r')" ] || die "the secpol VM is running; stop it before rebuilding its image"
     # The same host keys as the main image, so the one known_hosts entry
     # fits both; and a fresh build each time, so no option is left over.
     cp "$ROOT/build/vm/local/misc_files"/ssh_host_* "$VM/local/misc_files/" ||

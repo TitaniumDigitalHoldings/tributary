@@ -174,6 +174,16 @@ static void drop_session(struct ros2fs_publisher *p, const char *why)
 /* The publisher thread's link to the Agent; one per process. */
 static struct link l;
 
+static void close_transport(void)
+{
+    if (l.transport_open) {
+        if (!uxr_close_udp_transport(&l.transport)) {
+            note("could not close the UDP transport");
+        }
+        l.transport_open = false;
+    }
+}
+
 static void *publisher_main(void *arg)
 {
     struct ros2fs_publisher *p = arg;
@@ -240,12 +250,7 @@ static void *publisher_main(void *arg)
         }
         atomic_store(&p->stats->connected, false);
     }
-    if (l.transport_open) {
-        if (!uxr_close_udp_transport(&l.transport)) {
-            note("could not close the UDP transport");
-        }
-        l.transport_open = false;
-    }
+    close_transport();
     return NULL;
 }
 
@@ -259,7 +264,8 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     /* The UDP socket is opened here, in the caller, before ros2fs gives up
      * root, so the order is always the same: a security policy generated
      * from one run then fits every run (DECISIONS.md D17). If it fails, the
-     * thread tries again. */
+     * thread tries again; under that policy the retry runs as non-root and
+     * is refused, so ros2fs keeps reporting the failure. */
     l.transport_open =
         uxr_init_udp_transport(&l.transport, UXR_IPv4, p->config.agent_ip, p->config.agent_port);
     if (!l.transport_open) {
@@ -267,6 +273,7 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     }
     rc = pthread_attr_init(&attr);
     if (rc != 0) {
+        close_transport();
         return rc;
     }
     param.sched_priority = p->config.priority;
@@ -282,6 +289,8 @@ int ros2fs_publisher_start(struct ros2fs_publisher *p)
     }
     if (rc == 0) {
         atomic_store(&p->started, true);
+    } else {
+        close_transport();
     }
     ros2fs_must(pthread_attr_destroy(&attr), "pthread_attr_destroy");
     return rc;

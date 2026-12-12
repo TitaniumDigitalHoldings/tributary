@@ -10,9 +10,10 @@
      read their topics should run as the same user (D14). ros2fs starts as
      root only to register /dev/ros2, then gives root up and runs as user1
      (1001), apart from the network-facing Agents (-U, D14).
-     Each component has its own security-policy type (SLM:type). On an image
-     without a policy SLM ignores them; on the secpol image they are what the
-     policy names (qnx/micro-ros.secpol, DECISIONS.md D17).
+     Each component has its own security-policy type (SLM:type), as the
+     policy on the secpol image names them (qnx/micro-ros.secpol, DECISIONS.md
+     D17). The main image has no policy, and the bridge runs there with these
+     lines present (results/qnx/slm.log).
      Run as: slm -R 10/min /data/xrce/slm-micro-ros.xml -->
 <SLM:system>
   <SLM:component name="xrce-agent-udp">

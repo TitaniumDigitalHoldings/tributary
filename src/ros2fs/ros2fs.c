@@ -436,7 +436,9 @@ int main(int argc, char **argv)
         /* Check that root cannot be regained. -x skips this, only while
          * QNX's policy generator records: it grants any ability asked for,
          * and would write this one into the policy (DECISIONS.md D17). */
-        if (check_regain && (setuid(0) == 0 || setgid(0) == 0)) {
+        if (!check_regain) {
+            (void)fprintf(stderr, "ros2fs: -x: not checking that root cannot be regained\n");
+        } else if (setuid(0) == 0 || setgid(0) == 0) {
             (void)fprintf(stderr, "ros2fs: root could be regained; stopping\n");
             return EXIT_FAILURE;
         }

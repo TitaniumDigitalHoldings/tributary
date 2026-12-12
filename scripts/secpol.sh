@@ -3,17 +3,20 @@
 # The security policy (DECISIONS.md D17), on the second image in
 # build/vm-secpol (VM_KIND=secpol scripts/vm.sh ...). Two modes:
 #
-#   scripts/secpol.sh generate
+#   GEN_RUN=1|2 scripts/secpol.sh generate
 #     On the develop image (VM_SECPOL=develop), with QNX's secpolgenerate
 #     recording: runs the bridge's whole scenario with every program under
 #     its own type, then saves what the generator wrote to
-#     build/secpol/generated.secpol. qnx/micro-ros.secpol is made from it
-#     (its header lists every change made by hand).
+#     results/qnx/secpol-generated-run<N>.txt (log: secpol-generate-run<N>.log).
+#     Run it twice, each time on a freshly built develop image: the two
+#     outputs must be the same. qnx/micro-ros.secpol is made from them (its
+#     header lists every change made by hand).
 #
 #   scripts/secpol.sh enforce
 #     On the secure image (VM_SECPOL=secure), which enforces
-#     qnx/micro-ros.secpol: runs the same scenario, then what the policy must
-#     refuse, and checks both. Log: results/qnx/secpol.log.
+#     qnx/micro-ros.secpol: checks that the policy in force is that file, runs
+#     the same scenario, then what the policy must refuse, and checks both.
+#     Log: results/qnx/secpol.log.
 #
 # Types: xrce_agent_udp_t, xrce_agent_serial_t and ros2fs_t (set by SLM,
 # qnx/slm-micro-ros.xml); ros2_reader_t and ros2_writer_t for programs that
@@ -26,26 +29,45 @@ source "$ROOT/scripts/stamp.sh"
 MODE="${1:-}"
 case "$MODE" in generate | enforce) ;; *) echo "usage: scripts/secpol.sh generate|enforce" >&2; exit 2 ;; esac
 D=/data/xrce
-LOG="$ROOT/results/qnx/secpol.log"
-[ "$MODE" = enforce ] || LOG="$ROOT/results/qnx/secpol-generate.log"
+R="$ROOT/results/qnx"
+GEN_RUN="${GEN_RUN:-1}"
+case "$GEN_RUN" in 1 | 2) ;; *) echo "secpol.sh: GEN_RUN must be 1 or 2" >&2; exit 2 ;; esac
+LOG="$R/secpol.log"
+[ "$MODE" = enforce ] || LOG="$R/secpol-generate-run$GEN_RUN.log"
 # What the generator wrote, as it wrote it.
-GENERATED="$ROOT/results/qnx/secpol-generated.txt"
-mkdir -p "$OUT/secpol" "$ROOT/results/qnx"
+GENERATED="$R/secpol-generated-run$GEN_RUN.txt"
+mkdir -p "$OUT/secpol" "$R"
 t() { bash "$ROOT/scripts/target.sh" run "$1"; }
 push() { bash "$ROOT/scripts/target.sh" push "$@"; }
+die() { echo "secpol.sh: $*" >&2; exit 1; }
 
+# The develop and secure images share an address; make sure this is the one
+# the mode needs.
+if [ "$MODE" = generate ]; then
+  t "test -e /dev/secpolgenerate/policy" || die "this VM is not the develop image (no policy generator)"
+else
+  t "secpol -Q" | grep -q '(immutable)' || die "this VM is not the secure image (no immutable policy)"
+fi
+
+# The binaries pushed are this tree's: build ros2fs and the tools again
+# (the Agent comes from scripts/xrce.sh), and log their hashes.
+VARIANT=release bash "$ROOT/scripts/build.sh" >/dev/null
+BINS=("$OUT/build/Micro-XRCE-DDS-Agent/MicroXRCEAgent" "$OUT/stage/bin/ros2fs" "$OUT/stage/bin/dds_echo"
+  "$OUT/stage/bin/writer_load")
 t "mkdir -p $D/bin $D/lib"
-push "$D/bin/" "$OUT/build/Micro-XRCE-DDS-Agent/MicroXRCEAgent" "$OUT/stage/bin/ros2fs" \
-  "$OUT/stage/bin/dds_echo" "$OUT/stage/bin/writer_load" "$QNX_TARGET/x86_64/usr/sbin/slm"
+push "$D/bin/" "${BINS[@]}" "$QNX_TARGET/x86_64/usr/sbin/slm"
 push "$D/lib/" "$QNX_TARGET/x86_64/usr/lib/libc++.so.2" "$QNX_TARGET/x86_64/usr/lib/libssl.so.3"
 push "$D/" "$ROOT/qnx/slm-micro-ros.xml" "$ROOT/qnx/fastdds-udp-only.xml"
-if [ "$MODE" = generate ]; then
-  # While the generator records, ros2fs skips its check that root cannot be
-  # regained (-x): the generator would grant that and write it into the
-  # policy. The enforced image runs the file as committed, check included.
-  t "sed 's#<SLM:args>-U 1001:1001 -m 0222</SLM:args>#<SLM:args>-U 1001:1001 -m 0222 -x</SLM:args>#' $D/slm-micro-ros.xml > $D/slm.tmp && mv $D/slm.tmp $D/slm-micro-ros.xml && grep -c -- '-m 0222 -x' $D/slm-micro-ros.xml"
-fi
 t "chmod +x $D/bin/*"
+
+# While the generator records, ros2fs skips its check that root cannot be
+# regained (-x): the generator would grant that and write it into the
+# policy. The enforced image runs the file as committed, check included.
+add_x() {
+  echo "== ros2fs gets -x for this run (the SLM file on the VM, changed)"
+  t "sed 's#<SLM:args>-U 1001:1001 -m 0222</SLM:args>#<SLM:args>-U 1001:1001 -m 0222 -x</SLM:args>#' $D/slm-micro-ros.xml > $D/slm.tmp && mv $D/slm.tmp $D/slm-micro-ros.xml
+grep -- '-m 0222 -x' $D/slm-micro-ros.xml"
+}
 
 READ="cd $D/bin; export LD_LIBRARY_PATH=$D/lib FASTRTPS_DEFAULT_PROFILES_FILE=$D/fastdds-udp-only.xml"
 
@@ -86,20 +108,26 @@ refusals() {
   echo "== 5. what the policy must refuse"
   t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib
 echo '-- the policy in force'; secpol -Q
-echo '-- a program of the UDP Agent type, same user as the writer above, writes /dev/ros2/chatter'
-on -T xrce_agent_udp_t -u 1000:1000 ./writer_load /dev/ros2/chatter 1 100 10; echo \"refusal-agent exit \$?\"
-echo '-- a program of type ros2_stranger_t, same user, writes /dev/ros2/chatter'
-on -T ros2_stranger_t -u 1000:1000 ./writer_load /dev/ros2/chatter 1 100 10; echo \"refusal-stranger exit \$?\"
-echo '-- a second ros2fs, of type ros2_stranger_t and run as root, tries to register /dev/ros2'
+echo '-- on -T sets the type: the same command form, with sleep, for each type tried below'
+for ty in ros2_writer_t xrce_agent_udp_t xrce_agent_serial_t ros2_stranger_t; do (on -T \$ty -u 1000:1000 sleep 4 &); done
+sleep 1; pidin -F '%a %U %_ %N' | grep ' sleep' | sed 's/^/type-shown /'
+for ty in xrce_agent_udp_t xrce_agent_serial_t ros2_stranger_t; do
+  echo \"-- a program of type \$ty, same user (1000) as the allowed writer, writes /dev/ros2/chatter\"
+  on -T \$ty -u 1000:1000 ./writer_load /dev/ros2/chatter 1 100 10; echo \"refused-write \$ty exit \$?\"
+done
+echo '-- a second ros2fs, of type ros2_stranger_t and run as root, tries to serve /dev/ros2'
 (on -T ros2_stranger_t ./ros2fs -a 127.0.0.1 -p 9999 > /tmp/secpol-rogue.log 2>&1 &); sleep 2
-cat /tmp/secpol-rogue.log; echo \"refusal-register: \$(grep -c 'cannot register /dev/ros2' /tmp/secpol-rogue.log)\"
+cat /tmp/secpol-rogue.log
+echo \"refused-serve stranger: \$(grep -cE 'dispatch_create_channel: Operation not permitted|cannot register /dev/ros2' /tmp/secpol-rogue.log)\"
 echo '-- the same from root'\\''s own ssh shell, in its login type'
 (./ros2fs -a 127.0.0.1 -p 9999 > /tmp/secpol-root.log 2>&1 &); sleep 2
-cat /tmp/secpol-root.log; echo \"root-register: \$(grep -c 'cannot register /dev/ros2' /tmp/secpol-root.log)\"
+cat /tmp/secpol-root.log
+echo \"refused-serve root-shell: \$(grep -c 'cannot register /dev/ros2: Permission denied' /tmp/secpol-root.log)\"
 echo '-- every ros2fs now running, with its type (only the one SLM started should be left)'
 pidin -F '%a %_ %N' | grep ros2fs
 # Stop any second ros2fs that did start, so it cannot take the bridge's writes.
-for p in \$(pidin -F '%a %_ %N' | awk '\$3 ~ /ros2fs/ && \$2 != \"ros2fs_t\" {print \$1}'); do kill \$p; done"
+for p in \$(pidin -F '%a %_ %N' | awk '\$3 ~ /ros2fs/ && \$2 != \"ros2fs_t\" {print \$1}'); do kill \$p; done
+echo '-- /dev/ros2/.status at the end'; sed 's/^/final /' /dev/ros2/.status"
 }
 
 stop_all() {
@@ -113,7 +141,11 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
 
 {
   echo "# security policy, mode $MODE, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)"
+  [ "$MODE" = enforce ] || echo "# generation run $GEN_RUN"
   stamp
+  echo "-- binaries pushed (sha256)"
+  sha256sum "${BINS[@]}" | sed "s#$OUT/##"
+  [ "$MODE" = enforce ] || add_x
   scenario
   [ "$MODE" = generate ] || refusals
   if [ "$MODE" = generate ]; then
@@ -131,56 +163,79 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
 
 if [ "$MODE" = generate ]; then
   t "cat /dev/secpolgenerate/policy" >"$GENERATED"
-  echo "secpol.sh: generated policy in $GENERATED ($(wc -l <"$GENERATED") lines)" | tee -a "$LOG"
+  {
+    echo "secpol.sh: generated policy in results/qnx/$(basename "$GENERATED") ($(wc -l <"$GENERATED") lines, sha256 $(sha256sum "$GENERATED" | cut -c1-16))"
+    # Only now, with the policy saved: what ros2fs's own check does on this
+    # image without -x (D17). The generator grants setuid(0) on demand.
+    echo "== after saving the policy: ros2fs without -x on the develop image"
+    t "cd $D/bin; export LD_LIBRARY_PATH=$D/lib
+on -T ros2fs_t ./ros2fs -U 1001:1001 -a 127.0.0.1 -p 9999 > /tmp/secpol-regain.log 2>&1; cat /tmp/secpol-regain.log
+echo \"develop-regain: \$(grep -c 'root could be regained' /tmp/secpol-regain.log)\""
+  } 2>&1 | tee -a "$LOG"
   exit 0
 fi
 
 # What the enforcing image must show.
 bad=0
-# The policy in force is the generator's output with only the change its
-# header lists: take the header off, undo that change, compare.
-if python -X utf8 - "$ROOT/qnx/micro-ros.secpol" "$GENERATED" <<'PY'
+ok() { echo "-- ok: $1" | tee -a "$LOG"; }
+fail() { echo "-- FAIL: $1" | tee -a "$LOG"; bad=1; }
+verdict() { if grep -qE "$1" "$LOG"; then ok "$2"; else fail "$2"; fi; }
+
+# The policy file: a header of comments only, then the generator's output
+# with only the change the header lists; and both generation runs the same.
+G1="$R/secpol-generated-run1.txt" G2="$R/secpol-generated-run2.txt"
+if cmp -s "$G1" "$G2"; then ok "the two generation runs wrote the same policy"; else fail "the two generation runs differ"; fi
+if python -X utf8 - "$ROOT/qnx/micro-ros.secpol" "$G1" <<'PY'
 import sys
 policy = open(sys.argv[1], encoding="utf-8").read()
 generated = open(sys.argv[2], encoding="utf-8").read()
-body = policy.split("\n\n", 1)[1]
+head, body = policy.split("\n\n", 1)
+assert all(line.startswith("#") for line in head.split("\n")), "the header holds more than comments"
 body = body.replace("# EDITED BY HAND: \"ros2fs_t\" removed from channel_connect (see the header).\n", "")
 stranger = "allow ros2_stranger_t self:ability {\n    nonroot\n    prot_exec\n    map_fixed\n    channel_connect:devb_t\n};"
 assert body.count(stranger) == 1
 body = body.replace(stranger, stranger.replace("channel_connect:devb_t", "channel_connect:devb_t,ros2fs_t"))
 sys.exit(0 if body == generated else 1)
 PY
-then
-  echo "-- ok: qnx/micro-ros.secpol is the generator's output with only the change its header lists" | tee -a "$LOG"
-else
-  echo "-- FAIL: qnx/micro-ros.secpol differs from the generator's output in more than the listed change" | tee -a "$LOG"
-  bad=1
-fi
-verdict() {
-  if grep -qE "$1" "$LOG"; then echo "-- ok: $2" | tee -a "$LOG"; else echo "-- FAIL: $2" | tee -a "$LOG"; bad=1; fi
-}
+then ok "qnx/micro-ros.secpol is the generator's output with only the change its header lists"
+else fail "qnx/micro-ros.secpol differs from the generator's output in more than the listed change"; fi
+
+# The policy in force is that file: compile it here and compare the bytes
+# with the VM's /proc/boot/secpol.bin.
+secpolcompile.exe -o "$(cygpath -aw "$OUT/secpol/expected.bin")" "$(cygpath -aw "$ROOT/qnx/micro-ros.secpol")"
+MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -u root -- scp -q -i /root/.ssh/qnx_vm_ed25519 \
+  -o UserKnownHostsFile=/root/.ssh/known_hosts_qnxvm_c root@192.168.122.40:/proc/boot/secpol.bin \
+  "/mnt/c$(cygpath -au "$OUT/secpol/in-force.bin" | sed 's#^/c##')"
+want="$(sha256sum "$OUT/secpol/expected.bin" | cut -d' ' -f1)"
+got="$(sha256sum "$OUT/secpol/in-force.bin" | cut -d' ' -f1)"
+echo "-- sha256 of qnx/micro-ros.secpol compiled here: $want" | tee -a "$LOG"
+echo "-- sha256 of /proc/boot/secpol.bin on the VM:    $got" | tee -a "$LOG"
+if [ "$want" = "$got" ]; then ok "the policy in force is qnx/micro-ros.secpol, byte for byte"; else fail "the policy in force is not qnx/micro-ros.secpol"; fi
+
 verdict '^policy id:[0-9a-f]+ \(immutable\)' "a compiled, immutable policy is in force"
 verdict '^ *[0-9]+ +1000 xrce_agent_udp_t +MicroXRCEAgent' "the UDP Agent runs as 1000, type xrce_agent_udp_t"
 verdict '^ *[0-9]+ +1000 xrce_agent_seria[a-z_]* +MicroXRCEAgent' "the serial Agent runs as 1000, type xrce_agent_serial_t"
 verdict '^ *[0-9]+ +1001 ros2fs_t +ros2fs' "ros2fs runs as 1001, type ros2fs_t"
-verdict '^ros2fs: serving /dev/ros2' "ros2fs started, so its check that root cannot be regained passed"
-if grep -q 'root could be regained' "$LOG"; then echo "-- FAIL: ros2fs could regain root" | tee -a "$LOG"; bad=1; fi
-verdict '^published: 3$' "the writer's three messages were published, one of them after an Agent restart"
-verdict '^lost: 0$' "nothing lost"
-[ "$(grep -c '^/chatter: ' "$LOG")" -eq 3 ] && echo "-- ok: the reader got all three /chatter messages" | tee -a "$LOG" ||
-  { echo "-- FAIL: the reader did not get three /chatter messages" | tee -a "$LOG"; bad=1; }
-[ "$(grep -c '^/mcu/temperature: ' "$LOG")" -eq 5 ] && echo "-- ok: the reader got five microcontroller readings" | tee -a "$LOG" ||
-  { echo "-- FAIL: the reader did not get five microcontroller readings" | tee -a "$LOG"; bad=1; }
-verdict '^refusal-agent exit 1$' "a program of the UDP Agent's type cannot write to /dev/ros2"
-verdict '^refusal-stranger exit 1$' "a program of type ros2_stranger_t cannot write to /dev/ros2"
-[ "$(grep -c 'open /dev/ros2/chatter: Operation not permitted' "$LOG")" -eq 2 ] &&
-  echo "-- ok: both were refused by the policy (EPERM), with the same user as the allowed writer" | tee -a "$LOG" ||
-  { echo "-- FAIL: the refusals were not both EPERM" | tee -a "$LOG"; bad=1; }
-verdict '^ros2fs: (dispatch_create_channel: Operation not permitted|cannot register /dev/ros2)' "a second ros2fs of type ros2_stranger_t, run as root, cannot serve /dev/ros2"
-verdict '^root-register: 1$' "root's own ssh shell cannot register /dev/ros2"
+verdict '^ros2fs: serving /dev/ros2' "ros2fs started without -x, so its check that root cannot be regained passed"
+if grep -qE 'root could be regained|^ros2fs: -x' "$LOG"; then fail "ros2fs ran with -x or could regain root"; fi
+[ "$(grep -c '^/chatter: ' "$LOG")" -eq 3 ] && ok "the reader got all three /chatter messages, one after an Agent restart" ||
+  fail "the reader did not get three /chatter messages"
+[ "$(grep -c '^/mcu/temperature: ' "$LOG")" -eq 5 ] && ok "the reader got five microcontroller readings through the serial Agent" ||
+  fail "the reader did not get five microcontroller readings"
+for ty in ros2_writer_t xrce_agent_udp_t xrce_agent_serial_t ros2_stranger_t; do
+  verdict "^type-shown +[0-9]+ +1000 ${ty:0:16}[a-z_]* +sleep" "on -T $ty -u 1000:1000 gives a process of that type and user"
+done
+for ty in xrce_agent_udp_t xrce_agent_serial_t ros2_stranger_t; do
+  verdict "^refused-write $ty exit 1\$" "a program of type $ty cannot write to /dev/ros2"
+done
+[ "$(grep -c 'open /dev/ros2/chatter: Operation not permitted' "$LOG")" -eq 3 ] &&
+  ok "all three were refused with EPERM, the same user as the allowed writer" || fail "the refusals were not all EPERM"
+verdict '^refused-serve stranger: [1-9]' "a second ros2fs of type ros2_stranger_t, run as root, cannot serve /dev/ros2"
+verdict '^refused-serve root-shell: 1$' "root's own ssh shell cannot register /dev/ros2"
 [ "$(grep -cE '^ *[0-9]+ ros2fs_t +ros2fs' "$LOG")" -eq 1 ] && ! grep -qE '^ *[0-9]+ (ros2_stranger_t|user_root_t) +ros2fs' "$LOG" &&
-  echo "-- ok: no second ros2fs was left running" | tee -a "$LOG" ||
-  { echo "-- FAIL: a second ros2fs was running" | tee -a "$LOG"; bad=1; }
+  ok "no second ros2fs was left running" || fail "a second ros2fs was running"
+verdict '^final published: 3$' "at the end, the writer's three messages were published"
+verdict '^final lost: 0$' "at the end, nothing lost"
 verdict '^nothing left running$' "everything stopped"
 [ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | tee -a "$LOG"; exit 1; }
 echo "secpol.sh: passed" | tee -a "$LOG"
