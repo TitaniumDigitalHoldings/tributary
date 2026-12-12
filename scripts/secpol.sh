@@ -157,7 +157,7 @@ verdict '^refusal-stranger exit 1$' "a program of type ros2_stranger_t cannot wr
   { echo "-- FAIL: the refusals were not both EPERM" | tee -a "$LOG"; bad=1; }
 verdict '^ros2fs: (dispatch_create_channel: Operation not permitted|cannot register /dev/ros2)' "a second ros2fs of type ros2_stranger_t, run as root, cannot serve /dev/ros2"
 verdict '^root-register: 1$' "root's own ssh shell cannot register /dev/ros2"
-[ "$(grep -cE '^ *[0-9]+ [a-z_]+ +ros2fs' "$LOG")" -ge 1 ] && ! grep -qE '^ *[0-9]+ (ros2_stranger_t|user_root_t) +ros2fs' "$LOG" &&
+[ "$(grep -cE '^ *[0-9]+ ros2fs_t +ros2fs' "$LOG")" -eq 1 ] && ! grep -qE '^ *[0-9]+ (ros2_stranger_t|user_root_t) +ros2fs' "$LOG" &&
   echo "-- ok: no second ros2fs was left running" | tee -a "$LOG" ||
   { echo "-- FAIL: a second ros2fs was running" | tee -a "$LOG"; bad=1; }
 verdict '^nothing left running$' "everything stopped"
