@@ -1,0 +1,20 @@
+# Static checks for our code (RULEBOOK.md section 6). Checks that fight C
+# idioms used on purpose are turned off here, not silenced line by line:
+#   cert-err33-c: we cast ignored results to void on purpose;
+#   insecureAPI.DeprecatedOrUnsafeBufferHandling: it asks for C11 Annex K
+#   functions (fprintf_s, memcpy_s), which neither QNX nor glibc provide.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  performance-*,
+  portability-*,
+  misc-*,
+  -bugprone-easily-swappable-parameters,
+  -cert-err33-c,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -misc-include-cleaner,
+  -misc-use-anonymous-namespace,
+  -misc-non-private-member-variables-in-classes
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|tests|tools|fuzz)/'

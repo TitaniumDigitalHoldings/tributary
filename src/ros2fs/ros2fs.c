@@ -11,6 +11,11 @@
  * and replies; the network work happens on the publisher thread. A full queue
  * is answered at once with EAGAIN, so a writer never waits on the network.
  */
+/* iofunc.h before dispatch.h: it sets the OCB type that resmgr.h then uses. */
+#include <sys/iofunc.h>
+
+#include <sys/dispatch.h>
+
 #include "msgq.h"
 #include "publisher.h"
 #include "topic_name.h"
@@ -25,9 +30,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-/* iofunc.h first: it sets the OCB type that dispatch.h and resmgr.h use. */
-#include <sys/dispatch.h>
-#include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/stat.h>
 #include <unistd.h>

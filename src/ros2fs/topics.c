@@ -32,7 +32,7 @@ int ros2fs_topics_find_or_add(struct ros2fs_topics *t, const char *name)
     }
     if (index < 0 && t->count < ROS2FS_TOPICS_MAX) {
         /* Valid names are at most ROS2FS_TOPIC_MAX bytes, so this fits. */
-        (void)strcpy(t->names[t->count], name);
+        memcpy(t->names[t->count], name, strlen(name) + 1);
         index = (int)t->count;
         ++t->count;
     }
@@ -48,7 +48,7 @@ bool ros2fs_topics_name(struct ros2fs_topics *t, unsigned index, char *out, size
         return false;
     }
     if (index < t->count && strlen(t->names[index]) < out_size) {
-        (void)strcpy(out, t->names[index]);
+        memcpy(out, t->names[index], strlen(t->names[index]) + 1);
         found = true;
     }
     (void)pthread_mutex_unlock(&t->lock);
