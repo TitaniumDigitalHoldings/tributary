@@ -126,6 +126,7 @@ bash scripts/trace.sh               # the kernel traces
 bash scripts/host-checks.sh         # clang-format, clang-tidy, cppcheck, sanitizers, fuzzing
 bash scripts/package-test.sh        # the qnx-ports ports with QNX's make
 bash scripts/vm.sh stop
+python tools/make_docs.py           # docs/TUTORIAL.pdf and docs/PROJECT-GUIDE.pdf (Chrome headless)
 
 # The security policy, on a second, small image (DECISIONS.md D17):
 VM_KIND=secpol VM_SECPOL=secure bash scripts/vm.sh image

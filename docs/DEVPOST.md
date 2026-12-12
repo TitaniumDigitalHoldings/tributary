@@ -1,23 +1,38 @@
-# Devpost submission text (draft)
+# Devpost submission text
 
-For the owner to paste. The name and the README voice are his call. Fields
-marked TBD are filled when the repository is public and the video is up.
+For the owner to paste. Fields in square brackets are filled when the name is
+chosen (one command, `name.py` in the recording kit) or when the repository
+and the video are public.
 
-- **Project name:** TBD (DECISIONS.md D16: Tributary, Feedthrough or Spurline)
+- **Project name:** [ENTRY NAME] (the owner picks: Tributary, Feedthrough or
+  Spurline; DECISIONS.md D16)
 - **Tagline:** micro-ROS's bridge on QNX 8.0: microcontrollers, and any QNX
   process, on ROS 2.
 - **Category:** Open-Source Contribution & Ports
 - **Upstream projects:**
   - https://github.com/eProsima/Micro-XRCE-DDS-Agent
   - https://github.com/eProsima/Micro-XRCE-DDS-Client
-- **Upstream PR URL:** none opened yet (drafts in `packaging/upstream/`;
-  opening them is the owner's yes)
-- **Repository:** TBD
-- **Video:** TBD
-- **Codelab (Best Codelab/Tutorial field):** TBD/docs/CODELAB.md, "A QNX
-  8.0 resource manager that never makes its clients wait on slow work"
+- **Upstream PR URL fields:** blank until the owner decides (drafts in
+  `packaging/upstream/`; opening them is his yes).
+- **Repository:** [REPO URL]
+- **Video:** [VIDEO URL] (2:53)
+- **Best Codelab/Tutorial field:** [REPO URL]/blob/main/docs/CODELAB.md,
+  "A QNX 8.0 resource manager that never makes its clients wait on slow
+  work". The same tutorial as a PDF: `docs/TUTORIAL.pdf`.
+- **Project guide (PDF):** `docs/PROJECT-GUIDE.pdf`
 - **Built with:** c, c++, qnx, qnx-sdp-8.0, qemu, cmake, micro-ros,
-  micro-xrce-dds, fast-dds, ros2, valgrind, tracelogger
+  micro-xrce-dds, fast-dds, ros2, slm, secpol, valgrind, tracelogger
+
+**Video timestamps** (for the description):
+
+- 0:00 [ENTRY NAME]
+- 0:04 Why a robot needs micro-ROS's bridge
+- 0:20 QNX 8.0, the toolchain, and the Agent's own tests on QNX
+- 0:44 A shell echo into /dev/ros2 becomes a ROS 2 message
+- 1:18 A simulated microcontroller on the serial line
+- 1:36 kill -9 the Agent, then the bridge: both come back
+- 2:12 The evidence: kernel trace, security policy, upstream drafts
+- 2:39 Every claim has a log
 
 ## Inspiration
 
@@ -110,6 +125,7 @@ found no port (the searches are listed in DECISIONS.md D1).
 - Open the upstream pull requests, and offer a `fast-dds` aport so the
   Agent's aport can build.
 - Typed messages in ros2fs, a QNX CAN transport for the Agent, a security
-  policy, and runs on aarch64 hardware.
+  policy reviewed rule by rule rather than generated, and runs on aarch64
+  hardware.
 
 AI disclosure: built with an AI-native process.
