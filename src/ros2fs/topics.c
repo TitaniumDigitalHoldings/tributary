@@ -1,0 +1,56 @@
+#include "topics.h"
+
+#include <string.h>
+
+int ros2fs_topics_init(struct ros2fs_topics *t)
+{
+    memset(t, 0, sizeof(*t));
+    return pthread_mutex_init(&t->lock, NULL);
+}
+
+void ros2fs_topics_destroy(struct ros2fs_topics *t)
+{
+    (void)pthread_mutex_destroy(&t->lock);
+}
+
+int ros2fs_topics_find_or_add(struct ros2fs_topics *t, const char *name)
+{
+    int index = -1;
+    unsigned i;
+
+    if (!ros2fs_topic_name_valid(name)) {
+        return -1;
+    }
+    if (pthread_mutex_lock(&t->lock) != 0) {
+        return -1;
+    }
+    for (i = 0; i < t->count; ++i) {
+        if (strcmp(t->names[i], name) == 0) {
+            index = (int)i;
+            break;
+        }
+    }
+    if (index < 0 && t->count < ROS2FS_TOPICS_MAX) {
+        /* Valid names are at most ROS2FS_TOPIC_MAX bytes, so this fits. */
+        (void)strcpy(t->names[t->count], name);
+        index = (int)t->count;
+        ++t->count;
+    }
+    (void)pthread_mutex_unlock(&t->lock);
+    return index;
+}
+
+bool ros2fs_topics_name(struct ros2fs_topics *t, unsigned index, char *out, size_t out_size)
+{
+    bool found = false;
+
+    if (out == NULL || out_size == 0 || pthread_mutex_lock(&t->lock) != 0) {
+        return false;
+    }
+    if (index < t->count && strlen(t->names[index]) < out_size) {
+        (void)strcpy(out, t->names[index]);
+        found = true;
+    }
+    (void)pthread_mutex_unlock(&t->lock);
+    return found;
+}
