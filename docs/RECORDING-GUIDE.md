@@ -53,6 +53,9 @@ CT): it runs a VM.
 
 - **Wait a beat after a restart:** after `kill-agent`, give the bridge about 3
   seconds before the next `say`, because it reopens its session first.
+- **Wait a beat before a kill:** let Terminal B print the last message before
+  you run `kill-agent` or `kill-ros2fs`. A message still on its way when the
+  Agent dies is counted as lost, by design.
 - **The first write after a restart** appears about a second later: ros2fs
   gives DDS discovery a second before it publishes on a new data writer
   (README, Limitations).
