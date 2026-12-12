@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- The bridge under QNX's System Launch and Monitor (DECISIONS.md D14).
+     SLM starts the two Agents and ros2fs in order and restarts any that
+     dies. A restarted Agent does not restart ros2fs ("stateless"): ros2fs
+     notices the lost session and opens a new one by itself (D10).
+     The Agents run as qnxuser (1000): they read untrusted bytes from the
+     network and the serial line and need no privileges. Their Fast-DDS
+     participants use UDP only (fastdds-udp-only.xml). ROS 2 programs that
+     read their topics should run as the same user (D14). ros2fs starts as
+     root only to register /dev/ros2, then gives root up (-U, D14).
+     Run as: slm -R 10/min /data/xrce/slm-micro-ros.xml -->
+<SLM:system>
+  <SLM:component name="xrce-agent-udp">
+    <SLM:command>/data/xrce/bin/MicroXRCEAgent</SLM:command>
+    <SLM:args>udp4 -p 8888 -v 4</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
+    <SLM:envvar>FASTRTPS_DEFAULT_PROFILES_FILE=/data/xrce/fastdds-udp-only.xml</SLM:envvar>
+    <SLM:stdout iomode="a">/tmp/slm-agent-udp.log</SLM:stdout>
+    <SLM:stderr iomode="a">/tmp/slm-agent-udp.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="xrce-agent-serial">
+    <SLM:command>/data/xrce/bin/MicroXRCEAgent</SLM:command>
+    <SLM:args>serial --dev /dev/ser2 -b 115200 -v 4</SLM:args>
+    <SLM:user>1000:1000</SLM:user>
+    <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
+    <SLM:envvar>FASTRTPS_DEFAULT_PROFILES_FILE=/data/xrce/fastdds-udp-only.xml</SLM:envvar>
+    <SLM:stdout iomode="a">/tmp/slm-agent-serial.log</SLM:stdout>
+    <SLM:stderr iomode="a">/tmp/slm-agent-serial.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="ros2fs">
+    <SLM:command>/data/xrce/bin/ros2fs</SLM:command>
+    <SLM:args>-U 1000:1000 -m 0222</SLM:args>
+    <SLM:envvar>LD_LIBRARY_PATH=/data/xrce/lib</SLM:envvar>
+    <SLM:stderr iomode="a">/tmp/slm-ros2fs.log</SLM:stderr>
+    <SLM:depend state="stateless">xrce-agent-udp</SLM:depend>
+    <SLM:waitfor wait="pathname">/dev/ros2</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+</SLM:system>
