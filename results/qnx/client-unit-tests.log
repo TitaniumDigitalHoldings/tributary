@@ -1,7 +1,7 @@
 # client upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: b92d809
+# commit: 1e2b5df
 # command: scripts/qnx-tests.sh client
-# host time: 2026-12-12 14:10:27 CST
+# host time: 2026-12-12 14:29:53 CST
 # programs: custom_transport_test serial_comm_transport_test CommonReliableStream InputBestEffortStream InputReliableStream ObjectId OutputBestEffortStream OutputReliableStream SeqNum Session SessionInfo StreamId StreamStorage Submessage Utils WriteReadAccess
 # each program runs in its own folder with the data files CMake put next to it
 QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
@@ -11,7 +11,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [----------] Global test environment set-up.
 [----------] 6 tests from CustomComm
 [ RUN      ] CustomComm.SingleWriteReadTest
-[       OK ] CustomComm.SingleWriteReadTest (24 ms)
+[       OK ] CustomComm.SingleWriteReadTest (13 ms)
 [ RUN      ] CustomComm.MultiWriteReadTest
 [       OK ] CustomComm.MultiWriteReadTest (23 ms)
 [ RUN      ] CustomComm.SingleOctetTest
@@ -21,11 +21,11 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [ RUN      ] CustomComm.WorstStuffingTest
 [       OK ] CustomComm.WorstStuffingTest (0 ms)
 [ RUN      ] CustomComm.FatigueTest
-[       OK ] CustomComm.FatigueTest (5396 ms)
-[----------] 6 tests from CustomComm (5446 ms total)
+[       OK ] CustomComm.FatigueTest (5477 ms)
+[----------] 6 tests from CustomComm (5515 ms total)
 
 [----------] Global test environment tear-down
-[==========] 6 tests from 1 test suite ran. (5446 ms total)
+[==========] 6 tests from 1 test suite ran. (5516 ms total)
 [  PASSED  ] 6 tests.
 === PROGRAM PASSED custom_transport_test
 === RUN PROGRAM serial_comm_transport_test
@@ -34,7 +34,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [----------] Global test environment set-up.
 [----------] 8 tests from SerialComm
 [ RUN      ] SerialComm.SingleWriteReadTest
-[       OK ] SerialComm.SingleWriteReadTest (19 ms)
+[       OK ] SerialComm.SingleWriteReadTest (16 ms)
 [ RUN      ] SerialComm.MultiWriteReadTest
 [       OK ] SerialComm.MultiWriteReadTest (11 ms)
 [ RUN      ] SerialComm.SingleOctetTest
@@ -42,7 +42,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [ RUN      ] SerialComm.NoPayloadTest
 [       OK ] SerialComm.NoPayloadTest (0 ms)
 [ RUN      ] SerialComm.WorstStuffingTest
-[       OK ] SerialComm.WorstStuffingTest (0 ms)
+[       OK ] SerialComm.WorstStuffingTest (1 ms)
 [ RUN      ] SerialComm.FatigueTest
 C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/Micro-XRCE-DDS-Client/test/transport/serial_comm/SerialComm.cpp:167: Failure
 Expected equality of these values:
@@ -50,15 +50,15 @@ Expected equality of these values:
     Which is: 8595
   sent_counter
     Which is: 8597
-[  FAILED  ] SerialComm.FatigueTest (1727 ms)
+[  FAILED  ] SerialComm.FatigueTest (1590 ms)
 [ RUN      ] SerialComm.SplitMessageTest
-[       OK ] SerialComm.SplitMessageTest (77 ms)
+[       OK ] SerialComm.SplitMessageTest (82 ms)
 [ RUN      ] SerialComm.NoiseTest
 [       OK ] SerialComm.NoiseTest (11 ms)
-[----------] 8 tests from SerialComm (1850 ms total)
+[----------] 8 tests from SerialComm (1717 ms total)
 
 [----------] Global test environment tear-down
-[==========] 8 tests from 1 test suite ran. (1851 ms total)
+[==========] 8 tests from 1 test suite ran. (1717 ms total)
 [  PASSED  ] 7 tests.
 [  FAILED  ] 1 test, listed below:
 [  FAILED  ] SerialComm.FatigueTest
@@ -347,10 +347,10 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [       OK ] SessionTest.ReadUint64 (0 ms)
 [ RUN      ] SessionTest.WriteUint64
 [       OK ] SessionTest.WriteUint64 (0 ms)
-[----------] 29 tests from SessionTest (30000 ms total)
+[----------] 29 tests from SessionTest (29999 ms total)
 
 [----------] Global test environment tear-down
-[==========] 29 tests from 1 test suite ran. (30000 ms total)
+[==========] 29 tests from 1 test suite ran. (29999 ms total)
 [  PASSED  ] 29 tests.
 === PROGRAM PASSED Session
 === RUN PROGRAM SessionInfo

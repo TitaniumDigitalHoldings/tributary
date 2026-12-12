@@ -1,7 +1,7 @@
 # unit tests and integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: b92d809
+# commit: 1e2b5df
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 14:12:35 CST
+# host time: 2026-12-12 14:32:07 CST
 -- unit tests
 unit exit 0
 [  PASSED  ] 15 tests.
