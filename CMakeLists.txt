@@ -26,6 +26,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
   target_link_libraries(ros2fs PRIVATE ros2fs_core microxrcedds_client)
   install(TARGETS ros2fs RUNTIME DESTINATION bin)
 
+  # Checks a running ros2fs through real open() and write() calls.
+  add_executable(ros2fs_integration tests/ros2fs_integration.c)
+  install(TARGETS ros2fs_integration RUNTIME DESTINATION bin)
+
   # A test tool: reads one ROS 2 topic straight from DDS with Fast-DDS.
   find_package(fastcdr REQUIRED)
   find_package(fastrtps REQUIRED)
