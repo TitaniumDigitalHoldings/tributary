@@ -234,25 +234,24 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 | tinyxml2 (QNX branch) | Lee Thomason, QNX | `qnx_10.0.0` | https://github.com/qnx-ports/tinyxml2 | Zlib | dependency |
 | spdlog | Gabi Melman | v1.9.2 | https://github.com/gabime/spdlog | MIT | the Agent's logger |
 | googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
-| qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | build recipes and toolchain files used as-is from the fetched archive; our three ports' Makefile, common.mk and toolchain files are adapted from its templates (see below) |
+| qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | the dependencies' build recipes and toolchain files, used as-is from the fetched archive by `scripts/deps.sh`, not copied here; its port layout followed, none of its files used in our ports (DECISIONS.md D18) |
 | QNX SDP 8.0 | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | the toolchain (qcc/q++, GCC 12.2, libc++), `mkqnximage` and the QNX OS image it builds, and `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped |
 
 Every archive is fetched at a pinned commit and checked against its sha256
-(`scripts/deps.sha256`). No third-party source is vendored here, with one
-exception: the files under `packaging/build-files/ports/*/` other than our
-patches, READMEs and `project_hooks.cmake` (`Makefile`, `common.mk`, the
-`nto-*` folders and the toolchain files) follow and adapt the templates of
-qnx-ports/build-files,
-which has no license file. They are meant to go back to that repository as
-a pull request.
+(`scripts/deps.sha256`). No third-party source is vendored here. Our three
+ports' build files (`packaging/build-files/ports/*/`: `Makefile`,
+`common.mk`, the `nto-*` folders and `qnx-toolchain.cmake`) were written in
+a clean room from QNX's and CMake's public documentation
+(`packaging/build-files/CLEAN-ROOM-SPEC.md`, DECISIONS.md D18). They follow
+the layout of QNX's ports, so they can go to qnx-ports/build-files as a pull
+request.
 
 ## License
 
 Our code is Apache-2.0 ([LICENSE](LICENSE)); our C, C++, Python, shell,
 CMake and XML files carry an `SPDX-License-Identifier: Apache-2.0` line
 (the APKBUILDs follow aports' own format and do not). The patches to eProsima's
-projects keep their Apache-2.0 license. The port files adapted from
-qnx-ports/build-files (above) carry no license of ours, since their source
-has none.
+projects keep their Apache-2.0 license. The ports' build files are ours
+and carry the same Apache-2.0 line.
 
 AI disclosure: built with an AI-native process.

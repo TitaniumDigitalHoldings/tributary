@@ -11,21 +11,29 @@ pins: Micro-CDR v2.0.1, Client v2.4.3 and Agent v2.4.3. The Agent is built on
 Fast-DDS from this repository's own `qnx_v2.14.4` recipe.
 
 - Same layout as the other ports: `Makefile`, `common.mk`,
-  `nto-x86_64-o`, `nto-aarch64-le`, toolchain file, `project_hooks.cmake`
-  and `README.md`.
+  `nto-x86_64-o`, `nto-aarch64-le`, a toolchain file, `project_hooks.cmake`
+  and `README.md`, called with the same variables (`QNX_PROJECT_ROOT`,
+  `INSTALL_ROOT`, `USE_INSTALL_ROOT`, `JLEVEL`, `CPULIST`,
+  `BUILD_TESTING`).
+- **The build files are our own,** written from QNX's documentation of its
+  recursive makefiles and CMake's documentation for QNX, not from this
+  repository's templates, and offered under Apache-2.0. They differ from
+  the templates; we are glad to adjust them to your conventions.
 - **The upstream patches** live in each port's `patches/` folder, with
   upstream PRs drafted to eProsima. A qnx-ports fork of each project, with a
   `qnx_v2.4.3` branch, would replace that step if you prefer forks.
-- **Two deliberate differences from the template:**
-  - The toolchain file appends `.exe` on a Windows host, so the port also
-    builds from a Windows-hosted SDP (tested).
-  - Headers and CMake package files install under the same prefix as the
-    libraries. These projects export CMake packages with paths relative to
-    that prefix.
+- **Two things these ports need:**
+  - The toolchain file finds the SDP's tools on a Windows host too, so the
+    ports also build from a Windows-hosted SDP (tested).
+  - Each project installs with its install folder as CMake's prefix, so the
+    CMake package it exports names the folders its files are in, and the
+    next port finds it there.
 
 ## Testing
 
-- **Builds:** built with the SDP's own `make` for x86_64, including the tests.
+- **Builds:** built with the SDP's own `make` for x86_64 from a
+  Windows-hosted SDP 8.0, including the tests. Not yet built from a
+  Linux-hosted SDP.
 - **On QNX 8.0 in QEMU, the port-built tests:**
   - Agent: 10 of 10 test programs pass.
   - Client: 15 of 16 pass; the fatigue test is discussed in its README.

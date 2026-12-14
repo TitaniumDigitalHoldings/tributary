@@ -300,16 +300,17 @@ Trade-off: two copies through the network stack on the same machine.
 Both of QNX's formats, so QNX can take whichever it prefers:
 
 - **qnx-ports/build-files ports** (`packaging/build-files/ports/`): Micro-CDR,
-  the Client and the Agent, in the same layout and recipe as QNX's ports.
+  the Client and the Agent, in the same layout as QNX's ports, with build
+  files written in a clean room (D18).
   - Built with the SDP's own recursive `make` (`scripts/package-test.sh`).
   - The packaged Agent (shared `libmicroxrcedds_agent`) carried a topic end
     to end on QNX.
   - The upstream patches sit in each port's `patches/` folder and are the
     only copy our own build uses, so the port and this repository cannot
     drift apart.
-  - Two changes from QNX's template, both explained in the ports: the
-    toolchain file also works on a Windows-hosted SDP, and each project
-    installs under one prefix so its exported CMake package stays valid.
+  - The toolchain file works on a Windows-hosted SDP too, and each project
+    installs with its install folder as CMake's prefix, so its exported
+    CMake package stays valid (the port READMEs say how).
 - **aports** (`packaging/aports/extra/`): APKBUILDs for QNX Developer Desktop.
   - Not built: abuild runs on QNX Developer Desktop, which we do not have.
   - `scripts/check-aports.sh` checks what can be checked here: checksums,
@@ -574,49 +575,53 @@ generated again when a program starts doing something new. The second
 image has a 128 MB data partition and no Valgrind or sanitizers, about
 0.25 GB on disk, because the C: drive has a free-space floor.
 
-## D18. A clean-room version of the port build files (planned, not built)
+## D18. Clean-room port build files (the owner's yes, December 14, 2026)
 
 **Why.** Our three ports' `Makefile`, `common.mk`, `nto-*` folders and
-toolchain files follow and adapt the templates of qnx-ports/build-files,
-which has no license file (README, Provenance). If the owner prefers not to
-publish files derived from unlicensed ones, they can be replaced by files
-written in a clean room. Nothing is built until he says so.
+toolchain files used to follow and adapt the templates of
+qnx-ports/build-files, which has no license file. The owner chose not to
+publish files derived from unlicensed ones, so they were replaced by files
+written in a clean room.
 
-**What changes.**
+**What changed.**
 
-- Replaced: for each of Micro-CDR, the Client and the Agent, the top
+- Replaced, for each of Micro-CDR, the Client and the Agent: the top
   `Makefile`, `common.mk`, the `nto-x86_64-o` and `nto-aarch64-le`
-  makefiles, and the CMake toolchain file.
-- Kept: our patches, `project_hooks.cmake` (ours), the port READMEs, the
-  APKBUILDs, and every script. `scripts/deps.sh` keeps using QNX's recipes
-  for the dependencies as fetched archives, which are not in this
-  repository.
+  makefiles, and the CMake toolchain file (now `qnx-toolchain.cmake`).
+  They carry our Apache-2.0 line.
+- Kept: our patches, `project_hooks.cmake` (ours, D4), the APKBUILDs and
+  every script. The port READMEs were rewritten in our own words for the new
+  files. `scripts/deps.sh` still builds the dependencies with QNX's recipes
+  from the fetched build-files archive, which is not in this repository.
+- `scripts/package-test.sh` calls the ports exactly as before; only its
+  filter of one q++ warning changed.
 
-**How, so it is as clean a room as we can make it.**
+**How.**
 
-1. Room C writes a specification in plain words: the targets (`all`,
-   `install`, `clean`), the CPU folders, the CMake options each project
-   needs (the ones `scripts/xrce.sh` passes), where files install, and how
-   QNX's `make` must be able to run it. It copies no text from
-   build-files or from our current files.
-2. Room C saves the public documents the writer may use as files: QNX's
-   "Conventions for Recursive Makefiles and Directories" (SDP 8.0
-   Programmer's Guide) and its sub-pages, CMake's "Cross Compiling for QNX"
-   (cmake-toolchains(7)), eProsima's "Installation" page
-   (micro-xrce-dds.docs.eprosima.com) and each project's own list of CMake
-   options.
-3. A fresh agent writes the new files in an empty folder that holds only
-   the specification and those documents. It has no network access, no
-   access to this repository or its history, and no copy of build-files.
-4. Room C checks the result with the existing checks:
-   `scripts/package-test.sh` (QNX's `make` builds the three ports, and the
-   packaged Agent carries a message on QNX) and `scripts/qnx-tests.sh
-   port-agent` and `port-client` (the port-built tests on QNX). When a check
-   fails, the writer gets only the failing check's own output (compiler and
-   `make` messages), never excerpts of build-files or of our old files.
-5. The README's provenance row for build-files changes to "conventions
-   followed, no files used", and the build-files pull request draft is
-   rewritten to match.
+1. Room C wrote the specification, `packaging/build-files/CLEAN-ROOM-SPEC.md`,
+   from its own needs: the variables `scripts/package-test.sh` passes, the
+   CMake options `scripts/xrce.sh` uses, where the files must install, and
+   where `scripts/qnx-tests.sh` takes the tests from. It was written in a
+   fresh session that did not open the old port files.
+2. Room C saved, as text, QNX's "Conventions for Recursive Makefiles and
+   Directories" (SDP 8.0 Programmer's Guide) and its sub-pages, CMake's
+   cmake-toolchains(7), and each project's list of CMake options.
+3. A fresh agent wrote the files in an empty folder holding only the
+   specification, those documents and a script that runs the SDP's `make`
+   the way `scripts/package-test.sh` does. It was told to read nothing else
+   but the SDP's own make include files and CMake's own modules, to use no
+   network, and to stay out of this repository and every copy of
+   build-files. These were instructions; nothing enforced them.
+4. Its first files built Micro-CDR. The Client and the Agent failed only on
+   object paths longer than Windows allows, because its folder was deep; in
+   this repository's shallower folder they built unchanged. Nothing was
+   sent back to it.
+5. The checks: `scripts/package-test.sh` (QNX's `make` builds the three
+   ports, the same files install as before, and the packaged Agent carries
+   a message on QNX), and `scripts/qnx-tests.sh port-agent` and
+   `port-client` (Agent 10 of 10 programs, Client 15 of 16 with the known
+   failure of D7). Logs: `results/host/package-test.log`,
+   `results/qnx/port-*-unit-tests.log`.
 
 **What it cannot promise.**
 
@@ -624,19 +629,17 @@ written in a clean room. Nothing is built until he says so.
   data; a fresh session's context does not change that. A person who has
   not read build-files, writing from the same specification, is the
   stronger clean room.
+- The variable names a caller passes (`QNX_PROJECT_ROOT`, `INSTALL_ROOT`,
+  `JLEVEL`, `BUILD_TESTING`, `FLAGS`, `EXTRA_CMAKE_ARGS`) are kept so the
+  ports are called as QNX's are; they are an interface, not text.
 - The derived files stay in this repository's git history. Publishing
   without them means publishing a new history; that is the owner's call.
-- `project_hooks.cmake` is ours (written for the Windows-hosted SDP's
-  include folder, D4) and stays.
+- Only the x86_64 folder is tested; the writer's own trial built Micro-CDR
+  for aarch64, and nothing more was run there.
 
-**How long.** About three hours: the specification about half an hour, the
-clean-room files one to two hours, the checks and docs about an hour. It
-does not touch the port, the tests or ros2fs.
-
-**Risk.** QNX's `make` layout is a convention that the clean-room files
-must still follow, or `scripts/package-test.sh` fails; that check is the
-gate. The qnx-ports pull request would then offer files QNX did not write,
-which its maintainers may want to adjust to their templates anyway.
+**Trade-off.** The qnx-ports pull request would offer files QNX did not
+write and that differ from its templates, which its maintainers may want to
+adjust.
 
 ## D19. No user's name or folders in anything published (the owner's call, December 14, 2026)
 

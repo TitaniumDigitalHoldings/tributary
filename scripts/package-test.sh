@@ -28,9 +28,11 @@ port() {
     export MAKEFLAGS="-I$QNX_TARGET/usr/include"
     export PATH="$SDP_BIN:$PATH"
     cd "$ROOT/packaging/build-files/ports/$name"
+    # CMake's QCC support compiles C++ with q++ -lang-c++, and q++ warns
+    # once per file that the option is deprecated; those lines are left out.
     make.exe QNX_PROJECT_ROOT="$(cygpath -am "$OUT/src/$name")" INSTALL_ROOT="$STAGING" \
       USE_INSTALL_ROOT=1 JLEVEL="$JOBS" CPULIST=x86_64 "$@" clean install 2>&1 |
-      grep -vE "warning: (overriding|ignoring old) recipe|lang-c\+\+ is deprecated"
+      grep -v "lang-c++ is deprecated"
   )
 }
 
