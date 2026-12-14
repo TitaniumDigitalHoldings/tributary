@@ -15,7 +15,7 @@ list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
   end, with the guide's pauses, in `scripts/demo-check.sh`; its last run is
   `results/qnx/demo.log`.
 - **The ROS 2 side** is ROS 2 Jazzy's standard `ros2 topic echo` and
-  `ros2 topic list`, from the official packages, reading the QNX VM over
+  `ros2 topic info`, from the official packages, reading the QNX VM over
   its virtual network (DECISIONS.md D12). The fallback, if ROS 2 misbehaves
   on the day, is `bash scripts/demo.sh reader` in Terminal B (a Fast-DDS
   reader on QNX); the same run checks it.
@@ -27,7 +27,7 @@ list and the final cut agree. How to record it: `docs/RECORDING-GUIDE.md`.
 | 0:00 to 0:04 | Intro card | Tributary; "micro-ROS's bridge, ported to QNX, with a plain write() into ROS 2"; "Built on QNX OS 8.0" | (none) |
 | 0:04 to 0:20 | S1 | Editor: the README's first screen | N1, N2 |
 | 0:20 to 0:44 | S2 | Terminal A: `bash scripts/demo.sh qnx` (QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program), on screen until about 0:36. Then the editor: `results/qnx/agent-unit-tests.log`, its last line "10 programs passed, 0 failed" | N3, N4 |
-| 0:44 to 1:18 | S3 | Terminal A: `bash scripts/demo.sh who`. Terminal B: `ros2 topic echo /chatter std_msgs/msg/String` (stays open). Terminal A: `bash scripts/demo.sh say hello from QNX`; Terminal B prints `data: hello from QNX`. Then Terminal C: `ros2 topic list -t` (shows `/chatter [std_msgs/msg/String]`), then `ros2 topic echo /mcu/temperature std_msgs/msg/Float32` (stays open) | N5, N6, N7 |
+| 0:44 to 1:18 | S3 | Terminal A: `bash scripts/demo.sh who`. Terminal B: `ros2 topic echo /chatter std_msgs/msg/String` (stays open). Terminal A: `bash scripts/demo.sh say hello from QNX`; Terminal B prints `data: hello from QNX`. Then Terminal C: `ros2 topic info /chatter` (the type, and one publisher: the bridge), then `ros2 topic echo /mcu/temperature std_msgs/msg/Float32` (stays open) | N5, N6, N7 |
 | 1:18 to 1:36 | S4 | Terminal A: `bash scripts/demo.sh mcu`; Terminal C prints `data: 41.0`, `data: 41.1499...` and on, 50 readings | N8 |
 | 1:36 to 2:12 | S5 | Terminal A: `bash scripts/demo.sh kill-agent` (old and new process ID), `bash scripts/demo.sh say after the Agent restart` (B prints it), `bash scripts/demo.sh kill-ros2fs`, `bash scripts/demo.sh say after the ros2fs restart` (B prints it) | N9, N10, N11 |
 | 2:12 to 2:39 | S6 | Editor: `results/qnx/trace/summary.log` (ros2fs thread 1, loaded run) until about 2:23, then `results/qnx/secpol.log` (the `-- ok:` lines for the refusals) until about 2:33, then `packaging/upstream/README.md` | N12, N13, N14 |

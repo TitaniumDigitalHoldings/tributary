@@ -104,9 +104,10 @@ found no port (the searches are listed in DECISIONS.md D1).
   the Agent's serial transport (on QEMU's emulated UART, `/dev/ser2`), and a
   killed and restarted Agent.
 - **Read by ROS 2's own tools:** `ros2 topic echo` from ROS 2 Jazzy's
-  official packages, on the host, prints every message and all 50
-  microcontroller readings that cross the bridge on QNX, also after both
-  `kill -9` restarts, and `ros2 topic list` shows the QNX topic.
+  official packages, on the host, prints all 50 microcontroller readings
+  that cross the bridge on QNX, and every `/chatter` message, including the
+  ones sent after each `kill -9` restart. `ros2 topic info` counts the
+  bridge as the topic's publisher.
 - **Kernel traces back the design.** With the Agent dead and every CPU busy,
   the thread that answers writes only received, ran and was ready, at the
   writer's priority.

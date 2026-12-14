@@ -31,7 +31,8 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
     steps.
   - Terminals B and C (right half, B above C): WSL with ROS 2. Open each
     with `wt.exe wsl.exe -d Ubuntu-24.04 --cd '~'`, then type
-    `source /opt/ros/jazzy/setup.bash`.
+    `source /opt/ros/jazzy/setup.bash`; in one of them, also
+    `ros2 daemon start`, so ROS 2 has found the VM before the shots.
   - In all three, before recording:
     `PS1='$ '; printf '\033]0;Terminal A\007'; clear` (B and C for the
     others). The prompt becomes a plain `$ ` and the title bar a name, so no
@@ -52,7 +53,7 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
 | 0:44 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
 | 0:50 | B | `ros2 topic echo /chatter std_msgs/msg/String` | nothing yet; stays open | keep open |
 | 0:55 | A | `bash scripts/demo.sh say hello from QNX` | B: `data: hello from QNX` | 2 s |
-| 1:02 | C | `ros2 topic list -t` | `/chatter [std_msgs/msg/String]` among the topics | 3 s |
+| 1:02 | C | `ros2 topic info /chatter` | `Type: std_msgs/msg/String`, `Publisher count: 1` (the bridge), `Subscription count: 1` (Terminal B) | 3 s |
 | 1:08 | C | `ros2 topic echo /mcu/temperature std_msgs/msg/Float32` | nothing yet; stays open | keep open |
 | 1:18 | A | `bash scripts/demo.sh mcu` | A: 50 readings; C: `data: 41.0` and on | 7 s |
 | 1:36 | A | `bash scripts/demo.sh kill-agent` | `kill -9 <pid>`, then "SLM restarted it: <new pid>" | 4 s |

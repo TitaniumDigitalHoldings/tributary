@@ -8,7 +8,7 @@
 #   Terminal B  ros2 topic echo /chatter std_msgs/msg/String: the three lines
 #               (before the failures, after the Agent restart, after the
 #               ros2fs restart);
-#   Terminal C  ros2 topic list -t (the QNX topic is in the ROS 2 graph), then
+#   Terminal C  ros2 topic info /chatter (one publisher: the bridge on QNX), then
 #               ros2 topic echo /mcu/temperature std_msgs/msg/Float32: every
 #               one of the microcontroller's 50 readings.
 # The fallback reader on QNX (demo.sh reader, tools/dds_echo.cpp) runs at the
@@ -44,6 +44,10 @@ trap cleanup EXIT
   echo "== qnx"; demo qnx
   echo "== setup"; demo setup
   echo "== who"; demo who
+  # The ROS 2 daemon keeps the graph; started now, as the recording guide
+  # starts it before the shots, it has discovered the VM by the time
+  # Terminal C asks.
+  echo "== ros2 daemon start"; demo ros2 daemon start
   echo "== Terminal B: ros2 topic echo /chatter std_msgs/msg/String (in the background)"
   # Each reader's stdout and stderr go to separate files: sharing one file
   # from Git Bash let a late stderr line overwrite part of a reading once.
@@ -54,9 +58,11 @@ trap cleanup EXIT
   fallback=$!
   sleep 6 # ros2 topic echo starts and discovers the VM
   echo "== say hello from QNX"; demo say hello from QNX; sleep 3
-  echo "== Terminal C: ros2 topic list -t"
-  echo "(the fallback reader on QNX subscribes to /mcu/temperature, so it is listed here; in the video it is not yet)"
-  demo ros2 topic list -t
+  # Terminal B's echo and the fallback reader subscribe to /chatter; the one
+  # publisher is ros2fs's data writer, created through the Agent on QNX.
+  echo "== Terminal C: ros2 topic info /chatter"
+  demo ros2 topic info /chatter >"$OUT/demo-topic-info.out" || true
+  cat "$OUT/demo-topic-info.out"
   echo "== Terminal C: ros2 topic echo /mcu/temperature std_msgs/msg/Float32 (in the background)"
   ROS2_TIMEOUT=120 bash "$ROOT/scripts/demo.sh" ros2 topic echo /mcu/temperature std_msgs/msg/Float32 >"$C" 2>"$C.err" &
   reader_c=$!
@@ -75,7 +81,7 @@ trap cleanup EXIT
   echo "== stop"; demo stop
   echo "== Ctrl+C in Terminals B and C"; stop_ros2_readers
   wait "$reader_b" "$reader_c" "$fallback" 2>/dev/null || true
-  demo ros2 daemon stop
+  demo ros2 daemon stop || true
   echo "== what Terminal B printed (ros2 topic echo /chatter)"
   cat "$B"
   echo "== what Terminal C printed (ros2 topic echo /mcu/temperature)"
@@ -101,7 +107,11 @@ for line in "hello from QNX" "after the Agent restart" "after the ros2fs restart
   if grep -qx "data: $line" "$B"; then verdict ok "ros2 topic echo printed data: $line"; else verdict fail "ros2 topic echo did not print data: $line"; fi
   if grep -qx "/chatter: $line" "$FALLBACK"; then verdict ok "the fallback reader printed /chatter: $line"; else verdict fail "the fallback reader did not print /chatter: $line"; fi
 done
-if grep -qE '^/chatter \[std_msgs/msg/String\]' "$LOG"; then verdict ok "ros2 topic list -t shows /chatter [std_msgs/msg/String]"; else verdict fail "ros2 topic list -t did not show /chatter"; fi
+if grep -qx 'Type: std_msgs/msg/String' "$OUT/demo-topic-info.out" && grep -qx 'Publisher count: 1' "$OUT/demo-topic-info.out"; then
+  verdict ok "ros2 topic info /chatter shows std_msgs/msg/String and one publisher, the bridge"
+else
+  verdict fail "ros2 topic info /chatter did not show the type and one publisher"
+fi
 # What the video shows in Terminal A: QNX's version and the toolchain, the
 # users, and a new process ID after each kill -9.
 if grep -qE '^QNX qnxvm-c 8\.0\.0 ' "$LOG" && grep -qE '^Built on this PC with: 12\.2\.0,gcc_ntox86_64' "$LOG"; then

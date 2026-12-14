@@ -46,7 +46,7 @@ main image. The security policy runs on a second image and has its own log
 | The Agent's own tests pass on QNX: 10 of 10 programs, 107 tests, both as our static build and as the port builds them | QNX SDP 8.0 toolchain (qcc/q++, GCC 12.2, libc++); QNX's own Fast-DDS recipe | `scripts/deps.sh`, `scripts/xrce.sh`, `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/` | `results/qnx/agent-unit-tests.log`, `results/qnx/port-agent-unit-tests.log` |
 | The Client's own tests: 15 of 16 programs, 144 of 145 tests (one failure, analysed in DECISIONS.md D7, root cause not proven; the upstream tests not run on QNX, and why, are listed there too) | POSIX FIFOs, termios, BSD sockets on QNX | `packaging/build-files/ports/Micro-XRCE-DDS-Client/patches/` | `results/qnx/client-unit-tests.log`, `results/qnx/fifo-probe.log` |
 | `echo` into `/dev/ros2/chatter` reaches the ROS 2 topic `/chatter` | Resource manager (`resmgr_attach`, `iofunc`), message passing | `src/ros2fs/ros2fs.c`, `src/ros2fs/publisher.c` | `results/qnx/e2e.log` |
-| ROS 2's own tools read it from another machine: `ros2 topic list -t` shows `/chatter`, and `ros2 topic echo` (ROS 2 Jazzy's official packages, in WSL) prints all three `/chatter` messages and all 50 microcontroller readings, across both `kill -9` restarts (the video's demo; the host is not QNX) | Fast-DDS on QNX, DDS discovery over the VM's network | `scripts/demo.sh` (`ros2`), `scripts/demo-check.sh` | `results/qnx/demo.log` |
+| ROS 2's own tools read it from another machine (ROS 2 Jazzy's official packages, in WSL; the host is not QNX): `ros2 topic info /chatter` counts one publisher, the bridge; `ros2 topic echo` prints all 50 microcontroller readings and all three `/chatter` messages, including the ones sent after each `kill -9` restart (the video's demo) | Fast-DDS on QNX, DDS discovery over the VM's network | `scripts/demo.sh` (`ros2`), `scripts/demo-check.sh` | `results/qnx/demo.log` |
 | A simulated microcontroller on the VM's UART publishes through the Agent's serial transport | `devc-ser8250` (`/dev/ser2`), QNX termios | `tools/mcu_sim.c`, Agent patches 0002 and 0004 | `results/qnx/e2e.log` |
 | A writer never waits on the network: in both recorded traces the thread that answers writes only received, ran and was ready, at the writer's priority (by design it may also wait briefly for the queue's mutex) | Message passing with priority inheritance; tracelogger | `src/ros2fs/msgq.c`, `scripts/trace.sh`, `tools/trace_summary.py` | `results/qnx/trace/summary.log`, raw `results/qnx/trace/*.kev.gz` |
 | With the Agent down, writes queue, then get `EAGAIN` at once when the queue is full; a user without write access gets `EACCES` and uses up no topic slot | Resource manager errno replies, `iofunc_check_access` | `tests/ros2fs_integration.c` | `results/qnx/integration.log` |
@@ -207,7 +207,7 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
     pause is one second in all, not one per topic.
   - On a slow network one second may not be enough.
 - **The ROS 2 side.** The video's demo is read with ROS 2's own
-  `ros2 topic echo` and `ros2 topic list` (ROS 2 Jazzy in WSL, over the VM's
+  `ros2 topic echo` and `ros2 topic info` (ROS 2 Jazzy in WSL, over the VM's
   virtual network); that machine is not QNX. The other checks read on QNX
   with `tools/dds_echo.cpp`, a Fast-DDS reader of the exact ROS 2 topic name
   and type, because QNX's own ros2-jazzy package is not publicly
@@ -245,7 +245,7 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 | spdlog | Gabi Melman | v1.9.2 | https://github.com/gabime/spdlog | MIT | the Agent's logger |
 | googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
 | qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | the dependencies' build recipes and toolchain files, used as-is from the fetched archive by `scripts/deps.sh`, not copied here; its port layout followed, none of its files used in our ports (DECISIONS.md D18) |
-| ROS 2 Jazzy (`ros-jazzy-ros-base`) | Open Robotics and the ROS 2 contributors | Jazzy, from the official apt packages (versions in `results/qnx/demo.log`) | https://docs.ros.org/en/jazzy/ | Apache-2.0 and BSD-3-Clause, per package | `ros2 topic echo` and `ros2 topic list` in WSL, reading the video's demo; not shipped |
+| ROS 2 Jazzy (`ros-jazzy-ros-base`) | Open Robotics and the ROS 2 contributors | Jazzy, from the official apt packages (versions in `results/qnx/demo.log`) | https://docs.ros.org/en/jazzy/ | Apache-2.0 and BSD-3-Clause, per package | `ros2 topic echo` and `ros2 topic info` in WSL, reading the video's demo; not shipped |
 | QNX SDP 8.0 | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | the toolchain (qcc/q++, GCC 12.2, libc++), `mkqnximage` and the QNX OS image it builds, and `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped |
 
 Every archive is fetched at a pinned commit and checked against its sha256

@@ -295,7 +295,7 @@ Trade-off: two copies through the network stack on the same machine.
   writer, as ros2fs does (D10).
 - **ROS 2 readers (the owner's yes, December 14, 2026):**
   - **In the video and `scripts/demo-check.sh`:** ROS 2's own tools,
-    `ros2 topic echo` and `ros2 topic list`, from ROS 2 Jazzy's official
+    `ros2 topic echo` and `ros2 topic info`, from ROS 2 Jazzy's official
     packages (`ros-jazzy-ros-base`, apt) in WSL, reading the VM over its
     virtual network with ROS 2's default middleware (Fast-DDS). The log
     records the package versions. It shows a standard ROS 2 system receiving
