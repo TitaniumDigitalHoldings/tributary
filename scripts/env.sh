@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Sourced by the other scripts. Sets up the QNX SDP 8.0 toolchain and the
 # room's own CMake and Ninja (a Python venv in build/tools) for Git Bash on
-# Windows, where the SDP is installed. QNX_SDP points at the SDP's folder.
+# Windows, where the SDP is installed. QNX_SDP points at the SDP's folder;
+# by default qnx800 in the user's home folder, where QNX's installer puts it.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-QNX_SDP="${QNX_SDP:-C:/Users/user/qnx800}"
+QNX_SDP="${QNX_SDP:-$HOME/qnx800}"
 QNX_HOST="$(cygpath -am "$QNX_SDP/host/win64/x86_64")"
 QNX_TARGET="$(cygpath -am "$QNX_SDP/target/qnx")"
 QNX_CONFIGURATION_EXCLUSIVE="$(cygpath -am "$HOME/.qnx")"

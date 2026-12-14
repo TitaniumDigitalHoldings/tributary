@@ -15,8 +15,12 @@ set -uo pipefail
 
 if [ "$(uname -s)" != "Linux" ]; then
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  wsl_path="/mnt/c$(cygpath -au "$here/host-checks.sh" | sed 's#^/c##')"
-  MSYS_NO_PATHCONV=1 exec wsl.exe -d Ubuntu-24.04 -- env FUZZ_SECONDS="${FUZZ_SECONDS:-60}" bash "$wsl_path"
+  source "$here/env.sh"
+  # Git Bash writes C:\x as /c/x; WSL sees it as /mnt/c/x.
+  wsl_path="/mnt$(cygpath -au "$here/host-checks.sh")"
+  sdp_wsl="/mnt$(cygpath -au "$QNX_SDP")"
+  MSYS_NO_PATHCONV=1 exec wsl.exe -d Ubuntu-24.04 -- env FUZZ_SECONDS="${FUZZ_SECONDS:-60}" \
+    QNX_SDP_WSL="${QNX_SDP_WSL:-$sdp_wsl}" bash "$wsl_path"
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,8 +29,9 @@ source "$ROOT/scripts/stamp.sh"
 # in the repository.
 WORK="${HOST_CHECKS_WORK:-$HOME/micro-ros-bridge-checks}"
 # The SDP's headers, for clang-tidy on the QNX-only files. QNX_SDP_WSL is the
-# SDP folder as WSL sees it.
-SDP_INC="${QNX_SDP_WSL:-/mnt/c/Users/user/qnx800}/target/qnx/usr/include"
+# SDP folder as WSL sees it; started from Git Bash, this script sets it from
+# scripts/env.sh's QNX_SDP.
+SDP_INC="${QNX_SDP_WSL:?set QNX_SDP_WSL to the QNX SDP folder as WSL sees it, for example /mnt/c/qnx800}/target/qnx/usr/include"
 LOG="$ROOT/results/host/checks.log"
 FUZZ_SECONDS="${FUZZ_SECONDS:-60}"
 mkdir -p "$ROOT/results/host" "$WORK"
