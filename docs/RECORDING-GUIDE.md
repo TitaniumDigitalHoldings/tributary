@@ -32,8 +32,10 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
   - Terminals B and C (right half, B above C): WSL with ROS 2. Open each
     with `wt.exe wsl.exe -d Ubuntu-24.04 --cd '~'`, then type
     `source /opt/ros/jazzy/setup.bash`.
-  - In all three, type `PS1='$ '` and `clear` before recording, so no user
-    or folder name shows in a prompt.
+  - In all three, before recording:
+    `PS1='$ '; printf '\033]0;Terminal A\007'; clear` (B and C for the
+    others). The prompt becomes a plain `$ ` and the title bar a name, so no
+    user or folder name shows in either.
 - **Close everything else.** No browser tabs or logos on screen.
 - **For the editor shots (0:04, 0:36, 2:12 to 2:39),** open the README,
   `results/qnx/agent-unit-tests.log`, `results/qnx/trace/summary.log`,
