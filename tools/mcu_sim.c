@@ -28,6 +28,11 @@
 #define STREAM_HISTORY 4
 #define BUFFER_SIZE (UXR_CONFIG_SERIAL_TRANSPORT_MTU * STREAM_HISTORY)
 #define PERIOD_MS 100
+/* A ROS 2 reader misses what a new data writer sends before discovery has
+ * matched the two (volatile QoS), so the board waits this long after the
+ * Agent confirms its writer before the first reading, like ros2fs's
+ * discovery grace (DECISIONS.md D10, D12). */
+#define DISCOVERY_GRACE_MS 1000
 
 static int connect_line(const char *host, const char *port)
 {
@@ -107,6 +112,8 @@ int main(int argc, char **argv)
                       status[1], status[2], status[3]);
         return EXIT_FAILURE;
     }
+    /* Keeps the session running (heartbeats, acknowledgements) while it waits. */
+    (void)uxr_run_session_time(&session, DISCOVERY_GRACE_MS);
     (void)printf("mcu_sim: publishing /mcu/temperature over the serial line\n");
     while (count == 0 || sent < count) {
         float celsius = (float)(41.0 + 3.0 * sin((double)sent / 20.0));
