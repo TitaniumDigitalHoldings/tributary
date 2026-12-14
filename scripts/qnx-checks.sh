@@ -116,11 +116,11 @@ check_integration() {
     header "unit tests and integration test (release build)"
     t "cd $D/release; export LD_LIBRARY_PATH=$D/lib; echo '-- unit tests'; ./ros2fs_unit_tests > /tmp/chk-unit.log 2>&1; echo \"unit exit \$?\"; grep -E '^\[  (PASSED|FAILED)' /tmp/chk-unit.log"
     scenario release ""
-  } 2>&1 | tee "$RESULTS/integration.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|unit exit)'
+  } 2>&1 | logtee "$RESULTS/integration.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|unit exit)'
   {
     unit_passed "$RESULTS/integration.log" unit "unit tests"
     integration_passed "$RESULTS/integration.log"
-  } | tee -a "$RESULTS/integration.log"
+  } | logtee -a "$RESULTS/integration.log"
 }
 
 check_ubsan() {
@@ -130,12 +130,12 @@ check_ubsan() {
     t "cd $D/ubsan; export LD_LIBRARY_PATH=$D/lib; echo '-- unit tests'; ./ros2fs_unit_tests > /tmp/chk-ubsan-unit.log 2>&1; echo \"unit exit \$?\"; grep -E '^\[  (PASSED|FAILED)' /tmp/chk-ubsan-unit.log"
     scenario ubsan ""
     echo "-- UBSan reports found in the output above: $(t "grep -c 'runtime error' /tmp/chk-ros2fs.log /tmp/chk-ubsan-unit.log | grep -v ':0' | wc -l")"
-  } 2>&1 | tee "$RESULTS/ubsan.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|-- UBSan|\[  PASSED)'
+  } 2>&1 | logtee "$RESULTS/ubsan.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|-- UBSan|\[  PASSED)'
   {
     unit_passed "$RESULTS/ubsan.log" unit "unit tests under UBSan"
     require "$RESULTS/ubsan.log" '^-- UBSan reports found in the output above: 0$' "no UBSan report"
     integration_passed "$RESULTS/ubsan.log"
-  } | tee -a "$RESULTS/ubsan.log"
+  } | logtee -a "$RESULTS/ubsan.log"
 }
 
 VG="valgrind -s --leak-check=full --track-origins=yes --num-callers=30 --error-exitcode=99 --extra-debuginfo-path=/data/valgrind --allow-mismatched-debuginfo=yes"
@@ -153,7 +153,7 @@ check_valgrind() {
 $VG ./ros2fs_unit_tests > /tmp/chk-vg-unit.log 2>&1; echo \"unit exit \$?\"
 grep -E '^\[  (PASSED|FAILED)|ERROR SUMMARY|definitely lost|indirectly lost|no leaks are possible' /tmp/chk-vg-unit.log"
     scenario release "$VG_ROS2FS"
-  } 2>&1 | tee "$RESULTS/valgrind.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit)|ERROR SUMMARY|definitely lost'
+  } 2>&1 | logtee "$RESULTS/valgrind.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit)|ERROR SUMMARY|definitely lost'
   {
     # Two runs (unit tests, ros2fs), each with its own process ID; with -s
     # Valgrind prints each run's summary twice.
@@ -179,7 +179,7 @@ grep -E '^\[  (PASSED|FAILED)|ERROR SUMMARY|definitely lost|indirectly lost|no l
     fi
     unit_passed "$RESULTS/valgrind.log" unit "unit tests under Valgrind"
     integration_passed "$RESULTS/valgrind.log"
-  } | tee -a "$RESULTS/valgrind.log"
+  } | logtee -a "$RESULTS/valgrind.log"
 }
 
 # The evidence for DECISIONS.md D15's upstream bug: ros2fs linked against a
@@ -191,7 +191,7 @@ check_valgrind_unpatched() {
   {
     header "Valgrind memcheck, ros2fs linked against a Client built WITHOUT patch 0004"
     scenario without-0004 "$VG_ROS2FS"
-  } 2>&1 | tee "$log" | grep -E '^(up:|down:|noperm:)|ERROR SUMMARY'
+  } 2>&1 | logtee "$log" | grep -E '^(up:|down:|noperm:)|ERROR SUMMARY'
   {
     require "$log" 'ERROR SUMMARY: [1-9]' "without patch 0004, Valgrind reports errors"
     require "$log" 'points to uninitialised byte' "they are uninitialised bytes passed to a system call"
@@ -204,7 +204,7 @@ check_valgrind_unpatched() {
       echo "-- FAIL: no report whose origin is uxr_buffer_create_participant_bin"
       failed=1
     fi
-  } | tee -a "$log"
+  } | logtee -a "$log"
 }
 
 check_asan() {
@@ -219,11 +219,11 @@ on -ad ./ros2fs_unit_tests --gtest_filter=-Msgq.HandsOverBetweenThreads > /tmp/c
     scenario asan "on -ad" "on -ad"
     echo "-- ASan error reports (ERROR: AddressSanitizer) from ros2fs: $(t "grep -c 'ERROR: AddressSanitizer' /tmp/chk-ros2fs.log || true")"
     echo "-- ASan stops (nested bug) from ros2fs: $(t "grep -c 'nested bug' /tmp/chk-ros2fs.log || true")"
-  } 2>&1 | tee "$RESULTS/asan.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|-- ASan|\[  PASSED)|AddressSanitizer'
+  } 2>&1 | logtee "$RESULTS/asan.log" | grep -E '^(PASS|FAIL|up:|down:|noperm:|exit|-- ASan|\[  PASSED)|AddressSanitizer'
   # ASan on QNX is limited (DECISIONS.md D15): this check passes when the
   # single-threaded unit tests pass, and records what happened to ros2fs.
   require "$RESULTS/asan.log" '^single-threaded-unit exit 0$' "single-threaded unit tests under ASan" |
-    tee -a "$RESULTS/asan.log"
+    logtee -a "$RESULTS/asan.log"
 }
 
 failed=0

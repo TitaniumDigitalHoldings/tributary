@@ -69,10 +69,10 @@ slay -f MicroXRCEAgent ros2fs >/dev/null 2>&1; true"
   echo "-- CPUs: $(t "pidin info" | grep -cE '^ *Processor[0-9]+:')"
   run control up off
   run loaded down on
-} 2>&1 | tee "$R/summary.log"
+} 2>&1 | logtee "$R/summary.log"
 
 # What the traces must show (DECISIONS.md D9), checked on the summary.
-python -X utf8 - "$R/summary.log" <<'PY' | tee -a "$R/summary.log"
+python -X utf8 - "$R/summary.log" <<'PY' | logtee -a "$R/summary.log"
 import re
 import sys
 

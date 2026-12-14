@@ -66,5 +66,5 @@ fail=0
     fi
   done
   [ "$fail" -eq 0 ] && echo "== all APKBUILD checks PASS" || echo "== some APKBUILD checks FAIL"
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 grep -q '^== all APKBUILD checks PASS' "$LOG"

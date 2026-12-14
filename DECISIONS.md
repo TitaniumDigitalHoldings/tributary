@@ -638,3 +638,33 @@ must still follow, or `scripts/package-test.sh` fails; that check is the
 gate. The qnx-ports pull request would then offer files QNX did not write,
 which its maintainers may want to adjust to their templates anyway.
 
+## D19. No user's name or folders in anything published (the owner's call, December 14, 2026)
+
+**Decision.** Nothing in the repository names the machine's user or its
+folders.
+
+- **Script defaults:** `scripts/env.sh` looks for the SDP in `qnx800` in the
+  home folder, where QNX's installer puts it (`QNX_SDP` overrides it), and
+  `scripts/host-checks.sh` passes the same folder on to WSL.
+- **Logs:** every script writes its log through `logtee`
+  (`scripts/stamp.sh`). It writes the repository's folder as `<repo>`, the
+  SDP's as `<sdp>`, the folder of any Windows user as `Users/<user>`, and
+  the user's name on its own as `<user>`, in each form a path takes here
+  (`C:/x`, `C:\x`, `/c/x` in Git Bash, `/mnt/c/x` in WSL). That is the only
+  change made to a log's raw output (RULEBOOK 2.2).
+- **The check:** `scripts/check-all.sh` ends with a step that fails if any
+  text file in the repository names the user or a Windows user's folder.
+- **The PDFs:** a link to a file of the repository prints as plain text.
+  Chrome had made such links into `file://` links that named the temporary
+  folder the PDF was printed from.
+
+**Trade-off.** A log no longer says where on the machine a file was; `<repo>`
+and `<sdp>` say which tree, which is what a reader needs. The filter knows
+only the path forms these scripts print; the check at the end is what
+catches a form it misses.
+
+**Limits.** The git history still holds the earlier logs and script
+defaults, which name the user's folder. Publishing without them means
+publishing a new history (as for the files D18 replaced); that is the owner's
+call. The owner's name stays where it is authorship: the commit author and the
+APKBUILDs' contributor line.

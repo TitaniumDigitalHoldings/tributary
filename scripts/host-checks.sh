@@ -133,5 +133,5 @@ fuzz() {
   check "the Valgrind report classifier" classifier
   check "libFuzzer (${FUZZ_SECONDS} s per target)" fuzz
   if [ "$failed" -eq 0 ]; then echo "== all host checks PASS"; else echo "== some host checks FAIL"; fi
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 grep -q '^== all host checks PASS' "$LOG"

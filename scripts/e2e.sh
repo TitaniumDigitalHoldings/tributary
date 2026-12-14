@@ -111,7 +111,7 @@ rm -f /dev/shmem/fastrtps_*"
 }
 
 stage
-run 2>&1 | tee "$LOG"
+run 2>&1 | logtee "$LOG"
 echo "e2e.sh: log in $LOG"
 
 # What the ROS 2 side must have received: all six /chatter lines (three
@@ -120,13 +120,13 @@ echo "e2e.sh: log in $LOG"
 chatter="$(grep -c '^/chatter: ' "$LOG" || true)"
 mcu="$(grep -c '^/mcu/temperature: ' "$LOG" || true)"
 echo "e2e.sh: the reader got $chatter of 6 /chatter messages and $mcu of 10 /mcu/temperature readings" |
-  tee -a "$LOG"
-[ "$chatter" -eq 6 ] && [ "$mcu" -eq 10 ] || { echo "e2e.sh: FAILED" | tee -a "$LOG"; exit 1; }
-grep -qE '^crw-rw-rw- .*/dev/ser2$' "$LOG" || { echo "e2e.sh: /dev/ser2 is not world-writable; FAILED" | tee -a "$LOG"; exit 1; }
+  logtee -a "$LOG"
+[ "$chatter" -eq 6 ] && [ "$mcu" -eq 10 ] || { echo "e2e.sh: FAILED" | logtee -a "$LOG"; exit 1; }
+grep -qE '^crw-rw-rw- .*/dev/ser2$' "$LOG" || { echo "e2e.sh: /dev/ser2 is not world-writable; FAILED" | logtee -a "$LOG"; exit 1; }
 grep -qE '^shm-probe 1000: [1-9]' "$LOG" && grep -qE '^shm-segments 1000: 0 ' "$LOG" &&
   grep -qE '^shm-probe root: 0 ' "$LOG" && grep -qE '^shm-segments root: [1-9]' "$LOG" || {
-  echo "e2e.sh: the shared-memory finding did not show (as qnxuser: an error and no segments; as root: segments); FAILED" | tee -a "$LOG"
+  echo "e2e.sh: the shared-memory finding did not show (as qnxuser: an error and no segments; as root: segments); FAILED" | logtee -a "$LOG"
   exit 1
 }
-echo "e2e.sh: /dev/ser2 is world-writable; as qnxuser Fast-DDS reports segment_name errors and creates no segments, as root it creates them" | tee -a "$LOG"
-echo "e2e.sh: passed" | tee -a "$LOG"
+echo "e2e.sh: /dev/ser2 is world-writable; as qnxuser Fast-DDS reports segment_name errors and creates no segments, as root it creates them" | logtee -a "$LOG"
+echo "e2e.sh: passed" | logtee -a "$LOG"

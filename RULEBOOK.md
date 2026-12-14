@@ -19,7 +19,9 @@ from the sources listed at the end; no text is copied from them.
 1. Every claim in the README, the codelab or the video has a test or a log
    recorded on QNX OS 8.0 in this repository. Unproven means not claimed.
 2. Logs in `results/` are raw output, with the command that made them and the
-   commit they came from.
+   commit they came from. The one change: the machine's folders and its
+   user's name are written as placeholders (`<repo>`, `<sdp>`, `<user>`), so
+   nothing published names a person's machine (DECISIONS.md D19).
 3. No QNX performance numbers and no QNX-versus-Linux comparisons. Timing
    behavior is shown with kernel traces and design, not speed figures.
 4. Upstream test results are reported in full: passed, failed and skipped,

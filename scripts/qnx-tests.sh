@@ -90,7 +90,7 @@ for t in ${names[*]}; do
 done
 echo \"=== SUMMARY $suite: \$pass programs passed, \$fail failed\"
 "
-  } 2>&1 | tee "$log" | grep -E '^=== (PROGRAM|SUMMARY)|^\[  (PASSED|FAILED)' || true
+  } 2>&1 | logtee "$log" | grep -E '^=== (PROGRAM|SUMMARY)|^\[  (PASSED|FAILED)' || true
   echo "qnx-tests.sh: log in $log"
   local failed unexpected=() ran failed_tests
   grep -q "^=== SUMMARY $suite:" "$log" || die "the run did not finish; see $log"

@@ -19,17 +19,30 @@ mkdir -p "$ROOT/build" "$ROOT/results"
   echo "# qcc target: $(qcc -V 2>&1 | grep -m1 -E 'gcc_ntox86_64([[:space:]]|$)' | tr -s '\t' ' ' || echo unknown)"
   echo "# QEMU: $(MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -- qemu-system-x86_64 --version 2>/dev/null | head -1 | tr -d '\r')"
   echo "# QNX: $(bash "$ROOT/scripts/target.sh" run 'uname -srv' 2>/dev/null | tr -d '\r')"
-} | tee "$SUMMARY"
+} | logtee "$SUMMARY"
 failed=0
 run() {
   local name="$1"
   shift
   if "$@" >>"$LOG" 2>&1; then
-    echo "PASS  $name" | tee -a "$SUMMARY"
+    echo "PASS  $name" | logtee -a "$SUMMARY"
   else
-    echo "FAIL  $name" | tee -a "$SUMMARY"
+    echo "FAIL  $name" | logtee -a "$SUMMARY"
     failed=1
   fi
+}
+# DECISIONS.md D19: no text file in the repository names this machine's
+# user or a Windows user's folder. The name comes from the environment
+# (USERNAME), never from a file. Run last, after every log is written.
+no_user_names() {
+  local found=0
+  if git -C "$ROOT" grep -I -n -i -E '([A-Za-z]:|/mnt/[A-Za-z]|(^|[^A-Za-z0-9_.])/[A-Za-z])[/\\]Users[/\\][^<]' -- .; then
+    found=1
+  fi
+  if [ -n "${USERNAME:-}" ] && git -C "$ROOT" grep -I -n -i -w -F "$USERNAME" -- .; then
+    found=1
+  fi
+  [ "$found" -eq 0 ]
 }
 WITHOUT_0004=(env XRCE_SKIP_PATCH=0004-Zero-the-create-payloads-before-serializing.patch
   XRCE_TAG=-without-0004 XRCE_PREFIX="$OUT/prefix-without-0004")
@@ -56,8 +69,9 @@ run "SLM recovery on QNX" bash "$ROOT/scripts/slm-demo.sh"
 run "the video demo on QNX" bash "$ROOT/scripts/demo-check.sh"
 run "kernel traces on QNX" bash "$ROOT/scripts/trace.sh"
 run "codelab, every step on QNX" bash "$ROOT/scripts/codelab-check.sh"
+run "no log or document names the machine's user" no_user_names
 {
   echo "# finished: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   if [ "$failed" -eq 0 ]; then echo "check-all: every check passed"; else echo "check-all: some checks FAILED (details in build/check-all.log)"; fi
-} | tee -a "$SUMMARY"
+} | logtee -a "$SUMMARY"
 exit "$failed"

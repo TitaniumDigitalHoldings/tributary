@@ -21,11 +21,11 @@ bash "$ROOT/scripts/target.sh" push "$D/" "$OUT/tools/fifo_probe"
   echo "# SerialComm.FatigueTest, three runs:"
   bash "$ROOT/scripts/target.sh" run "cd $D/tests/client/serial_comm_transport_test
 for i in 1 2 3; do LD_LIBRARY_PATH=$D/lib ./serial_comm_transport_test --gtest_filter=SerialComm.FatigueTest 2>&1 | grep -E 'Which is|OK \]|FAILED  \] Serial'; done"
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 # Each of the five write sizes must fill the FIFO to within one write of
 # 64 KiB, see no short write, and end on EAGAIN; the fatigue test must fail
 # the same way three times (D7).
 ok="$(grep -cE '^write size +[0-9]+: PIPE_BUF 5120, filled (6[4-5][0-9]{3}) bytes, short writes 0, last error Resource temporarily unavailable$' "$LOG" || true)"
 fatigue="$(grep -c '^\[  FAILED  \] SerialComm.FatigueTest (' "$LOG" || true)"
-echo "fifo-probe.sh: $ok of 5 write sizes behaved as POSIX says; FatigueTest failed $fatigue of 3 runs" | tee -a "$LOG"
-[ "$ok" -eq 5 ] && [ "$fatigue" -eq 3 ] || { echo "fifo-probe.sh: FAILED" | tee -a "$LOG"; exit 1; }
+echo "fifo-probe.sh: $ok of 5 write sizes behaved as POSIX says; FatigueTest failed $fatigue of 3 runs" | logtee -a "$LOG"
+[ "$ok" -eq 5 ] && [ "$fatigue" -eq 3 ] || { echo "fifo-probe.sh: FAILED" | logtee -a "$LOG"; exit 1; }

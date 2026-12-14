@@ -61,7 +61,7 @@ pidin -F '%a %N' | grep handoff"
 
   echo "== step 7: clean up"
   t "slay -f handoff >/dev/null 2>&1; rm -f /tmp/handoff.kev; echo stopped"
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 
 # The things the codelab promises.
 fail=0
@@ -75,8 +75,8 @@ grep -E 'thread 1 ' "$LOG" | grep -vqE 'RECEIVE|RUNNING|READY|MUTEX' &&
 grep -qE 'thread 1 +(RUNNING|READY) +priority 60' "$LOG" ||
   { echo "codelab-check: the receiving thread never ran at the writer's priority"; fail=1; }
 if [ "$fail" -eq 0 ]; then
-  echo "codelab-check: every step passed" | tee -a "$LOG"
+  echo "codelab-check: every step passed" | logtee -a "$LOG"
 else
-  echo "codelab-check: FAILED" | tee -a "$LOG"
+  echo "codelab-check: FAILED" | logtee -a "$LOG"
   exit 1
 fi

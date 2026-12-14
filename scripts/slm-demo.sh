@@ -81,13 +81,13 @@ echo '-- Agent (UDP) starts'; grep -c 'running...' /tmp/slm-agent-udp.log"
   t "slay -f slm MicroXRCEAgent ros2fs dds_echo >/dev/null 2>&1
 i=0; while [ \$i -lt 10 ] && pidin -f an | grep -qE 'slm|MicroXRCEAgent|ros2fs|dds_echo'; do sleep 1; i=\$((i+1)); done
 pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 echo "slm-demo.sh: log in $LOG"
 
 # What the log must show: the users (two Agents as 1000, ros2fs as 1001),
 # new process IDs after each kill -9, and all three /chatter messages.
 bad=0
-verdict() { echo "slm-demo.sh: $1" | tee -a "$LOG"; }
+verdict() { echo "slm-demo.sh: $1" | logtee -a "$LOG"; }
 agents="$(grep -cE '^ *[0-9]+ +1000 +MicroXRCEAgent' "$LOG" || true)"
 [ "$agents" -eq 2 ] && verdict "ok: two Agents run as 1000" || { verdict "FAIL: $agents Agents run as 1000, expected 2"; bad=1; }
 grep -qE '^ *[0-9]+ +1001 +ros2fs' "$LOG" && verdict "ok: ros2fs runs as 1001" || { verdict "FAIL: ros2fs does not run as 1001"; bad=1; }

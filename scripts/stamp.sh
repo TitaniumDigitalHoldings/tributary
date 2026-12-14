@@ -2,7 +2,8 @@
 # Sourced by the scripts that write logs into results/. stamp prints the
 # header lines every log carries: the commit it ran from, marked "-dirty" if
 # any file outside results/ differed from it (untracked files included), with
-# the names of those files, and the exact command.
+# the names of those files, and the exact command. logtee is the tee every
+# log is written with; it passes the text through scrub first.
 stamp() {
   local root sha status dirty=""
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,3 +22,37 @@ stamp() {
 }
 # The command line as the user typed it, captured before anything shifts.
 STAMP_COMMAND="scripts/$(basename "$0")${*:+ $*}"
+# scrub: the filter every log in results/ goes through (logtee). It writes
+# the machine's own folders as placeholders, so no log names its user
+# (DECISIONS.md D19): the repository as <repo>, the QNX SDP as <sdp>, the
+# folder of any Windows user as Users/<user>, and the user's name on its own
+# as <user>. Each form a Windows path takes in these scripts is covered:
+# C:/x, C:\x, /c/x (Git Bash) and /mnt/c/x (WSL). Nothing else changes.
+_scrub_path_regex() {
+  local p="$1" drive rest
+  case "$p" in
+    /mnt/[A-Za-z]/*) drive="${p:5:1}" rest="${p:7}" ;;
+    /[A-Za-z]/*) drive="${p:1:1}" rest="${p:3}" ;;
+    [A-Za-z]:[/\\]*) drive="${p:0:1}" rest="${p:3}" ;;
+    *) return 1 ;;
+  esac
+  rest="$(printf '%s' "${rest//\\//}" | sed -e 's/[][\.*^$+?(){}|#]/\\&/g' -e 's#/#[/\\\\]#g')"
+  printf '(%s:|/mnt/%s|/%s)[/\\\\]%s' "$drive" "$drive" "$drive" "$rest"
+}
+scrub() {
+  local prog="" re sdp name=""
+  if re="$(_scrub_path_regex "${ROOT:-}")"; then prog+="s#$re#<repo>#gI;"; fi
+  for sdp in "${QNX_SDP:-}" "${QNX_SDP_WSL:-}"; do
+    if re="$(_scrub_path_regex "$sdp")"; then prog+="s#$re#<sdp>#gI;"; fi
+  done
+  prog+='s#(([A-Za-z]:|/mnt/[A-Za-z]|/[A-Za-z])[/\\]Users[/\\])[^/\\[:space:]:"'"'"'<>]+#\1<user>#gI;'
+  case "${ROOT:-}" in
+    */[Uu]sers/*) name="${ROOT#*/[Uu]sers/}" name="${name%%/*}" ;;
+    *) name="${USERNAME:-}" ;;
+  esac
+  if [ -n "$name" ]; then
+    prog+="s#\\b$(printf '%s' "$name" | sed 's/[][\.*^$+?(){}|#]/\\&/g')\\b#<user>#gI;"
+  fi
+  sed -u -E "$prog"
+}
+logtee() { scrub | tee "$@"; }

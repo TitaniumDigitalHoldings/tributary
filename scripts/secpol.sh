@@ -163,7 +163,7 @@ pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left
     echo "== the generator's errors (expected or not)"
     t "cat /dev/secpolgenerate/errors"
   fi
-} 2>&1 | tee "$LOG"
+} 2>&1 | logtee "$LOG"
 
 if [ "$MODE" = generate ]; then
   t "cat /dev/secpolgenerate/policy" >"$GENERATED"
@@ -178,30 +178,30 @@ cat /tmp/secpol-regain.log
 echo \"develop-regain: \$(grep -c 'root could be regained' /tmp/secpol-regain.log)\"
 # If it did not stop, it must not keep serving.
 for p in \$(pidin -F '%a %N' | awk '\$2 ~ /ros2fs/ {print \$1}'); do kill \$p; done"
-  } 2>&1 | tee -a "$LOG"
+  } 2>&1 | logtee -a "$LOG"
   # What a generation run must show.
   bad=0
-  check() { if grep -qE "$1" "$LOG"; then echo "-- ok: $2" | tee -a "$LOG"; else echo "-- FAIL: $2" | tee -a "$LOG"; bad=1; fi; }
+  check() { if grep -qE "$1" "$LOG"; then echo "-- ok: $2" | logtee -a "$LOG"; else echo "-- FAIL: $2" | logtee -a "$LOG"; bad=1; fi; }
   check '<SLM:args>-U 1001:1001 -m 0222 -x</SLM:args>' "ros2fs ran with -x while the generator recorded"
   check '^ros2fs: -x: not checking' "ros2fs said so"
   check '^ *[0-9]+ +1001 ros2fs_t +ros2fs' "ros2fs ran as 1001, type ros2fs_t"
   check '^published: 3$' "the writer's three messages were published"
   [ "$(grep -c '^/chatter: ' "$LOG")" -eq 3 ] && [ "$(grep -c '^/mcu/temperature: ' "$LOG")" -eq 5 ] &&
-    echo "-- ok: the readers got 3 /chatter messages and 5 readings" | tee -a "$LOG" ||
-    { echo "-- FAIL: the readers did not get 3 and 5" | tee -a "$LOG"; bad=1; }
+    echo "-- ok: the readers got 3 /chatter messages and 5 readings" | logtee -a "$LOG" ||
+    { echo "-- FAIL: the readers did not get 3 and 5" | logtee -a "$LOG"; bad=1; }
   for ty in xrce_agent_udp_t xrce_agent_serial_t ros2fs_t ros2_reader_t ros2_writer_t ros2_stranger_t; do
-    grep -q "^type $ty;" "$GENERATED" || { echo "-- FAIL: type $ty is not in the generated policy" | tee -a "$LOG"; bad=1; }
+    grep -q "^type $ty;" "$GENERATED" || { echo "-- FAIL: type $ty is not in the generated policy" | logtee -a "$LOG"; bad=1; }
   done
   check '^develop-regain: 1$' "without -x, ros2fs stops on the develop image: root could be regained"
-  [ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | tee -a "$LOG"; exit 1; }
-  echo "secpol.sh: passed" | tee -a "$LOG"
+  [ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | logtee -a "$LOG"; exit 1; }
+  echo "secpol.sh: passed" | logtee -a "$LOG"
   exit 0
 fi
 
 # What the enforcing image must show.
 bad=0
-ok() { echo "-- ok: $1" | tee -a "$LOG"; }
-fail() { echo "-- FAIL: $1" | tee -a "$LOG"; bad=1; }
+ok() { echo "-- ok: $1" | logtee -a "$LOG"; }
+fail() { echo "-- FAIL: $1" | logtee -a "$LOG"; bad=1; }
 verdict() { if grep -qE "$1" "$LOG"; then ok "$2"; else fail "$2"; fi; }
 
 # The policy file: a header of comments only, then the generator's output
@@ -239,8 +239,8 @@ MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -u root -- scp -q -i /root/.ssh/qnx_v
   "/mnt/c$(cygpath -au "$OUT/secpol/in-force.bin" | sed 's#^/c##')"
 want="$(sha256sum "$OUT/secpol/expected.bin" | cut -d' ' -f1)"
 got="$(sha256sum "$OUT/secpol/in-force.bin" | cut -d' ' -f1)"
-echo "-- sha256 of qnx/micro-ros.secpol compiled here: $want" | tee -a "$LOG"
-echo "-- sha256 of /proc/boot/secpol.bin on the VM:    $got" | tee -a "$LOG"
+echo "-- sha256 of qnx/micro-ros.secpol compiled here: $want" | logtee -a "$LOG"
+echo "-- sha256 of /proc/boot/secpol.bin on the VM:    $got" | logtee -a "$LOG"
 if [ "$want" = "$got" ]; then ok "the policy in force is qnx/micro-ros.secpol, byte for byte"; else fail "the policy in force is not qnx/micro-ros.secpol"; fi
 
 verdict '^policy id:[0-9a-f]+ \(immutable\)' "a compiled, immutable policy is in force"
@@ -268,5 +268,5 @@ verdict '^refused-serve root-shell: 1$' "root's own ssh shell cannot register /d
 verdict '^final published: 3$' "at the end, the writer's three messages were published"
 verdict '^final lost: 0$' "at the end, nothing lost"
 verdict '^nothing left running$' "everything stopped"
-[ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | tee -a "$LOG"; exit 1; }
-echo "secpol.sh: passed" | tee -a "$LOG"
+[ "$bad" -eq 0 ] || { echo "secpol.sh: FAILED" | logtee -a "$LOG"; exit 1; }
+echo "secpol.sh: passed" | logtee -a "$LOG"
