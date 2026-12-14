@@ -8,7 +8,8 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
 1. Everything must be built:
    - `scripts/deps.sh`, `scripts/xrce.sh`, `scripts/build.sh` and
      `scripts/host-build.sh`;
-   - `build/qnx/stage/bin/ros2fs` and `build/host/mcu_sim` exist.
+   - `build/qnx/stage/bin/ros2fs` and `build/host/mcu_sim` exist;
+   - ROS 2 Jazzy is installed in WSL (README.md, "What you need").
 2. Start the VM in Git Bash, in the repository folder, and leave that window
    alone:
 
@@ -25,9 +26,14 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
 
 ## Screen layout
 
-- **Two Git Bash windows side by side, same font size (16 pt or larger):**
-  - Terminal A (left) runs the steps.
-  - Terminal B (right) shows the ROS 2 side.
+- **Three terminals, same font size (16 pt or larger):**
+  - Terminal A (left half): Git Bash in the repository folder; it runs the
+    steps.
+  - Terminals B and C (right half, B above C): WSL with ROS 2. Open each
+    with `wt.exe wsl.exe -d Ubuntu-24.04 --cd ~`, then type
+    `source /opt/ros/jazzy/setup.bash`.
+  - In all three, type `PS1='$ '` and `clear` before recording, so no user
+    or folder name shows in a prompt.
 - **Close everything else.** No browser tabs or logos on screen.
 - **For the editor shots (0:04, 0:36, 2:12 to 2:39),** open the README,
   `results/qnx/agent-unit-tests.log`, `results/qnx/trace/summary.log`,
@@ -42,9 +48,11 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
 | 0:20 | A | `bash scripts/demo.sh qnx` | QNX 8.0.0 on the VM, qcc's x86_64 target, a QNX x86_64 program | 3 s |
 | 0:36 | editor | (`results/qnx/agent-unit-tests.log`) | the last line: 10 programs passed | |
 | 0:44 | A | `bash scripts/demo.sh who` | slm (user 0), two MicroXRCEAgent (user 1000), ros2fs (user 1001) | 2 s |
-| 0:50 | B | `bash scripts/demo.sh reader` | `dds_echo: reading rt/chatter ...`; stays open [ROS 2 TOOL] | keep open |
-| 0:55 | A | `bash scripts/demo.sh say hello from QNX` | B: `/chatter: hello from QNX` | 2 s |
-| 1:18 | A | `bash scripts/demo.sh mcu` | A: 50 readings; B: `/mcu/temperature: ...` lines | 6 s |
+| 0:50 | B | `ros2 topic echo /chatter std_msgs/msg/String` | nothing yet; stays open | keep open |
+| 0:55 | A | `bash scripts/demo.sh say hello from QNX` | B: `data: hello from QNX` | 2 s |
+| 1:02 | C | `ros2 topic list -t` | `/chatter [std_msgs/msg/String]` among the topics | 3 s |
+| 1:08 | C | `ros2 topic echo /mcu/temperature std_msgs/msg/Float32` | nothing yet; stays open | keep open |
+| 1:18 | A | `bash scripts/demo.sh mcu` | A: 50 readings; C: `data: 41.0` and on | 7 s |
 | 1:36 | A | `bash scripts/demo.sh kill-agent` | `kill -9 <pid>`, then "SLM restarted it: <new pid>" | 4 s |
 | 1:50 | A | `bash scripts/demo.sh say after the Agent restart` | B prints it | 2 s |
 | 2:00 | A | `bash scripts/demo.sh kill-ros2fs` | old and new pid, then `/dev/ros2` listed | 4 s |
@@ -56,7 +64,12 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
 
 The times are where each shot sits in the final cut (`docs/VIDEO-SCRIPT.md`);
 the recording itself can run longer, since the edit cuts each shot to its
-slot. **[ROS 2 TOOL]:** see `docs/VIDEO-SCRIPT.md`.
+slot.
+
+- **If ROS 2 misbehaves on the day:** in Terminal B, use
+  `bash scripts/demo.sh reader` from Git Bash instead (a Fast-DDS reader on
+  QNX; it prints `/chatter: ...` and `/mcu/temperature: ...`).
+  `scripts/demo-check.sh` checks it in the same run.
 
 - **Wait a beat after a restart:** after `kill-agent`, give the bridge about 3
   seconds before the next `say`, because it reopens its session first.
@@ -74,9 +87,12 @@ bash scripts/demo.sh stop
 bash scripts/demo.sh setup
 ```
 
-In Terminal B, stop the reader with Ctrl+C and start it again.
+In Terminals B and C, stop `ros2 topic echo` with Ctrl+C and start it
+again.
 
 ## When you are done
+
+In Terminal B or C: `ros2 daemon stop`, then close both. In Terminal A:
 
 ```sh
 bash scripts/demo.sh stop

@@ -274,7 +274,7 @@ message-passing transport for a different library.
 
 Trade-off: two copies through the network stack on the same machine.
 
-## D12. The simulated microcontroller and the ROS 2 reader
+## D12. The simulated microcontroller and the ROS 2 readers
 
 - **Simulated microcontroller:** `tools/mcu_sim.c` runs in WSL, like a board
   wired to the robot computer. It speaks XRCE-DDS over the VM's second UART,
@@ -284,16 +284,31 @@ Trade-off: two copies through the network stack on the same machine.
 - **The video's demo is checked too.** `scripts/demo-check.sh` runs
   `scripts/demo.sh` from start to end with the pauses the recording guide
   gives: everything under SLM, the microcontroller on the serial Agent, the
-  two kills. It needs all three /chatter lines, at least 48 of the 50
-  readings, the users the video shows, and a new process ID after each
-  kill. Volatile readers can miss what a new writer sends before discovery
-  matches them, so the first reading or two may not arrive; the count is in
-  `results/qnx/demo.log`.
-- **ROS 2 reader:** `tools/dds_echo.cpp` reads a ROS 2 topic straight from DDS
-  with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. It shows the
-  data is on the ROS 2 wire. It is not `ros2 topic echo`. A standard ROS 2
-  tool needs either QNX's ros2-jazzy package, which is not publicly
-  downloadable, or a ROS 2 install on the host, which is the owner's call.
+  two kills. It needs all three /chatter lines and all 50 readings, in both
+  readers below, the users the video shows, and a new process ID after each
+  kill (`results/qnx/demo.log`).
+- **The microcontroller waits a second for discovery.** A volatile reader
+  misses what a new writer sends before discovery has matched them. With
+  `ros2 topic echo` on the host, the first of 50 readings was missed in two
+  trial runs on December 14, 2026 (not kept as logs), so `mcu_sim` now
+  keeps its session running for one second after the Agent confirms its
+  writer, as ros2fs does (D10).
+- **ROS 2 readers (the owner's yes, December 14, 2026):**
+  - **In the video and `scripts/demo-check.sh`:** ROS 2's own tools,
+    `ros2 topic echo` and `ros2 topic list`, from ROS 2 Jazzy's official
+    packages (`ros-jazzy-ros-base`, apt) in WSL, reading the VM over its
+    virtual network with ROS 2's default middleware (Fast-DDS). The log
+    records the package versions. It shows a standard ROS 2 system receiving
+    from the bridge; that machine is not QNX.
+  - **On QNX:** `tools/dds_echo.cpp` reads a ROS 2 topic straight from DDS
+    with QNX's Fast-DDS: the `rt/` name and the ROS 2 type name. The other
+    checks use it, because QNX's ros2-jazzy package is not publicly
+    downloadable. It also runs in `scripts/demo-check.sh` as the video's
+    fallback (`scripts/demo.sh reader`).
+  - Trade-off: the standard tool runs on the host, not on QNX, and ROS 2
+    sees the bridge's writers as plain DDS writers (no node name, no type
+    hash), since nothing on the bridge's side announces ROS 2 node
+    information.
 
 ## D13. Packaging for QNX's open-source program
 

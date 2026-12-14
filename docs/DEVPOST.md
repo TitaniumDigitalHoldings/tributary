@@ -20,15 +20,16 @@ square brackets are filled when the repository and the video are public.
   work". The same tutorial as a PDF: `docs/TUTORIAL.pdf`.
 - **Project guide (PDF):** `docs/PROJECT-GUIDE.pdf`
 - **Built with:** c, c++, qnx, qnx-sdp-8.0, qemu, cmake, micro-ros,
-  micro-xrce-dds, fast-dds, ros2, slm, secpol, valgrind, tracelogger
+  micro-xrce-dds, fast-dds, ros2, ros2-jazzy, slm, secpol, valgrind,
+  tracelogger
 
 **Video timestamps** (for the description):
 
 - 0:00 Tributary
 - 0:04 Why a robot needs micro-ROS's bridge
 - 0:20 QNX 8.0, the toolchain, and the Agent's own tests on QNX
-- 0:44 A shell echo into /dev/ros2 becomes a ROS 2 message
-- 1:18 A simulated microcontroller on the serial line
+- 0:44 A shell echo into /dev/ros2 becomes a ROS 2 message (read by ros2 topic echo)
+- 1:18 A simulated microcontroller on the serial line, read by ros2 topic echo
 - 1:36 kill -9 the Agent, then the bridge: both come back
 - 2:12 The evidence: kernel trace, security policy, upstream drafts
 - 2:39 Every claim has a log
@@ -51,7 +52,7 @@ found no port (the searches are listed in DECISIONS.md D1).
   so a microcontroller on a UART reaches ROS 2 through QNX's serial driver.
 - **ros2fs:** a QNX resource manager at `/dev/ros2`. Any process allowed to
   write there, even a shell `echo`, publishes to a ROS 2 topic with a plain
-  `write()`. The thread that
+  `write()`. ROS 2's own `ros2 topic echo`, on another machine, prints it. The thread that
   answers a write only copies it and replies; the network is handled
   elsewhere, so a real-time writer never waits on the network. When the
   queue is full, the writer gets `EAGAIN` at once.
@@ -77,7 +78,8 @@ found no port (the searches are listed in DECISIONS.md D1).
     test call, and zeroed buffers.
   - Agent: QNX uses its POSIX transports, plus termios fixes.
 - **Packaging:** qnx-ports build-files ports and APKBUILDs, so QNX's
-  open-source program can take it in.
+  open-source program can take it in. The ports' build files were written
+  in a clean room from QNX's and CMake's public documentation.
 - **ros2fs:** about 1,200 lines of C, headers included, on QNX's resource-manager framework and the
   XRCE-DDS Client. A fixed queue sits between the receiving thread and the
   publisher thread.
@@ -101,6 +103,10 @@ found no port (the searches are listed in DECISIONS.md D1).
 - **End to end on QNX:** a shell echo, a simulated microcontroller through
   the Agent's serial transport (on QEMU's emulated UART, `/dev/ser2`), and a
   killed and restarted Agent.
+- **Read by ROS 2's own tools:** `ros2 topic echo` from ROS 2 Jazzy's
+  official packages, on the host, prints every message and all 50
+  microcontroller readings that cross the bridge on QNX, also after both
+  `kill -9` restarts, and `ros2 topic list` shows the QNX topic.
 - **Kernel traces back the design.** With the Agent dead and every CPU busy,
   the thread that answers writes only received, ran and was ready, at the
   writer's priority.
