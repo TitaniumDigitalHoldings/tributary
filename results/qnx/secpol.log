@@ -1,9 +1,9 @@
 # security policy, mode enforce, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
-# commit: 9526385
+# commit: 6342ed9
 # command: scripts/secpol.sh enforce
-# host time: 2026-12-14 16:22:45 CST
+# host time: 2026-12-14 16:52:09 CST
 -- image MAC (new for each image build): 52:54:00:d2:06:84
--- VM boot: BootTime:Dec 14 22:22:30 UTC 2026
+-- VM boot: BootTime:Dec 14 22:51:54 UTC 2026
 -- binaries pushed (sha256)
 a2be2f5d1c9d4d7981745adb051f184d0e896493600534643b6321cf1961510e *build/Micro-XRCE-DDS-Agent/MicroXRCEAgent
 6484392ce2d5b9b4a331c9213a7a9500fd3740f9c652679e912ba19572907405 *stage/bin/ros2fs
@@ -19,7 +19,7 @@ b9ae338140bc61c216a3fe5645f2d5a192f36db68eef177974fa5e343d7a762a *stage/bin/dds_
 ros2fs: serving /dev/ros2, Agent at 127.0.0.1:8888
 ros2fs: session open with the Agent
 == 2. a writer of type ros2_writer_t reaches a reader of type ros2_reader_t
-writer_load (pid 987157): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
+writer_load (pid 987163): 1 writes: 1 accepted, 0 refused with EAGAIN, 0 other errors
 published: 1
 lost: 0
 == 3. the simulated microcontroller through the serial Agent
@@ -38,8 +38,8 @@ lost: 0
 policy id:c80050a4 (immutable)
 -- on -T sets the type: the same command form, with sleep, for each type tried below
 type-shown  1220634       1000 ros2_writer_t    sleep             
-type-shown  1228827       1000 xrce_agent_udp_t sleep             
-type-shown  1237020       1000 xrce_agent_seria sleep             
+type-shown  1224732       1000 xrce_agent_udp_t sleep             
+type-shown  1232925       1000 xrce_agent_seria sleep             
 type-shown  1241119       1000 ros2_stranger_t  sleep             
 -- a program of type xrce_agent_udp_t, same user (1000) as the allowed writer, writes /dev/ros2/chatter
 writer_load: open /dev/ros2/chatter: Operation not permitted

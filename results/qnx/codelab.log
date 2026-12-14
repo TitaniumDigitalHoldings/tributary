@@ -1,27 +1,27 @@
 # docs/CODELAB.md, every step on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 9526385
+# commit: 6342ed9
 # command: scripts/codelab-check.sh
-# host time: 2026-12-14 16:21:48 CST
+# host time: 2026-12-14 16:51:19 CST
 == step 2: build
 built handoff
 built flood
 == step 3: copy to the target
 copied
 == step 4: start it and write to it
-c-w--w--w-  1 root root 0,   1 2026-12-14 22:21 /dev/handoff
+c-w--w--w-  1 root root 0,   1 2026-12-14 22:51 /dev/handoff
 handoff: serving /dev/handoff
 handoff: drained "hello"
 == step 5: fill the ring
-flood (pid 19398678): 9 accepted, 11 refused with EAGAIN
+flood (pid 14475286): 9 accepted, 11 refused with EAGAIN
 == step 6: watch it in a kernel trace
-flood (pid 19464215): 9 accepted, 11 refused with EAGAIN
--rw-r--r--  1 root root 394031 2026-12-14 22:21 /tmp/handoff.kev
-19324949 handoff           
--- handoff is pid 19324949; states its threads entered, with priorities:
+flood (pid 14540823): 9 accepted, 11 refused with EAGAIN
+-rw-r--r--  1 root root 373471 2026-12-14 22:51 /tmp/handoff.kev
+14401557 handoff           
+-- handoff is pid 14401557; states its threads entered, with priorities:
       1 thread 1  MUTEX  priority 60
-      3 thread 1  READY  priority 60
+      2 thread 1  READY  priority 60
      24 thread 1  RECEIVE  priority 60
-     25 thread 1  RUNNING  priority 60
+     24 thread 1  RUNNING  priority 60
       1 thread 2  CONDVAR  priority 10
       1 thread 2  MUTEX  priority 10
       5 thread 2  NANOSLEEP  priority 10
