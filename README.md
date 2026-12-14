@@ -246,7 +246,9 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 | googletest (QNX branch) | Google, QNX | `qnx_v1.13.0` | https://github.com/qnx-ports/googletest | BSD-3-Clause | tests |
 | qnx-ports build-files | QNX | `445c4026` | https://github.com/qnx-ports/build-files | no license file found | the dependencies' build recipes and toolchain files, used as-is from the fetched archive by `scripts/deps.sh`, not copied here; its port layout followed, none of its files used in our ports (DECISIONS.md D18) |
 | ROS 2 Jazzy (`ros-jazzy-ros-base`) | Open Robotics and the ROS 2 contributors | Jazzy, from the official apt packages (versions in `results/qnx/demo.log`) | https://docs.ros.org/en/jazzy/ | Apache-2.0 and BSD-3-Clause, per package | `ros2 topic echo` and `ros2 topic info` in WSL, reading the video's demo; not shipped |
-| QNX SDP 8.0 | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | the toolchain (qcc/q++, GCC 12.2, libc++), `mkqnximage` and the QNX OS image it builds, and `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped |
+| CMake | Kitware | 3.31.6 (PyPI `cmake`, in `build/tools`) | https://cmake.org | BSD-3-Clause | builds everything; its manual cmake-toolchains(7) and its QNX modules were sources for the clean-room port files (D18) |
+| Ninja | Evan Martin and contributors | 1.13.2 (PyPI `ninja`) | https://ninja-build.org | Apache-2.0 | the build tool CMake drives |
+| QNX SDP 8.0 | BlackBerry QNX | SDP 8.0 | https://www.qnx.com | QNX SDP license | the toolchain (qcc/q++, GCC 12.2, libc++), `make` and its make include files, `mkqnximage` and the QNX OS image it builds, and `libc++.so.2`, `libssl.so.3`, `libasan.so.8`, `slm`, Valgrind, tracelogger and traceprinter, copied to or run on the VM as shipped; its documentation of recursive makefiles was a source for the clean-room port files (D18) |
 
 Every archive is fetched at a pinned commit and checked against its sha256
 (`scripts/deps.sha256`). No third-party source is vendored here. Our three
