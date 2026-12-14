@@ -99,7 +99,11 @@ def deepen(text: str) -> str:
 
 
 def md(text: str) -> str:
-    return markdown.markdown(deepen(text), extensions=["tables", "fenced_code", "sane_lists"])
+    out = markdown.markdown(deepen(text), extensions=["tables", "fenced_code", "sane_lists"])
+    # A link to a file of the repository has no address a PDF can use (Chrome
+    # would make it a file:// link into the temporary folder it printed
+    # from), so it stays as plain text; web links stay links.
+    return re.sub(r'<a href="(?!https?://)[^"]*">(.*?)</a>', r"\1", out, flags=re.S)
 
 
 def sections(path: Path) -> dict[str, str]:
