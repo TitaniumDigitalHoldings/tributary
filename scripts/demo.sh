@@ -6,7 +6,10 @@
 #   scripts/demo.sh qnx          what runs where: QNX's version, the target, the toolchain
 #   scripts/demo.sh setup        copy everything to the VM, start SLM
 #   scripts/demo.sh who          the bridge's processes and their users
-#   scripts/demo.sh reader       read /chatter and /mcu/temperature on QNX (stays open)
+#   scripts/demo.sh ros2 ARGS    runs "ros2 ARGS" in WSL with ROS 2 Jazzy, for example
+#                                ros2 topic echo /chatter std_msgs/msg/String
+#   scripts/demo.sh reader       the fallback reader: /chatter and /mcu/temperature
+#                                read on QNX by tools/dds_echo.cpp (stays open)
 #   scripts/demo.sh say TEXT     echo TEXT > /dev/ros2/chatter on QNX
 #   scripts/demo.sh status       cat /dev/ros2/.status
 #   scripts/demo.sh mcu          the simulated microcontroller, 50 readings over the UART
@@ -42,6 +45,17 @@ echo 'SLM started the bridge'"
   who)
     t "pidin -F '%a %U %N' | grep -E 'slm|MicroXRCEAgent|ros2fs'"
     ;;
+  ros2)
+    # The standard ROS 2 tools, from ROS 2 Jazzy's official packages in WSL,
+    # reading the VM's DDS traffic over the virtual network. In the video the
+    # same ros2 commands are typed in WSL terminals. ROS2_TIMEOUT (seconds),
+    # when set, stops the command inside WSL after that long.
+    shift
+    MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 --exec bash -c 'source /opt/ros/jazzy/setup.bash || exit 1
+export PYTHONUNBUFFERED=1
+limit="$1"; shift
+if [ -n "$limit" ]; then exec timeout "$limit" ros2 "$@"; else exec ros2 "$@"; fi' bash "${ROS2_TIMEOUT:-}" "$@"
+    ;;
   reader)
     t "$READ (on -u 1000:1000 ./dds_echo mcu/temperature float32 0 &); on -u 1000:1000 ./dds_echo chatter string 0"
     ;;
@@ -72,7 +86,7 @@ echo \"SLM restarted it: \$(pidin -F '%a %N' | grep '[r]os2fs' | sed 's/^ *//' |
 pidin -f an | grep -E 'slm|MicroXRCEAgent|ros2fs|dds_echo' || echo 'nothing left running'"
     ;;
   *)
-    sed -n '2,15p' "$0"
+    sed -n '2,18p' "$0"
     exit 2
     ;;
 esac
