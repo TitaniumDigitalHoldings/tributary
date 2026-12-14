@@ -25,8 +25,8 @@ STAMP_COMMAND="scripts/$(basename "$0")${*:+ $*}"
 # scrub: the filter every log in results/ goes through (logtee). It writes
 # the machine's own folders as placeholders, so no log names its user
 # (DECISIONS.md D19): the repository as <repo>, the QNX SDP as <sdp>, the
-# folder of any Windows user as Users/<user>, and the user's name on its own
-# as <user>. Each form a Windows path takes in these scripts is covered:
+# folder of any Windows user as Users/<user>, a Linux home under /home as
+# /home/<user>, and the user's name on its own as <user>. Each form a Windows path takes in these scripts is covered:
 # C:/x, C:\x, /c/x (Git Bash) and /mnt/c/x (WSL). Nothing else changes.
 _scrub_path_regex() {
   local p="$1" drive rest
@@ -46,6 +46,7 @@ scrub() {
     if re="$(_scrub_path_regex "$sdp")"; then prog+="s#$re#<sdp>#gI;"; fi
   done
   prog+='s#(([A-Za-z]:|/mnt/[A-Za-z]|/[A-Za-z])[/\\]Users[/\\])[^/\\[:space:]:"'"'"'<>]+#\1<user>#gI;'
+  prog+='s#(^|[^[:alnum:]_./-])/home/[^/[:space:]:"'"'"'<>]+#\1/home/<user>#g;'
   case "${ROOT:-}" in
     */[Uu]sers/*) name="${ROOT#*/[Uu]sers/}" name="${name%%/*}" ;;
     *) name="${USERNAME:-}" ;;

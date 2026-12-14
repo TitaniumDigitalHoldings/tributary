@@ -666,23 +666,27 @@ folders.
   `scripts/host-checks.sh` passes the same folder on to WSL.
 - **Logs:** every script writes its log through `logtee`
   (`scripts/stamp.sh`). It writes the repository's folder as `<repo>`, the
-  SDP's as `<sdp>`, the folder of any Windows user as `Users/<user>`, and
-  the user's name on its own as `<user>`, in each form a path takes here
-  (`C:/x`, `C:\x`, `/c/x` in Git Bash, `/mnt/c/x` in WSL). That is the only
-  change made to a log's raw output (RULEBOOK 2.2).
-- **The check:** `scripts/check-all.sh` ends with a step that fails if any
-  text file in the repository names the user or a Windows user's folder.
+  SDP's as `<sdp>`, the folder of any Windows user as `Users/<user>`, a
+  Linux home folder under `/home` as `/home/<user>`, and the user's name on
+  its own as `<user>`, in each form a path takes here (`C:/x`, `C:\x`,
+  `/c/x` in Git Bash, `/mnt/c/x` in WSL). That is the only change `logtee`
+  makes; a script may still leave out lines it names (RULEBOOK 2.2).
+- **The checks:** `scripts/check-all.sh` ends with a step that fails if any
+  text file in the repository names the user or a Windows user's folder,
+  and `tools/make_docs.py` refuses a PDF whose text, links or bytes do.
 - **The PDFs:** a link to a file of the repository prints as plain text.
   Chrome had made such links into `file://` links that named the temporary
   folder the PDF was printed from.
 
 **Trade-off.** A log no longer says where on the machine a file was; `<repo>`
 and `<sdp>` say which tree, which is what a reader needs. The filter knows
-only the path forms these scripts print; the check at the end is what
-catches a form it misses.
+only the path forms these scripts print; the checks are what catch a form
+it misses. The user's name is replaced wherever it stands as a word, so a
+name that is also an ordinary word would be replaced in other text too.
 
 **Limits.** The git history still holds the earlier logs and script
 defaults, which name the user's folder. Publishing without them means
 publishing a new history (as for the files D18 replaced); that is the owner's
-call. The owner's name stays where it is authorship: the commit author and the
-APKBUILDs' contributor line.
+call. The owner's name stays where it is authorship or his decision: the
+commit author, the APKBUILDs' contributor line, and the places in these
+records and the drafts that say a decision is his.

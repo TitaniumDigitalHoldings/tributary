@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import os
 import re
 import subprocess
 import tempfile
@@ -277,15 +278,50 @@ def print_pdf(body: str, title: str, out: Path) -> int:
     return len(PdfReader(str(out)).pages)
 
 
+def user_name() -> str:
+    """This machine's user: from the repository's folder (C:/Users/<name>/...)
+    or the environment, never from a file."""
+    parts = [part.lower() for part in ROOT.parts]
+    if "users" in parts and parts.index("users") + 1 < len(ROOT.parts):
+        return ROOT.parts[parts.index("users") + 1]
+    return os.environ.get("USERNAME", "")
+
+
+def leaks(pdf: Path) -> list[str]:
+    """What in a PDF names this machine's user (DECISIONS.md D19): a Windows
+    user's folder or the user's name, in its text, its links or its bytes."""
+    reader = PdfReader(str(pdf))
+    text = "\n".join(page.extract_text() for page in reader.pages)
+    links = []
+    for page in reader.pages:
+        for annot in page.get("/Annots") or []:
+            action = annot.get_object().get("/A")
+            if action is not None and "/URI" in action:
+                links.append(str(action["/URI"]))
+    folder = re.compile(r"([A-Za-z]:|/mnt/[A-Za-z]|/[A-Za-z])[/\\]Users[/\\][^<]", re.I)
+    name = user_name()
+    found = []
+    for where, content in (("text", text), ("links", "\n".join(links)),
+                           ("bytes", pdf.read_bytes().decode("latin-1"))):
+        if folder.search(content):
+            found.append(f"a user's folder in its {where}")
+        if name and re.search(rf"\b{re.escape(name)}\b", content, re.I):
+            found.append(f"the user's name in its {where}")
+    return found
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     title = (ROOT / "README.md").read_text(encoding="utf-8").split("\n", 1)[0]
     parser.add_argument("--name", default=title[2:].split(":", 1)[0].strip() if ":" in title else "[ENTRY NAME]")
     args = parser.parse_args()
-    pages = print_pdf(tutorial(args.name), f"{args.name} codelab", DOCS / "TUTORIAL.pdf")
-    print(f"make_docs.py: docs/TUTORIAL.pdf, {pages} pages")
-    pages = print_pdf(guide(args.name), f"{args.name} project guide", DOCS / "PROJECT-GUIDE.pdf")
-    print(f"make_docs.py: docs/PROJECT-GUIDE.pdf, {pages} pages")
+    for body, title, out in ((tutorial(args.name), f"{args.name} codelab", DOCS / "TUTORIAL.pdf"),
+                             (guide(args.name), f"{args.name} project guide", DOCS / "PROJECT-GUIDE.pdf")):
+        pages = print_pdf(body, title, out)
+        found = leaks(out)
+        if found:
+            raise SystemExit(f"make_docs.py: docs/{out.name} names this machine's user: {'; '.join(found)}")
+        print(f"make_docs.py: docs/{out.name}, {pages} pages, names no user")
 
 
 if __name__ == "__main__":

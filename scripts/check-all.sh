@@ -32,14 +32,17 @@ run() {
   fi
 }
 # DECISIONS.md D19: no text file in the repository names this machine's
-# user or a Windows user's folder. The name comes from the environment
-# (USERNAME), never from a file. Run last, after every log is written.
+# user or a Windows user's folder. The name comes from the repository's own
+# folder (C:/Users/<name>/...) or the environment (USERNAME), never from a
+# file. Run last, after every log is written. The PDFs are checked by
+# tools/make_docs.py when it builds them.
 no_user_names() {
-  local found=0
+  local found=0 name="${USERNAME:-}"
+  case "$ROOT" in */[Uu]sers/*) name="${ROOT#*/[Uu]sers/}" name="${name%%/*}" ;; esac
   if git -C "$ROOT" grep -I -n -i -E '([A-Za-z]:|/mnt/[A-Za-z]|(^|[^A-Za-z0-9_.])/[A-Za-z])[/\\]Users[/\\][^<]' -- .; then
     found=1
   fi
-  if [ -n "${USERNAME:-}" ] && git -C "$ROOT" grep -I -n -i -w -F "$USERNAME" -- .; then
+  if [ -n "$name" ] && git -C "$ROOT" grep -I -n -i -w -F "$name" -- .; then
     found=1
   fi
   [ "$found" -eq 0 ]
