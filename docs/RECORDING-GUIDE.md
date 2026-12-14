@@ -30,7 +30,7 @@ record. It runs a VM, so pick a time when nothing else needs the machine.
   - Terminal A (left half): Git Bash in the repository folder; it runs the
     steps.
   - Terminals B and C (right half, B above C): WSL with ROS 2. Open each
-    with `wt.exe wsl.exe -d Ubuntu-24.04 --cd ~`, then type
+    with `wt.exe wsl.exe -d Ubuntu-24.04 --cd '~'`, then type
     `source /opt/ros/jazzy/setup.bash`.
   - In all three, type `PS1='$ '` and `clear` before recording, so no user
     or folder name shows in a prompt.
