@@ -1,24 +1,24 @@
 # host checks
-# commit: 1e2b5df
+# commit: 9526385
 # command: scripts/host-checks.sh
-# host time: 2026-12-12 14:25:27 CST
+# host time: 2026-12-14 16:11:05 CST
 # Ubuntu clang version 18.1.3 (1ubuntu1); Cppcheck 2.13.0
 == clang-format
 -- clang-format: PASS
 == clang-tidy (portable files)
-[1/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/topic_name.c.
+[1/4] Processing file <repo>/src/ros2fs/topic_name.c.
 921 warnings generated.
-[2/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/msgq.c.
+[2/4] Processing file <repo>/src/ros2fs/msgq.c.
 5305 warnings generated.
-[3/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/topics.c.
+[3/4] Processing file <repo>/src/ros2fs/topics.c.
 9620 warnings generated.
-[4/4] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/tools/mcu_sim.c.
+[4/4] Processing file <repo>/tools/mcu_sim.c.
 17809 warnings generated.
 -- clang-tidy (portable files): PASS
 == clang-tidy (QNX files, QNX target)
-[1/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/ros2fs.c.
+[1/2] Processing file <repo>/src/ros2fs/ros2fs.c.
 12299 warnings generated.
-[2/2] Processing file /mnt/c/Users/user/qnx-hackathon/micro-ros-bridge/src/ros2fs/publisher.c.
+[2/2] Processing file <repo>/src/ros2fs/publisher.c.
 17378 warnings generated.
 -- clang-tidy (QNX files, QNX target): PASS
 == cppcheck
@@ -40,7 +40,7 @@ Running main() from ./googletest/src/gtest_main.cc
 [       OK ] Msgq.PopTimesOutWhenEmpty (50 ms)
 [ RUN      ] Msgq.HandsOverBetweenThreads
 [       OK ] Msgq.HandsOverBetweenThreads (5 ms)
-[----------] 6 tests from Msgq (55 ms total)
+[----------] 6 tests from Msgq (56 ms total)
 
 [----------] 5 tests from TopicName
 [ RUN      ] TopicName.AcceptsRos2Names
@@ -75,9 +75,9 @@ Running main() from ./googletest/src/gtest_main.cc
 accepted the kept log, refused both changed copies
 -- the Valgrind report classifier: PASS
 == libFuzzer (60 s per target)
-Done 83330159 runs in 61 second(s)
-stat::number_of_executed_units: 83330159
-Done 112696 runs in 61 second(s)
-stat::number_of_executed_units: 112696
+Done 82653189 runs in 61 second(s)
+stat::number_of_executed_units: 82653189
+Done 202810 runs in 61 second(s)
+stat::number_of_executed_units: 202810
 -- libFuzzer (60 s per target): PASS
 == all host checks PASS

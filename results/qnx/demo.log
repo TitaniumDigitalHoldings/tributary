@@ -1,36 +1,113 @@
-# the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 2ed45cf
+# the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c), read by ROS 2 Jazzy in WSL
+# commit: 9526385
 # command: scripts/demo-check.sh
-# host time: 2026-12-12 14:45:17 CST
+# host time: 2026-12-14 16:19:57 CST
+# ROS 2 in WSL: ros-jazzy-fastrtps 2.14.7-1noble.20260911.035053;ros-jazzy-rmw-fastrtps-cpp 8.4.5-1noble.20261105.065411;ros-jazzy-ros-base 0.11.0-1noble.20261105.164630;ros-jazzy-ros2cli 0.32.14-1noble.20261105.101733
 == qnx
 On the VM:
 QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-CPU:X86_64 Release:8.0.0  FreeMem:3886MB/4095MB BootTime:Dec 12 20:44:59 UTC 2026
+CPU:X86_64 Release:8.0.0  FreeMem:3865MB/4095MB BootTime:Dec 14 21:22:24 UTC 2026
 Built on this PC with: 12.2.0,gcc_ntox86_64 (default)
 ros2fs is: ELF 64-bit LSB pie executable, x86-64
 == setup
 SLM started the bridge
 == who
- 1245206          0 slm               
- 1257493       1000 MicroXRCEAgent    
- 1265688       1000 MicroXRCEAgent    
- 1265689       1001 ros2fs            
-== reader (Terminal B), in the background
+17764374          0 slm               
+17784855       1000 MicroXRCEAgent    
+17784856       1000 MicroXRCEAgent    
+17784857       1001 ros2fs            
+== Terminal B: ros2 topic echo /chatter std_msgs/msg/String (in the background)
+== the fallback reader on QNX: demo.sh reader (in the background)
 == say hello from QNX
 written to /dev/ros2/chatter
+== Terminal C: ros2 topic list -t
+(the fallback reader on QNX subscribes to /mcu/temperature, so it is listed here; in the video it is not yet)
+/chatter [std_msgs/msg/String]
+/mcu/temperature [std_msgs/msg/Float32]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+== Terminal C: ros2 topic echo /mcu/temperature std_msgs/msg/Float32 (in the background)
 == mcu
 mcu_sim: 49 43.03 C
 mcu_sim: 50 42.91 C
 == kill-agent
-kill -9 1257493 (the UDP Agent)
-SLM restarted it: 1503253
+kill -9 17784855 (the UDP Agent)
+SLM restarted it: 18022423
 == say after the Agent restart
 written to /dev/ros2/chatter
 == kill-ros2fs
-kill -9 1265689 (ros2fs)
-SLM restarted it: 1650720
+kill -9 17784857 (ros2fs)
+SLM restarted it: 18169881
 == say after the ros2fs restart
 written to /dev/ros2/chatter
+== (log only) how ROS 2 sees the bridge's writer: ros2 topic info -v /chatter
+Type: std_msgs/msg/String
+
+Publisher count: 2
+
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: std_msgs/msg/String
+Topic type hash: INVALID
+Endpoint type: PUBLISHER
+GID: 01.0f.a5.d4.17.00.37.c6.00.00.00.00.00.00.01.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: std_msgs/msg/String
+Topic type hash: INVALID
+Endpoint type: PUBLISHER
+GID: 01.0f.a5.d4.17.00.37.c6.01.00.00.00.00.00.01.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 2
+
+Node name: _ros2cli_2642
+Node namespace: /
+Topic type: std_msgs/msg/String
+Topic type hash: RIHS01_df668c740482bbd48fb39d76a70dfd4bd59db1288021743503259e948f6b1a18
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.72.8c.52.0a.59.90.00.00.00.00.00.00.07.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: std_msgs/msg/String
+Topic type hash: INVALID
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.a5.d4.15.40.4f.b1.00.00.00.00.00.00.01.04
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+== (log only) ros2 node list
 == status
 agent: connected
 sessions: 1
@@ -42,7 +119,118 @@ published: 1
 lost: 0
 == stop
 nothing left running
-== what the reader printed (Terminal B)
+== Ctrl+C in Terminals B and C
+The daemon is not running
+== what Terminal B printed (ros2 topic echo /chatter)
+data: hello from QNX
+---
+data: after the Agent restart
+---
+data: after the ros2fs restart
+---
+== what Terminal C printed (ros2 topic echo /mcu/temperature)
+data: 41.0
+---
+data: 41.14993667602539
+---
+data: 41.29949951171875
+---
+data: 41.44831466674805
+---
+data: 41.59600830078125
+---
+data: 41.742210388183594
+---
+data: 41.88656234741211
+---
+data: 42.02869415283203
+---
+data: 42.16825485229492
+---
+data: 42.30489730834961
+---
+data: 42.43827819824219
+---
+data: 42.56806182861328
+---
+data: 42.69392776489258
+---
+data: 42.81555938720703
+---
+data: 42.93265151977539
+---
+data: 43.044918060302734
+---
+data: 43.152069091796875
+---
+data: 43.253841400146484
+---
+data: 43.349979400634766
+---
+data: 43.44024658203125
+---
+data: 43.5244140625
+---
+data: 43.60226821899414
+---
+data: 43.673622131347656
+---
+data: 43.7382926940918
+---
+data: 43.79611587524414
+---
+data: 43.846954345703125
+---
+data: 43.89067459106445
+---
+data: 43.92716979980469
+---
+data: 43.95634841918945
+---
+data: 43.9781379699707
+---
+data: 43.99248504638672
+---
+data: 43.999351501464844
+---
+data: 43.998722076416016
+---
+data: 43.990596771240234
+---
+data: 43.97499465942383
+---
+data: 43.95195770263672
+---
+data: 43.92154312133789
+---
+data: 43.883827209472656
+---
+data: 43.83890151977539
+---
+data: 43.78688049316406
+---
+data: 43.7278938293457
+---
+data: 43.662086486816406
+---
+data: 43.58962631225586
+---
+data: 43.51069641113281
+---
+data: 43.42548751831055
+---
+data: 43.33422088623047
+---
+data: 43.23711395263672
+---
+data: 43.13441848754883
+---
+data: 43.026390075683594
+---
+data: 42.91329574584961
+---
+== the ROS 2 readers' error output
+== what the fallback reader on QNX printed
 /chatter: hello from QNX
 /mcu/temperature: 41.00
 /mcu/temperature: 41.15
@@ -96,16 +284,21 @@ nothing left running
 /mcu/temperature: 42.91
 /chatter: after the Agent restart
 /chatter: after the ros2fs restart
-== the reader's error output
-dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
+== the fallback reader's error output
 dds_echo: reading rt/mcu/temperature (std_msgs::msg::dds_::Float32_) on domain 0
+dds_echo: reading rt/chatter (std_msgs::msg::dds_::String_) on domain 0
 Terminated 
-demo-check.sh: ok: the reader printed /chatter: hello from QNX
-demo-check.sh: ok: the reader printed /chatter: after the Agent restart
-demo-check.sh: ok: the reader printed /chatter: after the ros2fs restart
+demo-check.sh: ok: ros2 topic echo printed data: hello from QNX
+demo-check.sh: ok: the fallback reader printed /chatter: hello from QNX
+demo-check.sh: ok: ros2 topic echo printed data: after the Agent restart
+demo-check.sh: ok: the fallback reader printed /chatter: after the Agent restart
+demo-check.sh: ok: ros2 topic echo printed data: after the ros2fs restart
+demo-check.sh: ok: the fallback reader printed /chatter: after the ros2fs restart
+demo-check.sh: ok: ros2 topic list -t shows /chatter [std_msgs/msg/String]
 demo-check.sh: ok: the qnx step shows QNX 8.0.0 on the VM and qcc's x86_64 target
 demo-check.sh: ok: two Agents run as 1000, ros2fs as 1001
-demo-check.sh: ok: SLM restarted the UDP Agent (1257493, then 1503253)
-demo-check.sh: ok: SLM restarted ros2fs (1265689, then 1650720)
-demo-check.sh: the reader printed 50 of the microcontroller's 50 readings
+demo-check.sh: ok: SLM restarted the UDP Agent (17784855, then 18022423)
+demo-check.sh: ok: SLM restarted ros2fs (17784857, then 18169881)
+demo-check.sh: ok: ros2 topic echo printed all 50 readings
+demo-check.sh: ok: the fallback reader printed all 50 readings
 demo-check.sh: passed

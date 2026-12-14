@@ -1,7 +1,7 @@
 # UndefinedBehaviorSanitizer (ros2fs and its tests built with -fsanitize=undefined) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 1e2b5df
+# commit: 9526385
 # command: scripts/qnx-checks.sh
-# host time: 2026-12-12 14:32:20 CST
+# host time: 2026-12-14 16:17:33 CST
 -- unit tests
 unit exit 0
 [  PASSED  ] 15 tests.

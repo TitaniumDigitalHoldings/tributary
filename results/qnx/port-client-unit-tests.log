@@ -1,19 +1,19 @@
 # port-client upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 1e2b5df
+# commit: 9526385
 # command: scripts/qnx-tests.sh port-client
-# host time: 2026-12-12 14:31:26 CST
+# host time: 2026-12-14 16:16:41 CST
 # programs: custom_transport_test serial_comm_transport_test CommonReliableStream InputBestEffortStream InputReliableStream ObjectId OutputBestEffortStream OutputReliableStream SeqNum Session SessionInfo StreamId StreamStorage Submessage Utils WriteReadAccess
 # each program runs in its own folder with the data files CMake put next to it
 QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 === RUN PROGRAM custom_transport_test
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 6 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 6 tests from CustomComm
 [ RUN      ] CustomComm.SingleWriteReadTest
-[       OK ] CustomComm.SingleWriteReadTest (24 ms)
+[       OK ] CustomComm.SingleWriteReadTest (17 ms)
 [ RUN      ] CustomComm.MultiWriteReadTest
-[       OK ] CustomComm.MultiWriteReadTest (17 ms)
+[       OK ] CustomComm.MultiWriteReadTest (16 ms)
 [ RUN      ] CustomComm.SingleOctetTest
 [       OK ] CustomComm.SingleOctetTest (0 ms)
 [ RUN      ] CustomComm.NoPayloadTest
@@ -21,22 +21,22 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [ RUN      ] CustomComm.WorstStuffingTest
 [       OK ] CustomComm.WorstStuffingTest (0 ms)
 [ RUN      ] CustomComm.FatigueTest
-[       OK ] CustomComm.FatigueTest (5676 ms)
-[----------] 6 tests from CustomComm (5719 ms total)
+[       OK ] CustomComm.FatigueTest (5491 ms)
+[----------] 6 tests from CustomComm (5526 ms total)
 
 [----------] Global test environment tear-down
-[==========] 6 tests from 1 test suite ran. (5720 ms total)
+[==========] 6 tests from 1 test suite ran. (5527 ms total)
 [  PASSED  ] 6 tests.
 === PROGRAM PASSED custom_transport_test
 === RUN PROGRAM serial_comm_transport_test
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 8 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 8 tests from SerialComm
 [ RUN      ] SerialComm.SingleWriteReadTest
-[       OK ] SerialComm.SingleWriteReadTest (12 ms)
+[       OK ] SerialComm.SingleWriteReadTest (13 ms)
 [ RUN      ] SerialComm.MultiWriteReadTest
-[       OK ] SerialComm.MultiWriteReadTest (12 ms)
+[       OK ] SerialComm.MultiWriteReadTest (11 ms)
 [ RUN      ] SerialComm.SingleOctetTest
 [       OK ] SerialComm.SingleOctetTest (0 ms)
 [ RUN      ] SerialComm.NoPayloadTest
@@ -44,21 +44,21 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [ RUN      ] SerialComm.WorstStuffingTest
 [       OK ] SerialComm.WorstStuffingTest (1 ms)
 [ RUN      ] SerialComm.FatigueTest
-C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/Micro-XRCE-DDS-Client/test/transport/serial_comm/SerialComm.cpp:167: Failure
+<repo>/build/qnx/src/Micro-XRCE-DDS-Client/test/transport/serial_comm/SerialComm.cpp:167: Failure
 Expected equality of these values:
   recv_counter
     Which is: 8595
   sent_counter
     Which is: 8597
-[  FAILED  ] SerialComm.FatigueTest (1636 ms)
+[  FAILED  ] SerialComm.FatigueTest (1643 ms)
 [ RUN      ] SerialComm.SplitMessageTest
-[       OK ] SerialComm.SplitMessageTest (82 ms)
+[       OK ] SerialComm.SplitMessageTest (78 ms)
 [ RUN      ] SerialComm.NoiseTest
-[       OK ] SerialComm.NoiseTest (12 ms)
+[       OK ] SerialComm.NoiseTest (10 ms)
 [----------] 8 tests from SerialComm (1760 ms total)
 
 [----------] Global test environment tear-down
-[==========] 8 tests from 1 test suite ran. (1760 ms total)
+[==========] 8 tests from 1 test suite ran. (1761 ms total)
 [  PASSED  ] 7 tests.
 [  FAILED  ] 1 test, listed below:
 [  FAILED  ] SerialComm.FatigueTest
@@ -66,7 +66,7 @@ Expected equality of these values:
  1 FAILED TEST
 === PROGRAM FAILED serial_comm_transport_test (exit 1)
 === RUN PROGRAM CommonReliableStream
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 3 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 3 tests from CommonReliableStreamTest
@@ -83,7 +83,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 3 tests.
 === PROGRAM PASSED CommonReliableStream
 === RUN PROGRAM InputBestEffortStream
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 4 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 4 tests from InputBestEffortStreamTest
@@ -102,7 +102,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 4 tests.
 === PROGRAM PASSED InputBestEffortStream
 === RUN PROGRAM InputReliableStream
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 15 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 15 tests from InputReliableStreamTest
@@ -139,11 +139,11 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [----------] 15 tests from InputReliableStreamTest (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 15 tests from 1 test suite ran. (0 ms total)
+[==========] 15 tests from 1 test suite ran. (1 ms total)
 [  PASSED  ] 15 tests.
 === PROGRAM PASSED InputReliableStream
 === RUN PROGRAM ObjectId
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 3 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 3 tests from ObjectIdTest
@@ -160,7 +160,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 3 tests.
 === PROGRAM PASSED ObjectId
 === RUN PROGRAM OutputBestEffortStream
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 7 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 7 tests from OutputBestEffortStreamTest
@@ -185,7 +185,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 7 tests.
 === PROGRAM PASSED OutputBestEffortStream
 === RUN PROGRAM OutputReliableStream
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 24 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 24 tests from OutputReliableStreamTest
@@ -240,11 +240,11 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [----------] 24 tests from OutputReliableStreamTest (0 ms total)
 
 [----------] Global test environment tear-down
-[==========] 24 tests from 1 test suite ran. (0 ms total)
+[==========] 24 tests from 1 test suite ran. (1 ms total)
 [  PASSED  ] 24 tests.
 === PROGRAM PASSED OutputReliableStream
 === RUN PROGRAM SeqNum
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 15 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 15 tests from SeqNumTest
@@ -285,7 +285,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 15 tests.
 === PROGRAM PASSED SeqNum
 === RUN PROGRAM Session
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 29 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 29 tests from SessionTest
@@ -354,7 +354,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 29 tests.
 === PROGRAM PASSED Session
 === RUN PROGRAM SessionInfo
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 7 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 7 tests from SessionInfoTest
@@ -379,7 +379,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 7 tests.
 === PROGRAM PASSED SessionInfo
 === RUN PROGRAM StreamId
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 6 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 6 tests from StreamIdTest
@@ -402,7 +402,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 6 tests.
 === PROGRAM PASSED StreamId
 === RUN PROGRAM StreamStorage
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 9 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 9 tests from StreamStorageTest
@@ -431,7 +431,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 9 tests.
 === PROGRAM PASSED StreamStorage
 === RUN PROGRAM Submessage
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 3 tests from 2 test suites.
 [----------] Global test environment set-up.
 [----------] 2 tests from SubmessageTest
@@ -451,7 +451,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 3 tests.
 === PROGRAM PASSED Submessage
 === RUN PROGRAM Utils
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 1 test from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 1 test from UtilsTest
@@ -464,7 +464,7 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [  PASSED  ] 1 test.
 === PROGRAM PASSED Utils
 === RUN PROGRAM WriteReadAccess
-Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/googletest/googletest/src/gtest_main.cc
+Running main() from <repo>/build/qnx/src/googletest/googletest/src/gtest_main.cc
 [==========] Running 5 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 5 tests from WriteReadAccessTest
@@ -478,10 +478,10 @@ Running main() from C:/Users/user/qnx-hackathon/micro-ros-bridge/build/qnx/src/g
 [       OK ] WriteReadAccessTest.BufferTopic (0 ms)
 [ RUN      ] WriteReadAccessTest.ReadFormatData
 [       OK ] WriteReadAccessTest.ReadFormatData (0 ms)
-[----------] 5 tests from WriteReadAccessTest (0 ms total)
+[----------] 5 tests from WriteReadAccessTest (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 5 tests from 1 test suite ran. (0 ms total)
+[==========] 5 tests from 1 test suite ran. (1 ms total)
 [  PASSED  ] 5 tests.
 === PROGRAM PASSED WriteReadAccess
 === SUMMARY port-client: 15 programs passed, 1 failed

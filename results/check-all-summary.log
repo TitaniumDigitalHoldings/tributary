@@ -1,7 +1,7 @@
 # scripts/check-all.sh: one line per step (full output: build/check-all.log, not kept)
-# commit: 1e2b5df
+# commit: 9526385
 # command: scripts/check-all.sh
-# host time: 2026-12-12 14:23:31 CST
+# host time: 2026-12-14 16:09:03 CST
 # qcc target:  12.2.0,gcc_ntox86_64 (default)
 # QEMU: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
 # QNX: QNX 8.0.0 2026/10/30-09:10:05EDT
@@ -26,5 +26,6 @@ PASS  SLM recovery on QNX
 PASS  the video demo on QNX
 PASS  kernel traces on QNX
 PASS  codelab, every step on QNX
-# finished: 2026-12-12 14:35:59 CST
+PASS  no log or document names the machine's user
+# finished: 2026-12-14 16:22:02 CST
 check-all: every check passed
