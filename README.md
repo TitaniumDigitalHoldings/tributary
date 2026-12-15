@@ -13,7 +13,7 @@ Agent. This entry ports it to QNX OS 8.0:
 - the Micro XRCE-DDS Agent and Client, at the versions micro-ROS Jazzy pins;
 - their own test suites run on QNX: all of the Agent's, and 15 of the
   Client's 16 programs (the one failure is analysed in DECISIONS.md D7);
-- packaging for QNX's open-source program, and upstream patches drafted.
+- packaging for QNX's open-source program, and the upstream pull requests opened.
 
 It also adds **ros2fs**, a QNX-native way in. A resource manager serves
 `/dev/ros2`, so any QNX process allowed to write there, even a shell `echo`,
@@ -34,9 +34,17 @@ at the versions [micro-ROS](https://micro.ros.org/) Jazzy pins (its
 [micro-ROS-Agent, branch jazzy](https://github.com/micro-ROS/micro-ROS-Agent/tree/jazzy),
 builds Agent v2.4.3). This is a new repository, not a fork: the upstream
 sources are fetched by URL at pinned commits (`scripts/sources.txt`,
-`scripts/deps.sha256`), and our changes to them are patch files. Pull
-requests are drafted in [`packaging/upstream/`](packaging/upstream/), not
-yet opened.
+`scripts/deps.sha256`), and our changes to them are patch files. The pull
+requests are open upstream: the Client [#432](https://github.com/eProsima/Micro-XRCE-DDS-Client/pull/432), the Agent
+[#426](https://github.com/eProsima/Micro-XRCE-DDS-Agent/pull/426), qnx-ports/build-files
+[#386](https://github.com/qnx-ports/build-files/pull/386) and qnx-ports/aports
+[#996](https://github.com/qnx-ports/aports/pull/996), plus an issue on the Client,
+[#433](https://github.com/eProsima/Micro-XRCE-DDS-Client/issues/433). Their texts are in
+[`packaging/upstream/`](packaging/upstream/). The Agent pull request is rebased
+onto the Agent's current master (v3.0.2, Fast DDS 3.3.1). There, 6 of the 17
+tests in `agent-unit-tests` fail on QNX, and the same six fail on Linux on
+unpatched master, so our changes do not cause them; #426 says so. The
+v2.4.3 port this repository builds passes all of the Agent's tests.
 
 ## Evidence of QNX use
 
@@ -202,7 +210,7 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
 - **One Client test fails on QNX:** `SerialComm.FatigueTest`, 2 frames of 8597.
   QNX's FIFO behaves as POSIX requires (`tools/fifo_probe.c`). Our reading is
   that the result depends on how full the test's FIFO gets, but the root cause
-  is not proven. Drafted as an upstream question.
+  is not proven. Opened as an upstream issue, [#433](https://github.com/eProsima/Micro-XRCE-DDS-Client/issues/433).
 - **A non-root Fast-DDS participant cannot create shared memory on QNX** in
   our setup; as root it creates its segments (`results/qnx/e2e.log`,
   step 4). So every DDS
@@ -239,7 +247,7 @@ only for recording a security policy, DECISIONS.md D17). See `ros2fs -h`.
   `ros2 node list` does not show them.
 - **Not tested:** aarch64, real microcontroller hardware, and the CAN
   transport (SocketCAN is Linux-only; QNX CAN is future work). The APKBUILDs
-  are drafted and checked, but not built: abuild runs on QNX Developer
+  are checked and offered upstream ([qnx-ports/aports#996](https://github.com/qnx-ports/aports/pull/996)), but not built: abuild runs on QNX Developer
   Desktop, which we did not have.
 - **AddressSanitizer** runs on QNX only for the single-threaded tests. ros2fs
   and the threaded test stop with ASan's "nested bug" message and no report;

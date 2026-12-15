@@ -20,10 +20,18 @@ square brackets are filled when the repository and the video are public.
   commits by URL (`scripts/sources.txt`, checked against
   `scripts/deps.sha256`); our changes to them are patch files in
   `packaging/build-files/ports/*/patches/`.
-- **Upstream PR URL fields:** blank. The pull requests are drafted, not yet
-  opened (`packaging/upstream/`): one each to eProsima's Agent and Client,
-  one to qnx-ports/build-files and one to qnx-ports/aports, plus one
-  upstream issue.
+- **Upstream PR URL fields:** opened December 14, 2026 (texts in
+  `packaging/upstream/`):
+  - eProsima Micro-XRCE-DDS-Agent: https://github.com/eProsima/Micro-XRCE-DDS-Agent/pull/426
+  - eProsima Micro-XRCE-DDS-Client: https://github.com/eProsima/Micro-XRCE-DDS-Client/pull/432
+  - qnx-ports/build-files: https://github.com/qnx-ports/build-files/pull/386
+  - qnx-ports/aports: https://github.com/qnx-ports/aports/pull/996
+  - Upstream issue, Micro-XRCE-DDS-Client: https://github.com/eProsima/Micro-XRCE-DDS-Client/issues/433
+  - The Agent PR is rebased onto the Agent's current master (v3.0.2, Fast
+    DDS 3.3.1). There, 6 of the 17 tests in `agent-unit-tests` fail on QNX,
+    and the same six fail on Linux on unpatched master, so our changes do
+    not cause them; #426 says so. The v2.4.3 port this entry builds passes
+    all of the Agent's tests.
 - **Repository:** https://github.com/TitaniumDigitalHoldings/tributary
 - **Video:** [VIDEO URL] (2:32)
 - **Best Codelab/Tutorial field:** https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/CODELAB.md
@@ -167,10 +175,10 @@ found no port (the searches are listed in DECISIONS.md D1).
 - Valgrind on QNX found that the upstream Client sends uninitialised stack
   bytes on the wire when it creates its participant, topics and data writers
   (CDR padding). We found the three one run at a time, fixed them with three
-  one-line changes, kept every log, and drafted the upstream PR.
+  one-line changes, kept every log, and opened the upstream PR (https://github.com/eProsima/Micro-XRCE-DDS-Client/pull/432).
 - One upstream test fails on QNX by 2 frames in 8597. We analysed it and
   wrote a probe showing QNX's FIFO behaves as POSIX requires. The root cause
-  is not proven, so it is drafted as an upstream question rather than hidden.
+  is not proven, so it is opened as an upstream issue rather than hidden (https://github.com/eProsima/Micro-XRCE-DDS-Client/issues/433).
 
 ## Accomplishments
 
@@ -204,8 +212,8 @@ found no port (the searches are listed in DECISIONS.md D1).
 
 ## What's next
 
-- Open the upstream pull requests, and offer a `fast-dds` aport so the
-  Agent's aport can build.
+- See the upstream pull requests through review, and offer a `fast-dds`
+  aport so the Agent's aport can build.
 - Typed messages in ros2fs, a QNX CAN transport for the Agent, a security
   policy reviewed rule by rule rather than generated, and runs on aarch64
   hardware.
