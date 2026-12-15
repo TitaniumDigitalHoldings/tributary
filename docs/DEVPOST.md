@@ -1,19 +1,31 @@
 # Devpost submission text
 
-For the owner to paste. The name is Tributary (DECISIONS.md D16). Fields in
+For the submitter to paste. The name is Tributary (DECISIONS.md D16). Fields in
 square brackets are filled when the repository and the video are public.
 
 - **Project name:** Tributary
 - **Tagline:** micro-ROS's bridge on QNX 8.0: microcontrollers, and any QNX
   process, on ROS 2.
 - **Category:** Open-Source Contribution & Ports
-- **Upstream projects:**
-  - https://github.com/eProsima/Micro-XRCE-DDS-Agent
-  - https://github.com/eProsima/Micro-XRCE-DDS-Client
-- **Upstream PR URL fields:** blank until the owner decides (drafts in
-  `packaging/upstream/`; opening them is his yes).
+- **Upstream projects** (referenced by URL; none of their history is in
+  this repository):
+  - Micro XRCE-DDS Agent: https://github.com/eProsima/Micro-XRCE-DDS-Agent
+  - Micro XRCE-DDS Client: https://github.com/eProsima/Micro-XRCE-DDS-Client
+  - micro-ROS: https://micro.ros.org/ and https://github.com/micro-ROS; its
+    Jazzy branch of the micro-ROS Agent,
+    https://github.com/micro-ROS/micro-ROS-Agent/tree/jazzy, builds
+    exactly the XRCE-DDS Agent v2.4.3 this entry ports.
+- **New repository, not a fork:** created for this hackathon (its first
+  commit is December 12, 2026). The upstream sources are fetched at pinned
+  commits by URL (`scripts/sources.txt`, checked against
+  `scripts/deps.sha256`); our changes to them are patch files in
+  `packaging/build-files/ports/*/patches/`.
+- **Upstream PR URL fields:** blank. The pull requests are drafted, not yet
+  opened (`packaging/upstream/`): one each to eProsima's Agent and Client,
+  one to qnx-ports/build-files and one to qnx-ports/aports, plus one
+  upstream issue.
 - **Repository:** [REPO URL]
-- **Video:** [VIDEO URL] (2:53)
+- **Video:** [VIDEO URL] (2:32)
 - **Best Codelab/Tutorial field:** [REPO URL]/blob/master/docs/CODELAB.md
   (the repository's branch is `master`),
   "A QNX 8.0 resource manager that never makes its clients wait on slow
@@ -23,16 +35,80 @@ square brackets are filled when the repository and the video are public.
   micro-xrce-dds, fast-dds, ros2, ros2-jazzy, slm, secpol, valgrind,
   tracelogger
 
-**Video timestamps** (for the description):
+**Video timestamps** (for the description; the final cut, 2:32):
 
-- 0:00 Tributary
-- 0:04 Why a robot needs micro-ROS's bridge
-- 0:20 QNX 8.0, the toolchain, and the Agent's own tests on QNX
-- 0:44 A shell echo into /dev/ros2 becomes a ROS 2 message (read by ros2 topic echo)
-- 1:18 A simulated microcontroller on the serial line, read by ros2 topic echo
-- 1:36 kill -9 the Agent, then the bridge: both come back
-- 2:12 The evidence: kernel trace, security policy, upstream drafts
-- 2:39 Every claim has a log
+- 0:00 Opening scene (AI-generated, not the project)
+- 0:07 Tributary
+- 0:10 Why a robot needs micro-ROS's bridge
+- 0:24 QNX 8.0 on the VM (`uname -a` and `pidin info` at 0:28), the toolchain, and the Agent's own tests on QNX (0:37)
+- 0:42 SLM's processes and their users; a shell echo into /dev/ros2 becomes a ROS 2 message (read by ros2 topic echo at 0:56)
+- 1:07 A simulated microcontroller on the serial line, read by ros2 topic echo
+- 1:18 kill -9 the Agent, then the bridge: both come back
+- 1:48 The evidence: kernel trace (1:48), security policy (1:58), upstream drafts (2:06)
+- 2:12 Every claim has a log
+- 2:19 Closing scene (AI-generated, not the project)
+
+**Where QNX is on camera:**
+
+- 0:28 Terminal A, `bash scripts/demo.sh qnx`: on the VM, `uname -a`
+  prints `QNX qnxvm-c 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` and
+  `pidin info` prints `CPU:X86_64 Release:8.0.0`; then qcc's
+  `gcc_ntox86_64` target and ros2fs as an x86-64 program.
+- 0:45 `bash scripts/demo.sh who`: the processes SLM started on QNX and
+  their users (two MicroXRCEAgent as 1000, ros2fs as 1001).
+- 0:53 to 0:56 a write into `/dev/ros2/chatter` on QNX arrives on the ROS 2
+  topic.
+- 1:19 to 1:47 `kill -9` on QNX: the Agent's old and new process IDs, then
+  ros2fs's, each restarted by SLM.
+- 1:48, 1:58 and 2:06: the QNX kernel trace summary, the security policy
+  log from the second QNX image, and the upstream drafts.
+
+## Best use of QNX-specific technologies
+
+Each QNX feature Tributary uses, the file that uses it, and the log from
+the QNX target that proves it:
+
+- **A resource manager:** `/dev/ros2`, a directory of topic files any
+  allowed process can `write()` to, even a shell `echo` (`resmgr_attach`
+  with `_RESMGR_FLAG_DIR`, `iofunc`, `iofunc_check_access`):
+  `src/ros2fs/ros2fs.c`; `results/qnx/e2e.log`,
+  `results/qnx/integration.log` (`EAGAIN` when the queue is full, `EACCES`
+  for a user without write access).
+- **Native message passing with priority inheritance:** a `write()` to
+  `/dev/ros2` is a QNX message served at the writer's priority; the thread
+  that answers it only copies and replies, and a queue hands the message to
+  the publisher thread: `src/ros2fs/ros2fs.c`, `src/ros2fs/msgq.c`.
+- **Kernel tracing** shows it: with the Agent dead and every CPU busy, the
+  thread that answers writes only received, ran and was ready, at the
+  writer's priority (`tracelogger`, `traceprinter`): `scripts/trace.sh`,
+  `tools/trace_summary.py`; `results/qnx/trace/summary.log`, raw
+  `results/qnx/trace/*.kev.gz`.
+- **Real-time scheduling:** the publisher thread runs `SCHED_RR` at the
+  priority given with `-P`: `src/ros2fs/publisher.c`.
+- **SLM** starts both Agents and ros2fs, and restarts one that dies (shown
+  for the UDP Agent and ros2fs): `qnx/slm-micro-ros.xml`,
+  `scripts/slm-demo.sh`; `results/qnx/slm.log`, `results/qnx/demo.log`.
+- **Giving up root after registering a path:** ros2fs registers
+  `/dev/ros2` as root, then runs as `user1` (`setgroups`, `setgid`,
+  `setuid` after `resmgr_attach`, `-U`), and checks it cannot regain root:
+  `src/ros2fs/ros2fs.c`; user IDs in `results/qnx/slm.log`.
+- **A security policy** (`secpolgenerate`, `SLM:type`, `on -T`, an image
+  built with `mkqnximage --secpol=secure`): each piece runs under its own
+  type, and a program of an Agent's type cannot write to `/dev/ros2` even
+  as the same user as an allowed writer: `qnx/micro-ros.secpol`,
+  `scripts/secpol.sh`, `scripts/vm.sh`; `results/qnx/secpol.log`.
+- **QNX's serial driver and termios:** the Agent's serial transport on
+  `devc-ser8250` (`/dev/ser2`), with QNX's flow-control flags and line
+  speed: Agent patches 0002 and 0004 in
+  `packaging/build-files/ports/Micro-XRCE-DDS-Agent/patches/`,
+  `tools/mcu_sim.c`; `results/qnx/e2e.log`.
+- **QNX's open-source packaging:** qnx-ports build-files ports built with
+  QNX's recursive make, and the port-built tests pass on QNX:
+  `packaging/build-files/ports/`, `scripts/package-test.sh`;
+  `results/host/package-test.log`, `results/qnx/port-agent-unit-tests.log`.
+- **QNX SDP 8.0's toolchain** (qcc/q++, GCC 12.2, libc++) and QNX's own
+  Fast-DDS recipe: `scripts/deps.sh`, `scripts/xrce.sh`;
+  `results/qnx/agent-unit-tests.log` (10 of 10 programs).
 
 ## Inspiration
 

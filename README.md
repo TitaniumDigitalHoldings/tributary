@@ -29,9 +29,14 @@ cat /dev/ros2/.status                        # the bridge's counters
 
 Category: **Open-Source Contribution & Ports**. Upstream projects:
 [eProsima/Micro-XRCE-DDS-Agent](https://github.com/eProsima/Micro-XRCE-DDS-Agent) and
-[eProsima/Micro-XRCE-DDS-Client](https://github.com/eProsima/Micro-XRCE-DDS-Client).
-Pull requests are drafted in [`packaging/upstream/`](packaging/upstream/) and
-not yet opened.
+[eProsima/Micro-XRCE-DDS-Client](https://github.com/eProsima/Micro-XRCE-DDS-Client),
+at the versions [micro-ROS](https://micro.ros.org/) Jazzy pins (its
+[micro-ROS-Agent, branch jazzy](https://github.com/micro-ROS/micro-ROS-Agent/tree/jazzy),
+builds Agent v2.4.3). This is a new repository, not a fork: the upstream
+sources are fetched by URL at pinned commits (`scripts/sources.txt`,
+`scripts/deps.sha256`), and our changes to them are patch files. Pull
+requests are drafted in [`packaging/upstream/`](packaging/upstream/), not
+yet opened.
 
 ## Evidence of QNX use
 
@@ -57,7 +62,24 @@ main image. The security policy runs on a second image and has its own log
 | Valgrind found an upstream Client bug: without our patch 0004, ros2fs sends uninitialised stack bytes from the Client's participant, topic and data-writer creation; with it, none | Valgrind on the QNX target | Client patch 0004, `scripts/qnx-checks.sh` (`valgrind_unpatched`) | `results/qnx/valgrind_unpatched.log`, `results/qnx/valgrind-0004-*.log`, `results/qnx/valgrind.log` |
 | The ports build with QNX's own recursive make (on the Windows host); the packaged Agent runs on QNX, and the port-built tests pass there (Agent 10 of 10, Client 15 of 16) | qnx-ports build-files layout | `packaging/build-files/ports/`, `scripts/package-test.sh` | `results/host/package-test.log`, `results/qnx/port-*-unit-tests.log` |
 
-Video times for each shot are added once the video is recorded.
+In the video (2:32; `docs/VIDEO-SCRIPT.md`), which opens (0:00 to 0:07)
+and closes (2:19 to 2:28) with AI-generated scenes; everything between
+them runs live on QNX:
+
+- 0:28 QNX 8.0 on the VM (`uname -a`, `pidin info`), qcc's x86_64 target,
+  and ros2fs as a QNX x86_64 program; 0:37 the Agent's own tests on QNX,
+  10 of 10 programs;
+- 0:45 SLM's processes and their users;
+- 0:53 `echo` into `/dev/ros2/chatter`, printed by ROS 2's `ros2 topic
+  echo` at 0:56; 1:00 `ros2 topic info` counts the bridge as the
+  publisher;
+- 1:07 the simulated microcontroller on the VM's UART, its readings on
+  ROS 2 from 1:12;
+- 1:18 `kill -9` the Agent, then ros2fs: SLM restarts each and publishing
+  carries on;
+- 1:48 the kernel trace summary, 1:58 the security policy's refusals,
+  2:06 the drafted upstream pull requests;
+- 2:12 this table.
 
 ## How it fits together
 

@@ -3,6 +3,9 @@
 How to record `docs/VIDEO-SCRIPT.md`. About 15 minutes to set up and 3 to
 record. It runs a VM, so pick a time when nothing else needs the machine.
 
+The times in this guide are the recording plan's. The final cut (2:32, with
+an AI-generated opening and closing) is timed in `docs/VIDEO-SCRIPT.md`.
+
 ## Before you start (once)
 
 1. Everything must be built:
