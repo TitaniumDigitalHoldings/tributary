@@ -1,5 +1,5 @@
 # build-files ports built with QNX's make
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/package-test.sh
 # host time: 2026-12-14 16:43:27 CST
 == port Micro-CDR

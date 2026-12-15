@@ -250,7 +250,7 @@ Agent stops answering are counted as lost, not retried.
     The independent re-check found this. In an earlier version the grace was
     taken per topic, so a reconnect with N topics paused for N seconds, and a
     trace whose writer started on a new topic recorded 27 of 200 writes
-    refused (the summary at commit 1b22b37). Now a reconnect pauses once,
+    refused (the summary at commit b876f17). Now a reconnect pauses once,
     and `scripts/trace.sh` makes one warm-up write first, so its traces show
     the steady state.
   - Limit: one second is a margin, not a guarantee. On a slow or busy network,
@@ -438,7 +438,7 @@ would narrow it.
 - **Reports from QNX libc's `poll()`.** Some Valgrind runs of ros2fs report
   "Syscall param MsgSendv(siov[0]) points to uninitialised byte(s)" on the
   publisher thread, with the bytes "created by a stack allocation" in
-  libc's `_poll`. The full check run at 6c2e096 had 3 (kept as
+  libc's `_poll`. The full check run at 7bbc5a1 had 3 (kept as
   `results/qnx/valgrind-poll-reports.log`, whose verdict says FAIL: the
   classifier below came after it. Its stamp says "-dirty" because the
   cppcheck fix was edited in during that run, after the build); other runs
@@ -536,8 +536,8 @@ the bridge. On the main image, which has no policy, SLM ignores the types.
   publisher thread opened its UDP socket sometimes before ros2fs gave up
   root and sometimes after. No log of the two disagreeing runs was kept;
   the policy's history shows the network rules before and after the code
-  change that fixed it (`git diff 449f4a9 64d9a4a -- qnx/micro-ros.secpol`,
-  with d174d58 in between). ros2fs now opens the socket before, in the
+  change that fixed it (`git diff 291b6cd 8be87b1 -- qnx/micro-ros.secpol`,
+  with 1c27d09 in between). ros2fs now opens the socket before, in the
   caller, and the two stamped runs agree.
 
 **What it enforces** (`results/qnx/secpol.log`, 26 checks):

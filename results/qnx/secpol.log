@@ -1,5 +1,5 @@
 # security policy, mode enforce, on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c, the secpol image)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/secpol.sh enforce
 # host time: 2026-12-14 16:52:09 CST
 -- image MAC (new for each image build): 52:54:00:d2:06:84

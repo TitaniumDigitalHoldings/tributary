@@ -1,5 +1,5 @@
 # scripts/check-all.sh: one line per step (full output: build/check-all.log, not kept)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/check-all.sh
 # host time: 2026-12-14 16:39:40 CST
 # qcc target:  12.2.0,gcc_ntox86_64 (default)

@@ -1,5 +1,5 @@
 # unit tests and integration test (release build) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/qnx-checks.sh
 # host time: 2026-12-14 16:47:27 CST
 -- unit tests

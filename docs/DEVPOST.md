@@ -24,10 +24,10 @@ square brackets are filled when the repository and the video are public.
   opened (`packaging/upstream/`): one each to eProsima's Agent and Client,
   one to qnx-ports/build-files and one to qnx-ports/aports, plus one
   upstream issue.
-- **Repository:** [REPO URL]
+- **Repository:** https://github.com/TitaniumDigitalHoldings/tributary
 - **Video:** [VIDEO URL] (2:32)
-- **Best Codelab/Tutorial field:** [REPO URL]/blob/master/docs/CODELAB.md
-  (the repository's branch is `master`),
+- **Best Codelab/Tutorial field:** https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/CODELAB.md
+  (the repository's branch is `main`),
   "A QNX 8.0 resource manager that never makes its clients wait on slow
   work". The same tutorial as a PDF: `docs/TUTORIAL.pdf`.
 - **Project guide (PDF):** `docs/PROJECT-GUIDE.pdf`

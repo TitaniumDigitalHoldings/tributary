@@ -1,5 +1,5 @@
 # the video demo (scripts/demo.sh) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c), read by ROS 2 Jazzy in WSL
-# commit: 26c8021
+# commit: 0a838ad
 # command: scripts/demo-check.sh
 # host time: 2026-12-14 18:17:07 CST
 # ROS 2 in WSL: ros-jazzy-fastrtps 2.14.7-1noble.20260911.035053;ros-jazzy-rmw-fastrtps-cpp 8.4.5-1noble.20261105.065411;ros-jazzy-ros-base 0.11.0-1noble.20261105.164630;ros-jazzy-ros2cli 0.32.14-1noble.20261105.101733

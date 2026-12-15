@@ -1,5 +1,5 @@
 # docs/CODELAB.md, every step on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: f11cbab
+# commit: eab5c22
 # command: scripts/codelab-check.sh
 # host time: 2026-12-12 12:46:24 CST
 == step 2: build

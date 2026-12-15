@@ -1,5 +1,5 @@
 # Valgrind memcheck (release build with debug info) on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 6c2e096-dirty
+# commit: 7bbc5a1-dirty
 # command: scripts/qnx-checks.sh
 # host time: 2026-12-12 11:56:31 CST
 -- unit tests under Valgrind

@@ -1,5 +1,5 @@
 # port-agent upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/qnx-tests.sh port-agent
 # host time: 2026-12-14 16:46:21 CST
 # programs: tree_test agent-unit-tests test-input-stream test-output-stream ced-middleware-unit-tests test-root test-baud-rate-conversion test-xrce-types test-seq-num test-token-bucket

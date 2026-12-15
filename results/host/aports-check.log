@@ -1,5 +1,5 @@
 # APKBUILD checks
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/check-aports.sh
 # host time: 2026-12-14 16:43:24 CST
 == micro-cdr

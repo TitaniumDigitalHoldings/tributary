@@ -1,5 +1,5 @@
 # client upstream unit tests on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/qnx-tests.sh client
 # host time: 2026-12-14 16:45:23 CST
 # programs: custom_transport_test serial_comm_transport_test CommonReliableStream InputBestEffortStream InputReliableStream ObjectId OutputBestEffortStream OutputReliableStream SeqNum Session SessionInfo StreamId StreamStorage Submessage Utils WriteReadAccess

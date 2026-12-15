@@ -1,5 +1,5 @@
 # the bridge under SLM on QNX OS 8.0 x86_64 (QEMU VM qnxvm-c)
-# commit: 6342ed9
+# commit: 129e99c
 # command: scripts/slm-demo.sh
 # host time: 2026-12-14 16:49:24 CST
 == 1. SLM starts the Agents and ros2fs
