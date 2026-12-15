@@ -267,4 +267,4 @@ CMake and XML files carry an `SPDX-License-Identifier: Apache-2.0` line
 projects keep their Apache-2.0 license. The ports' build files are ours
 and carry the same Apache-2.0 line.
 
-AI disclosure: built with an AI-native process in which every change is reviewed and tested against real use.
+AI disclosure: built with an AI-native process in which every change is reviewed and tested against real use. The opening and closing scenes and the narration were generated with AI; everything between them is the project running live on QNX.
