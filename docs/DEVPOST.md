@@ -134,4 +134,4 @@ found no port (the searches are listed in DECISIONS.md D1).
   policy reviewed rule by rule rather than generated, and runs on aarch64
   hardware.
 
-AI disclosure: built with an AI-native process.
+AI disclosure: built with an AI-native process in which every change is reviewed and tested against real use.
