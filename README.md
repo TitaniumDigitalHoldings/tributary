@@ -1,5 +1,7 @@
 # Tributary: micro-ROS's bridge on QNX OS 8.0
 
+**Quick Start Guide (PDF):** [docs/QUICK-START-GUIDE.pdf](docs/QUICK-START-GUIDE.pdf), set up and run the demo on QNX OS 8.0, step by step.
+
 *The entry's name, chosen December 12, 2026 (DECISIONS.md D16).*
 
 A ROS 2 robot is more than its main computer. Its motor drivers, IMUs and
