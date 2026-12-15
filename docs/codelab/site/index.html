@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tributary codelab: a QNX 8.0 resource manager that never makes its clients wait on slow work</title>
+<meta name="description" content="A QNX 8.0 resource manager that answers every write at once, and a kernel trace that proves it.">
+<meta property="og:title" content="Tributary codelab: a QNX 8.0 resource manager that never makes its clients wait on slow work">
+<meta property="og:description" content="A QNX 8.0 resource manager that answers every write at once, and a kernel trace that proves it.">
+<meta name="theme-color" content="#181c1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181c1e'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff443a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="assets/codelab.css">
+</head>
+<body>
+<div class="topline" aria-hidden="true"></div>
+<div class="topbar" aria-hidden="true"><span class="tn">Tributary</span><span class="ts"></span><span class="tc"></span></div>
+<section class="print-cover" aria-hidden="true">
+<div class="glow" style="background: radial-gradient(ellipse 60% 60% at 50% 82%, rgba(255,68,58,0.24), rgba(255,68,58,0) 70%);"></div>
+<svg class="deco" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs><radialGradient id="fade" cx="50%" cy="72%" r="65%"><stop offset="0" stop-color="#ff443a" stop-opacity="0.55"/><stop offset="1" stop-color="#ff443a" stop-opacity="0"/></radialGradient></defs>
+  <g fill="none" stroke="url(#fade)" stroke-width="1.2" opacity="0.55"><path d="M-20 40 C 260 40, 380 520.0, 700 537.5 S 1100 547.5, 1300 547.5" />
+<path d="M-20 120 C 260 120, 380 536.0, 700 546.5 S 1100 552.5, 1300 552.5" />
+<path d="M-20 210 C 260 210, 380 552.0, 700 555.5 S 1100 557.5, 1300 557.5" />
+<path d="M-20 300 C 260 300, 380 568.0, 700 564.5 S 1100 562.5, 1300 562.5" />
+<path d="M-20 640 C 260 640, 380 584.0, 700 573.5 S 1100 567.5, 1300 567.5" />
+<path d="M-20 700 C 260 700, 380 600.0, 700 582.5 S 1100 572.5, 1300 572.5" /></g>
+</svg>
+<div class="pc-eyebrow"><span class="dot"></span>Codelab  ·  QNX OS 8.0</div>
+<div class="pc-title">Writes that never wait</div>
+<svg class="swoosh" width="520" height="40" viewBox="0 0 520 40">
+  <defs>
+    <linearGradient id="sg520" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff443a"/><stop offset="0.75" stop-color="#ff443a"/><stop offset="1" stop-color="#ff443a" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sf520" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path d="M10 28 C 130.0 10, 312.0 12, 516 10 C 312.0 15, 156.0 18, 16 35 Z" fill="url(#sg520)" filter="url(#sf520)" opacity="0.75"/>
+  <path d="M10 28 C 130.0 10, 312.0 12, 516 10 C 312.0 15, 156.0 18, 16 35 Z" fill="url(#sg520)"/>
+</svg>
+<div class="pc-sub">A QNX 8.0 resource manager that answers every write at once, and a kernel trace that proves it.</div>
+<div class="pc-hero"><div class="term"><div class="bar"><span class="lbl">Refused at once, served at the writer&#x27;s priority</span><span class="src">results/qnx/codelab-sample.log</span></div><div class="scr"><div class="ln c">./flood /dev/handoff 20 60</div><div class="ln h">flood (pid 92663830): 9 accepted, 11 refused with EAGAIN</div><div class="ln n">The kernel trace: the thread that answers writes</div><div class="ln o">     24 thread 1  RECEIVE  priority 60</div><div class="ln h">     24 thread 1  RUNNING  priority 60</div><div class="ln n">and the slow side</div><div class="ln o">      6 thread 2  NANOSLEEP  priority 10</div><div class="ln o">      6 thread 2  REPLY  priority 10</div></div></div></div>
+<div class="pc-foot"><b>Titanium Digital Holdings</b><span>Built on QNX OS 8.0</span></div>
+</section>
+<header class="cover">
+<div class="glow" style="background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(255,68,58,0.22), rgba(255,68,58,0) 70%);"></div>
+<svg class="deco" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs><radialGradient id="fade" cx="50%" cy="72%" r="65%"><stop offset="0" stop-color="#ff443a" stop-opacity="0.55"/><stop offset="1" stop-color="#ff443a" stop-opacity="0"/></radialGradient></defs>
+  <g fill="none" stroke="url(#fade)" stroke-width="1.2" opacity="0.55"><path d="M-20 40 C 260 40, 380 520.0, 700 537.5 S 1100 547.5, 1300 547.5" />
+<path d="M-20 120 C 260 120, 380 536.0, 700 546.5 S 1100 552.5, 1300 552.5" />
+<path d="M-20 210 C 260 210, 380 552.0, 700 555.5 S 1100 557.5, 1300 557.5" />
+<path d="M-20 300 C 260 300, 380 568.0, 700 564.5 S 1100 562.5, 1300 562.5" />
+<path d="M-20 640 C 260 640, 380 584.0, 700 573.5 S 1100 567.5, 1300 567.5" />
+<path d="M-20 700 C 260 700, 380 600.0, 700 582.5 S 1100 572.5, 1300 572.5" /></g>
+</svg>
+<div class="eyebrow"><span class="dot"></span>Codelab  ·  QNX OS 8.0</div>
+<h1>Writes that never wait</h1>
+<svg class="swoosh" width="560" height="40" aria-hidden="true" viewBox="0 0 560 40">
+  <defs>
+    <linearGradient id="sg560" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff443a"/><stop offset="0.75" stop-color="#ff443a"/><stop offset="1" stop-color="#ff443a" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sf560" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <path d="M10 28 C 140.0 10, 336.0 12, 556 10 C 336.0 15, 168.0 18, 16 35 Z" fill="url(#sg560)" filter="url(#sf560)" opacity="0.75"/>
+  <path d="M10 28 C 140.0 10, 336.0 12, 556 10 C 336.0 15, 168.0 18, 16 35 Z" fill="url(#sg560)"/>
+</svg>
+<p class="sub">A QNX 8.0 resource manager that answers every write at once, and a kernel trace that proves it.</p>
+<div class="meta"><span class="m"><b>Time</b>about 30 minutes</span><span class="m"><b>Level</b>Beginner to intermediate</span><span class="m"><b>Tested on</b>QNX OS 8.0 in QEMU</span><span class="m"><b>Code</b>about 140 lines of C</span></div>
+<div class="cta"><a class="btn solid" href="#step-1">Start at step 1</a><a class="btn ghost" href="https://github.com/TitaniumDigitalHoldings/tributary" target="_blank" rel="noopener">The repository</a><a class="btn ghost" href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/CODELAB.md" target="_blank" rel="noopener">Plain Markdown version</a></div>
+<div class="hero"><div class="term"><div class="bar"><span class="lbl">Refused at once, served at the writer&#x27;s priority</span><span class="src">results/qnx/codelab-sample.log</span></div><div class="scr"><div class="ln c">./flood /dev/handoff 20 60</div><div class="ln h">flood (pid 92663830): 9 accepted, 11 refused with EAGAIN</div><div class="ln n">The kernel trace: the thread that answers writes</div><div class="ln o">     24 thread 1  RECEIVE  priority 60</div><div class="ln h">     24 thread 1  RUNNING  priority 60</div><div class="ln n">and the slow side</div><div class="ln o">      6 thread 2  NANOSLEEP  priority 10</div><div class="ln o">      6 thread 2  REPLY  priority 10</div></div></div></div>
+</header>
+<div class="layout">
+<nav class="rail" aria-label="Codelab progress"><div class="rt">Before you start</div><ol><li><a href="#how-this-codelab-was-tested"><span class="dotn"><i></i></span><span>How this codelab was tested</span></a></li><li><a href="#the-design-in-one-picture"><span class="dotn"><i></i></span><span>The design in one picture</span></a></li></ol><div class="rt">7 steps</div><ol class="steps"><span class="fill"></span><li><a href="#step-1"><span class="n">1</span><span>Get the tools and a target</span></a></li><li><a href="#step-2"><span class="n">2</span><span>Build</span></a></li><li><a href="#step-3"><span class="n">3</span><span>Copy to the target</span></a></li><li><a href="#step-4"><span class="n">4</span><span>Start it and write to it</span></a></li><li><a href="#step-5"><span class="n">5</span><span>Fill the ring</span></a></li><li><a href="#step-6"><span class="n">6</span><span>Watch it in a kernel trace</span></a></li><li><a href="#step-7"><span class="n">7</span><span>Clean up</span></a></li></ol><div class="rt">After the steps</div><ol><li><a href="#what-you-learned"><span class="dotn"><i></i></span><span>What you learned</span></a></li><li><a href="#troubleshooting"><span class="dotn"><i></i></span><span>Troubleshooting</span></a></li><li><a href="#where-to-go-next"><span class="dotn"><i></i></span><span>Where to go next</span></a></li><li><a href="#appendix-1"><span class="dotn"><i></i></span><span>The full source: handoff.c</span></a></li><li><a href="#appendix-2"><span class="dotn"><i></i></span><span>The full source: flood.c</span></a></li></ol><div class="pct">Steps done: <b>0 of 7</b></div></nav>
+<main>
+<div class="intro"><div class="eyebrow"><span class="dot"></span>Tributary codelab</div><h2 class="doc-h1" style="margin:12px 0 16px;font-size:clamp(24px,3.6vw,32px);line-height:1.2;color:#fbf8f4">Codelab: a QNX 8.0 resource manager that never makes its clients wait on slow work</h2><div class="glance">
+<ul>
+<li><strong>Time to complete:</strong> about 30 minutes, once you have a QNX OS 8.0 target you can reach with ssh.</li>
+<li><strong>Level:</strong> beginner to intermediate. You can read C. No QNX experience needed.</li>
+<li><strong>Tested on:</strong> QNX OS 8.0 x86_64 (kernel build 2026/10/30) in QEMU with KVM, built with QNX SDP 8.0's <code>qcc</code> (GCC 12.2.0).</li>
+<li><strong>Source:</strong> this repository, Tributary. The pattern you build here is the heart of its <code>/dev/ros2</code> bridge.</li>
+</ul>
+</div>
+<p><strong>What you build:</strong> <code>/dev/handoff</code>, a resource manager of about 140 lines of C.
+Any process can <code>write()</code> to it, even a shell <code>echo</code>. Each write is copied into
+a small ring and answered at once. A second thread drains the ring slowly,
+standing in for a network or a disk. When the ring is full, the writer gets
+<code>EAGAIN</code> immediately instead of waiting.</p>
+<p><strong>Then you check it:</strong> a kernel trace shows that the thread answering writes
+never waits on the slow work, and that it runs at the writer's priority.</p>
+<p><strong>What you learn:</strong></p>
+<ul>
+<li>how a write becomes a QNX message to a resource manager;</li>
+<li>how to answer it without blocking;</li>
+<li>what priority inheritance looks like in a trace;</li>
+<li>how to read a trace with <code>tracelogger</code> and <code>traceprinter</code>.</li>
+</ul>
+<p>This is the pattern behind <code>ros2fs</code> in this repository, where the slow side
+is a ROS 2 publisher.</p>
+</div>
+<section class="sec" id="how-this-codelab-was-tested" data-title="How this codelab was tested"><div class="eyebrow"><span class="dot"></span>Before you start</div><h2>How this codelab was tested</h2>
+<p>Every step below runs on QNX OS 8.0 x86_64 in QEMU in
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/scripts/codelab-check.sh" target="_blank" rel="noopener"><code>scripts/codelab-check.sh</code></a>, in order, and the
+script checks the few things that must hold. Its output is
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab.log" target="_blank" rel="noopener"><code>results/qnx/codelab.log</code></a>, rewritten on every
+run. The sample outputs below are copied from one run, kept as
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>; counts
+change from run to run, and so can which brief mutex waits appear (MUTEX,
+MUON_MUTEX). The repository's full check, <code>scripts/check-all.sh</code>, runs the
+codelab too: its summary has the line <code>PASS  codelab, every step on QNX</code>
+(<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/check-all-summary.log" target="_blank" rel="noopener"><code>results/check-all-summary.log</code></a>).</p>
+<p>The script prints a short line of its own after the steps that print nothing
+when they work (<code>built handoff</code>, <code>copied</code>, <code>stopped</code>). Those lines are the
+script's, not the commands'.</p>
+</section><section class="sec" id="the-design-in-one-picture" data-title="The design in one picture"><div class="eyebrow"><span class="dot"></span>Before you start</div><h2>The design in one picture</h2>
+<figure class="diagram" aria-label="Diagram: a shell echo and flood write to /dev/handoff. Each write is a QNX message to handoff. Thread 1 checks the size, copies the bytes into the 8-slot ring and replies EOK at once, or EAGAIN when the ring is full. Thread 2, the slow side at priority 10, takes one message, prints it and sleeps 200 ms."><div class="arch"><div class="t">One write to /dev/handoff</div>
+<div class="zone"><div class="zt">Writers: any process</div>
+  <div class="row"><div class="box"><span class="m">echo hello &gt; /dev/handoff</span><br>a plain shell</div>
+  <div class="box"><span class="m">./flood /dev/handoff 20 60</span><br>20 writes at priority 60</div></div>
+</div>
+<div class="flow"><span>&#8595; each write() is a QNX message; the writer waits only for the reply</span></div>
+<div class="zone q"><div class="zt">handoff, thread 1: answers every write</div>
+  <div class="row"><div class="box hot"><b>handoff_write()</b><br>checks the size, copies the bytes with <span class="m">resmgr_msgget()</span></div>
+  <div class="box hot"><b>into the 8-slot ring</b>, reply <span class="m">EOK</span><br>or <span class="m">EAGAIN</span> at once when it is full</div></div>
+</div>
+<div class="flow"><span>&#8595; the ring: one mutex, one condition variable</span></div>
+<div class="zone"><div class="zt">handoff, thread 2: the slow side, priority 10</div>
+  <div class="box"><b>drain()</b>: takes one message, prints it, sleeps 200 ms. Only this thread does slow work.</div>
+</div></div></figure>
+</section><section class="step" id="step-1" data-title="Step 1: Get the tools and a target"><div class="sh"><span class="badge">1</span><div><div class="of">Step 1 of 7</div><h2>Get the tools and a target</h2></div></div>
+<ul>
+<li>
+<p><strong>QNX SDP 8.0</strong>, with its environment set
+(<code>source ~/qnx800/qnxsdp-env.sh</code>, or <code>qnxsdp-env.bat</code> on Windows).</p>
+</li>
+<li>
+<p><strong>A QNX OS 8.0 target you can reach with ssh.</strong> The QEMU image that
+<code>mkqnximage</code> builds works:</p>
+<div class="card cmd" data-copy="mkqnximage --type=qemu --arch=x86_64 --ip=&lt;address&gt; --ssh-ident=&lt;your key&gt;.pub"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>mkqnximage --type=qemu --arch=x86_64 --ip=&lt;address&gt; --ssh-ident=&lt;your key&gt;.pub</span></pre></div><p>If <code>mkqnximage</code> warns that it could not make ssh host keys, run <code>ssh-keygen</code>
+for <code>local/misc_files/ssh_host_rsa_key</code> and <code>ssh_host_ed25519_key</code> yourself,
+then build again.</p>
+</li>
+<li>
+<p><strong>The two files of this codelab:</strong> <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/codelab/handoff.c" target="_blank" rel="noopener"><code>docs/codelab/handoff.c</code></a> and
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/codelab/flood.c" target="_blank" rel="noopener"><code>docs/codelab/flood.c</code></a>.</p>
+</li>
+</ul>
+</section><section class="step" id="step-2" data-title="Step 2: Build"><div class="sh"><span class="badge">2</span><div><div class="of">Step 2 of 7</div><h2>Build</h2></div></div>
+<div class="card cmd" data-copy="qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff docs/codelab/handoff.c
+qcc -Vgcc_ntox86_64 -Wall -Wextra -o flood docs/codelab/flood.c"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff docs/codelab/handoff.c</span><span class="ln c"><span class="p">$ </span>qcc -Vgcc_ntox86_64 -Wall -Wextra -o flood docs/codelab/flood.c</span></pre></div><p>For an aarch64 target, use <code>-Vgcc_ntoaarch64le</code>. <code>qcc</code> prints nothing when it
+succeeds; the test run (which also adds <code>-Werror</code>) then logged:</p>
+<figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln o">built handoff</span><span class="ln o">built flood</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 2: build</code> section.</figcaption></figure>
+<p>What is in <code>handoff.c</code>:</p>
+<ul>
+<li><code>resmgr_attach()</code> registers the path <code>/dev/handoff</code>. From then on, an
+<code>open()</code> or <code>write()</code> on that path is a QNX message to this process.</li>
+<li><code>handoff_write()</code> runs in the thread that received the message. It checks
+the size, reads the data with <code>resmgr_msgget()</code> and takes the ring's mutex
+only to copy into a slot. Then it returns <code>EOK</code>, which replies and unblocks
+the writer. If the ring is full, it returns <code>EAGAIN</code>, which also replies
+at once.</li>
+<li><code>drain()</code> is the slow side. It waits on a condition variable, takes one
+message, prints it and sleeps 200 ms. Only this thread does slow work.</li>
+</ul>
+<p>The whole decision is these lines of <code>handoff_write()</code>: copy into a slot under
+the mutex, or refuse at once, and reply either way:</p>
+<div class="card code file" data-copy="    pthread_mutex_lock(&amp;ring.lock);
+    if (ring.count == SLOTS) {
+        pthread_mutex_unlock(&amp;ring.lock);
+        return EAGAIN; /* full: refuse now rather than make the client wait */
+    }"><div class="bar"><span class="lbl">File</span><span class="src">docs/codelab/handoff.c</span><button class="copy" type="button" aria-label="Copy the file"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln">    pthread_mutex_lock(&amp;ring.lock);</span><span class="ln">    if (ring.count == SLOTS) {</span><span class="ln">        pthread_mutex_unlock(&amp;ring.lock);</span><span class="ln">        return EAGAIN; /* full: refuse now rather than make the client wait */</span><span class="ln">    }</span></pre></div></section><section class="step" id="step-3" data-title="Step 3: Copy to the target"><div class="sh"><span class="badge">3</span><div><div class="of">Step 3 of 7</div><h2>Copy to the target</h2></div></div>
+<div class="card cmd" data-copy="ssh root@&lt;target&gt; mkdir -p /data/home/root/codelab
+scp handoff flood root@&lt;target&gt;:/data/home/root/codelab/"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>ssh root@&lt;target&gt; mkdir -p /data/home/root/codelab</span><span class="ln c"><span class="p">$ </span>scp handoff flood root@&lt;target&gt;:/data/home/root/codelab/</span></pre></div><figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln o">copied</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 3: copy to the target</code> section.</figcaption></figure>
+</section><section class="step" id="step-4" data-title="Step 4: Start it and write to it"><div class="sh"><span class="badge">4</span><div><div class="of">Step 4 of 7</div><h2>Start it and write to it</h2></div></div>
+<p>On the target:</p>
+<div class="card cmd" data-copy="cd /data/home/root/codelab
+./handoff &gt; /tmp/handoff.log 2&gt;&amp;1 &amp;
+ls -l /dev/handoff
+echo hello &gt; /dev/handoff
+cat /tmp/handoff.log"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>cd /data/home/root/codelab</span><span class="ln c"><span class="p">$ </span>./handoff &gt; /tmp/handoff.log 2&gt;&amp;1 &amp;</span><span class="ln c"><span class="p">$ </span>ls -l /dev/handoff</span><span class="ln c"><span class="p">$ </span>echo hello &gt; /dev/handoff</span><span class="ln c"><span class="p">$ </span>cat /tmp/handoff.log</span></pre></div><p>You see:</p>
+<figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln o">c-w--w--w-  1 root root 0,   1 2026-12-12 18:33 /dev/handoff</span><span class="ln o">handoff: serving /dev/handoff</span><span class="ln h">handoff: drained &quot;hello&quot;</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 4: start it and write to it</code> section. The date is your own.</figcaption></figure>
+<p><code>/dev/handoff</code> is write-only for everyone (mode 0222, set by
+<code>iofunc_attr_init()</code>). The shell's <code>echo</code> opened it, sent a message and got
+its reply. Nothing in the shell is QNX-specific.</p>
+<div class="checkpoint"><span class="check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="cb"><div class="cl">Checkpoint 1</div><code>/dev/handoff</code> exists with mode <code>c-w--w--w-</code>, and <code>handoff: drained &quot;hello&quot;</code> is in the log: a plain shell <code>echo</code> reached your resource manager.</p></div></div>
+</section><section class="step" id="step-5" data-title="Step 5: Fill the ring"><div class="sh"><span class="badge">5</span><div><div class="of">Step 5 of 7</div><h2>Fill the ring</h2></div></div>
+<p><code>flood</code> writes 20 messages as fast as it can, at priority 60:</p>
+<div class="card cmd" data-copy="./flood /dev/handoff 20 60"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>./flood /dev/handoff 20 60</span></pre></div><figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln h">flood (pid 92663830): 9 accepted, 11 refused with EAGAIN</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 5: fill the ring</code> section. The process ID is your own.</figcaption></figure>
+<p>The ring holds 8. The ninth fits because the drain thread took one message
+out while <code>flood</code> was writing. Every other write was refused at once. The
+writer chose what to do; it never sat waiting for the slow side.</p>
+<div class="checkpoint"><span class="check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="cb"><div class="cl">Checkpoint 2</div><p>About 9 writes accepted and the rest <code>refused with EAGAIN</code>, each refusal answered at once.</p></div></div>
+</section><section class="step" id="step-6" data-title="Step 6: Watch it in a kernel trace"><div class="sh"><span class="badge">6</span><div><div class="of">Step 6 of 7</div><h2>Watch it in a kernel trace</h2></div></div>
+<p><code>tracelogger</code> records what the kernel does: every thread state change,
+every message. Record 2 seconds while <code>flood</code> runs:</p>
+<div class="card cmd" data-copy="sleep 3      # let the ring drain first
+tracelogger -s 2 -w -f /tmp/handoff.kev &gt; /dev/null 2&gt;&amp;1 &amp;
+sleep 1
+./flood /dev/handoff 20 60
+wait"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>sleep 3      # let the ring drain first</span><span class="ln c"><span class="p">$ </span>tracelogger -s 2 -w -f /tmp/handoff.kev &gt; /dev/null 2&gt;&amp;1 &amp;</span><span class="ln c"><span class="p">$ </span>sleep 1</span><span class="ln c"><span class="p">$ </span>./flood /dev/handoff 20 60</span><span class="ln c"><span class="p">$ </span>wait</span></pre></div><p>Copy <code>/tmp/handoff.kev</code> to your host and print it with the SDP's
+<code>traceprinter</code>. Then count the states each <code>handoff</code> thread entered, with the
+priority it ran at:</p>
+<div class="card cmd" data-copy="traceprinter -f handoff.kev &gt; handoff.txt
+pid=&lt;handoff&#x27;s pid, from: pidin -F &#x27;%a %N&#x27; | grep handoff&gt;
+grep &quot;THREAD *:TH.* pid:$pid tid:[0-9]* priority:&quot; handoff.txt |
+  sed -E &#x27;s/.*:TH([A-Z_]+) +pid:[0-9]+ tid:([0-9]+) priority:([0-9]+).*/thread \2  \1  priority \3/&#x27; |
+  sort | uniq -c"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>traceprinter -f handoff.kev &gt; handoff.txt</span><span class="ln c"><span class="p">$ </span>pid=&lt;handoff&#x27;s pid, from: pidin -F &#x27;%a %N&#x27; | grep handoff&gt;</span><span class="ln c"><span class="p">$ </span>grep &quot;THREAD *:TH.* pid:$pid tid:[0-9]* priority:&quot; handoff.txt |</span><span class="ln c">  sed -E &#x27;s/.*:TH([A-Z_]+) +pid:[0-9]+ tid:([0-9]+) priority:([0-9]+).*/thread \2  \1  priority \3/&#x27; |</span><span class="ln c">  sort | uniq -c</span></pre></div><figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln o">      1 thread 1  MUTEX  priority 60</span><span class="ln o">      2 thread 1  READY  priority 60</span><span class="ln h">     24 thread 1  RECEIVE  priority 60</span><span class="ln h">     24 thread 1  RUNNING  priority 60</span><span class="ln o">      1 thread 2  CONDVAR  priority 10</span><span class="ln o">      1 thread 2  MUTEX  priority 10</span><span class="ln o">      6 thread 2  NANOSLEEP  priority 10</span><span class="ln o">     13 thread 2  READY  priority 10</span><span class="ln o">      1 thread 2  READY  priority 60</span><span class="ln o">      6 thread 2  REPLY  priority 10</span><span class="ln o">     13 thread 2  RUNNING  priority 10</span><span class="ln o">      1 thread 2  RUNNING  priority 60</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 6: watch it in a kernel trace</code> section. Counts change from run to run.</figcaption></figure>
+<p>How to read it:</p>
+<ul>
+<li><strong>Thread 1 answers the writes.</strong> It only waits for the next message
+(RECEIVE), runs, and once waits briefly for the ring's mutex (MUTEX; in
+some runs MUON_MUTEX too). It never sleeps and never waits on a reply: none of the slow
+work is on its path.</li>
+<li><strong>Thread 1 runs at priority 60, <code>flood</code>'s priority, not its own.</strong> That is
+QNX message passing at work: the server takes on the priority of the
+client it serves (priority inheritance). A real-time writer is served as
+real-time work.</li>
+<li><strong>Thread 2 is the slow side.</strong> It sleeps (NANOSLEEP), waits on the
+condition variable, and waits on replies (REPLY: its <code>printf</code> goes to
+<code>/tmp/handoff.log</code>, so each line is a message to the filesystem). Once it ran at priority 60: while it held the
+ring's mutex, thread 1 wanted it, so the kernel raised thread 2's priority
+until it let go. That is priority inheritance on a mutex, and it is why
+thread 1's wait was short.</li>
+</ul>
+<div class="checkpoint"><span class="check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="cb"><div class="cl">Checkpoint 3</div><p>Every thread 1 line says <code>priority 60</code>, and thread 1 has no NANOSLEEP and no REPLY line. The thread that answers writers never waits on the slow work.</p></div></div>
+</section><section class="step" id="step-7" data-title="Step 7: Clean up"><div class="sh"><span class="badge">7</span><div><div class="of">Step 7 of 7</div><h2>Clean up</h2></div></div>
+<div class="card cmd" data-copy="slay handoff
+rm /tmp/handoff.kev"><div class="bar"><span class="lbl">Run</span><button class="copy" type="button" aria-label="Copy the commands"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln c"><span class="p">$ </span>slay handoff</span><span class="ln c"><span class="p">$ </span>rm /tmp/handoff.kev</span></pre></div><figure class="card out"><div class="bar"><span class="lbl">Expected output</span><span class="src">results/qnx/codelab-sample.log</span></div><pre><span class="ln o">stopped</span></pre><figcaption>From <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/codelab-sample.log" target="_blank" rel="noopener"><code>results/qnx/codelab-sample.log</code></a>, the <code>== step 7: clean up</code> section.</figcaption></figure>
+</section><section class="sec" id="what-you-learned" data-title="What you learned"><div class="eyebrow"><span class="dot"></span>After the steps</div><h2>What you learned</h2>
+<ul>
+<li>A <code>write()</code> to a path a resource manager registered is a QNX message to
+that process; the writer waits only until the resource manager replies.</li>
+<li>Replying at once, after a bounded copy into a fixed ring, keeps the
+writer's wait short whatever the slow side is doing; a full ring answers
+<code>EAGAIN</code> instead of making the writer wait.</li>
+<li>QNX message passing serves each request at the client's priority, so a
+real-time writer's request is handled as real-time work.</li>
+<li>A mutex shared with a slower thread is the one place the fast side can
+wait, and priority inheritance keeps that wait short; the trace shows it.</li>
+<li><code>tracelogger</code> records the kernel's events and <code>traceprinter</code> turns them
+into text you can count with <code>grep</code>.</li>
+</ul>
+</section><section class="sec" id="troubleshooting" data-title="Troubleshooting"><div class="eyebrow"><span class="dot"></span>After the steps</div><h2>Troubleshooting</h2>
+<ul>
+<li><strong>ssh does not answer after the image boots.</strong> The VM's ssh host keys are missing: <code>mkqnximage</code> could not make them. Create <code>local/misc_files/ssh_host_rsa_key</code> and <code>ssh_host_ed25519_key</code> with <code>ssh-keygen</code>, then build the image again (Step 1).</li>
+<li><strong>The target stops answering about a minute after you close a WSL window</strong> (QEMU in WSL 2, as in our test run). WSL stops a distribution after its last session ends, and QEMU with it. Keep QEMU running in a terminal that stays open.</li>
+<li><strong>Your counts differ from ours.</strong> They change from run to run, and so can which brief mutex waits appear (MUTEX, MUON_MUTEX). What must hold is the shape: thread 1 at the writer's priority, with no NANOSLEEP or REPLY.</li>
+<li><strong>The <code>grep</code> prints nothing.</strong> The <code>pid</code> must be <code>handoff</code>'s on the target, from <code>pidin -F '%a %N' | grep handoff</code>, taken while <code>handoff</code> still runs (before Step 7). <code>traceprinter</code> comes with the SDP: run it on the host, with the SDP's environment set.</li>
+</ul>
+</section><section class="sec" id="where-to-go-next" data-title="Where to go next"><div class="eyebrow"><span class="dot"></span>After the steps</div><h2>Where to go next</h2>
+<ul>
+<li><strong>Use a real slow side:</strong> replace <code>drain()</code>'s <code>printf</code> with a network send.
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/tree/main/src/ros2fs" target="_blank" rel="noopener"><code>src/ros2fs/</code></a> in this repository does exactly that: each write to
+<code>/dev/ros2/&lt;topic&gt;</code> becomes a ROS 2 message, and ROS 2's own
+<code>ros2 topic echo</code> prints it on another machine
+(<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/demo.log" target="_blank" rel="noopener"><code>results/qnx/demo.log</code></a>).</li>
+<li><strong>Serve paths under a directory:</strong> pass <code>_RESMGR_FLAG_DIR</code> to
+<code>resmgr_attach()</code> and read <code>msg-&gt;connect.path</code> in your open handler, as
+ros2fs does.</li>
+<li><strong>Restart it if it dies:</strong> run it under QNX's System Launch and Monitor
+(SLM), as <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/qnx/slm-micro-ros.xml" target="_blank" rel="noopener"><code>qnx/slm-micro-ros.xml</code></a> does.</li>
+<li><strong>See the same proof at scale:</strong> <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/scripts/trace.sh" target="_blank" rel="noopener"><code>scripts/trace.sh</code></a> traces ros2fs twice, once with the Agent up and once with the Agent down and every CPU busy;
+<a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/results/qnx/trace/summary.log" target="_blank" rel="noopener"><code>results/qnx/trace/summary.log</code></a> shows its thread 1 starting to run at the writer's priority, 60.</li>
+</ul>
+<p><em>Written December 12, 2026 for the QNX Global Hackathon. Apache-2.0, like the
+rest of this repository.</em></p>
+</section><section class="sec appx" id="appendix-1" data-title="The full source: handoff.c"><div class="eyebrow"><span class="dot"></span>Appendix</div><h2>The full source: handoff.c</h2><details class="appx-d"><summary>Show all 152 lines</summary><div class="card code file" data-copy="/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * handoff: the smallest QNX resource manager that never makes its clients
+ * wait on slow work. It registers /dev/handoff. Each write() is copied into a fixed ring
+ * and answered at once; a second thread drains the ring slowly (it stands in
+ * for a network or a disk). When the ring is full, a write gets EAGAIN
+ * instead of waiting. Codelab: docs/CODELAB.md.
+ *
+ *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff handoff.c
+ *
+ * To keep it short, two kinds of call are not checked (RULEBOOK.md 4.9):
+ * the pthread calls on the statically initialised mutex and condition
+ * variable, which cannot fail with valid, initialised objects, and the calls
+ * that only print to the terminal (printf, fflush), whose failure changes
+ * nothing this example shows.
+ */
+#include &lt;sys/iofunc.h&gt;
+
+#include &lt;sys/dispatch.h&gt;
+
+#include &lt;errno.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+#define SLOTS 8      /* messages the ring holds */
+#define SLOT_SIZE 64 /* bytes per message */
+
+static struct {
+    pthread_mutex_t lock;
+    pthread_cond_t nonempty;
+    char data[SLOTS][SLOT_SIZE];
+    size_t len[SLOTS];
+    unsigned head;
+    unsigned count;
+} ring = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, {{0}}, {0}, 0, 0};
+
+/* The slow side: takes one message every 200 ms and prints it. */
+static void *drain(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        char msg[SLOT_SIZE + 1];
+        size_t len;
+        struct timespec slow = {0, 200000000L};
+
+        pthread_mutex_lock(&amp;ring.lock);
+        while (ring.count == 0) {
+            pthread_cond_wait(&amp;ring.nonempty, &amp;ring.lock);
+        }
+        len = ring.len[ring.head];
+        memcpy(msg, ring.data[ring.head], len);
+        ring.head = (ring.head + 1) % SLOTS;
+        --ring.count;
+        pthread_mutex_unlock(&amp;ring.lock);
+        msg[len] = &#x27;\0&#x27;;
+        printf(&quot;handoff: drained \&quot;%s\&quot;\n&quot;, msg);
+        fflush(stdout);
+        /* A signal may cut the sleep short; draining sooner is harmless. */
+        (void)nanosleep(&amp;slow, NULL);
+    }
+    return NULL;
+}
+
+/* The fast side: runs in the thread that receives the client&#x27;s message. */
+static int handoff_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    char buf[SLOT_SIZE];
+    size_t nbytes;
+    int status = iofunc_write_verify(ctp, msg, ocb, NULL);
+
+    if (status != EOK) {
+        return status;
+    }
+    if ((msg-&gt;i.xtype &amp; _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
+        return ENOSYS;
+    }
+    nbytes = (size_t)_IO_WRITE_GET_NBYTES(msg);
+    if (nbytes &gt; sizeof(buf)) {
+        return EMSGSIZE;
+    }
+    if (resmgr_msgget(ctp, buf, nbytes, sizeof(msg-&gt;i)) != (ssize_t)nbytes) {
+        return EFAULT;
+    }
+    if (nbytes &gt; 0 &amp;&amp; buf[nbytes - 1] == &#x27;\n&#x27;) {
+        --nbytes; /* echo adds one; keep the stored text clean */
+    }
+    pthread_mutex_lock(&amp;ring.lock);
+    if (ring.count == SLOTS) {
+        pthread_mutex_unlock(&amp;ring.lock);
+        return EAGAIN; /* full: refuse now rather than make the client wait */
+    }
+    {
+        unsigned slot = (ring.head + ring.count) % SLOTS;
+
+        memcpy(ring.data[slot], buf, nbytes);
+        ring.len[slot] = nbytes;
+        ++ring.count;
+    }
+    pthread_cond_signal(&amp;ring.nonempty);
+    pthread_mutex_unlock(&amp;ring.lock);
+    _IO_SET_WRITE_NBYTES(ctp, (long)_IO_WRITE_GET_NBYTES(msg));
+    return EOK;
+}
+
+int main(void)
+{
+    static resmgr_connect_funcs_t connect_funcs;
+    static resmgr_io_funcs_t io_funcs;
+    static iofunc_attr_t attr;
+    resmgr_attr_t rattr;
+    dispatch_t *dpp;
+    dispatch_context_t *ctp;
+    pthread_t worker;
+
+    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &amp;connect_funcs, _RESMGR_IO_NFUNCS, &amp;io_funcs);
+    io_funcs.write = handoff_write;
+    iofunc_attr_init(&amp;attr, S_IFCHR | 0222, NULL, NULL);
+
+    dpp = dispatch_create_channel(-1, 0);
+    memset(&amp;rattr, 0, sizeof(rattr));
+    if (dpp == NULL || resmgr_attach(dpp, &amp;rattr, &quot;/dev/handoff&quot;, _FTYPE_ANY, 0, &amp;connect_funcs,
+                                     &amp;io_funcs, &amp;attr) == -1) {
+        perror(&quot;handoff: cannot register /dev/handoff&quot;);
+        return EXIT_FAILURE;
+    }
+    if (pthread_create(&amp;worker, NULL, drain, NULL) != 0) {
+        fprintf(stderr, &quot;handoff: cannot start the drain thread\n&quot;);
+        return EXIT_FAILURE;
+    }
+    printf(&quot;handoff: serving /dev/handoff\n&quot;);
+    fflush(stdout);
+    ctp = dispatch_context_alloc(dpp);
+    if (ctp == NULL) {
+        perror(&quot;handoff: dispatch_context_alloc&quot;);
+        return EXIT_FAILURE;
+    }
+    for (;;) {
+        ctp = dispatch_block(ctp);
+        if (ctp == NULL) {
+            perror(&quot;handoff: dispatch_block&quot;);
+            return EXIT_FAILURE;
+        }
+        if (dispatch_handler(ctp) == -1) {
+            /* A message the library could not handle; keep serving. */
+            perror(&quot;handoff: dispatch_handler&quot;);
+        }
+    }
+}
+"><div class="bar"><span class="lbl">File</span><span class="src">docs/codelab/handoff.c</span><button class="copy" type="button" aria-label="Copy the file"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln">/* SPDX-License-Identifier: Apache-2.0 */</span><span class="ln">/*</span><span class="ln"> * handoff: the smallest QNX resource manager that never makes its clients</span><span class="ln"> * wait on slow work. It registers /dev/handoff. Each write() is copied into a fixed ring</span><span class="ln"> * and answered at once; a second thread drains the ring slowly (it stands in</span><span class="ln"> * for a network or a disk). When the ring is full, a write gets EAGAIN</span><span class="ln"> * instead of waiting. Codelab: docs/CODELAB.md.</span><span class="ln"> *</span><span class="ln"> *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o handoff handoff.c</span><span class="ln"> *</span><span class="ln"> * To keep it short, two kinds of call are not checked (RULEBOOK.md 4.9):</span><span class="ln"> * the pthread calls on the statically initialised mutex and condition</span><span class="ln"> * variable, which cannot fail with valid, initialised objects, and the calls</span><span class="ln"> * that only print to the terminal (printf, fflush), whose failure changes</span><span class="ln"> * nothing this example shows.</span><span class="ln"> */</span><span class="ln">#include &lt;sys/iofunc.h&gt;</span><span class="ln"> </span><span class="ln">#include &lt;sys/dispatch.h&gt;</span><span class="ln"> </span><span class="ln">#include &lt;errno.h&gt;</span><span class="ln">#include &lt;pthread.h&gt;</span><span class="ln">#include &lt;stdio.h&gt;</span><span class="ln">#include &lt;stdlib.h&gt;</span><span class="ln">#include &lt;string.h&gt;</span><span class="ln">#include &lt;time.h&gt;</span><span class="ln">#include &lt;unistd.h&gt;</span><span class="ln"> </span><span class="ln">#define SLOTS 8      /* messages the ring holds */</span><span class="ln">#define SLOT_SIZE 64 /* bytes per message */</span><span class="ln"> </span><span class="ln">static struct {</span><span class="ln">    pthread_mutex_t lock;</span><span class="ln">    pthread_cond_t nonempty;</span><span class="ln">    char data[SLOTS][SLOT_SIZE];</span><span class="ln">    size_t len[SLOTS];</span><span class="ln">    unsigned head;</span><span class="ln">    unsigned count;</span><span class="ln">} ring = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, {{0}}, {0}, 0, 0};</span><span class="ln"> </span><span class="ln">/* The slow side: takes one message every 200 ms and prints it. */</span><span class="ln">static void *drain(void *arg)</span><span class="ln">{</span><span class="ln">    (void)arg;</span><span class="ln">    for (;;) {</span><span class="ln">        char msg[SLOT_SIZE + 1];</span><span class="ln">        size_t len;</span><span class="ln">        struct timespec slow = {0, 200000000L};</span><span class="ln"> </span><span class="ln">        pthread_mutex_lock(&amp;ring.lock);</span><span class="ln">        while (ring.count == 0) {</span><span class="ln">            pthread_cond_wait(&amp;ring.nonempty, &amp;ring.lock);</span><span class="ln">        }</span><span class="ln">        len = ring.len[ring.head];</span><span class="ln">        memcpy(msg, ring.data[ring.head], len);</span><span class="ln">        ring.head = (ring.head + 1) % SLOTS;</span><span class="ln">        --ring.count;</span><span class="ln">        pthread_mutex_unlock(&amp;ring.lock);</span><span class="ln">        msg[len] = &#x27;\0&#x27;;</span><span class="ln">        printf(&quot;handoff: drained \&quot;%s\&quot;\n&quot;, msg);</span><span class="ln">        fflush(stdout);</span><span class="ln">        /* A signal may cut the sleep short; draining sooner is harmless. */</span><span class="ln">        (void)nanosleep(&amp;slow, NULL);</span><span class="ln">    }</span><span class="ln">    return NULL;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">/* The fast side: runs in the thread that receives the client&#x27;s message. */</span><span class="ln">static int handoff_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)</span><span class="ln">{</span><span class="ln">    char buf[SLOT_SIZE];</span><span class="ln">    size_t nbytes;</span><span class="ln">    int status = iofunc_write_verify(ctp, msg, ocb, NULL);</span><span class="ln"> </span><span class="ln">    if (status != EOK) {</span><span class="ln">        return status;</span><span class="ln">    }</span><span class="ln">    if ((msg-&gt;i.xtype &amp; _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {</span><span class="ln">        return ENOSYS;</span><span class="ln">    }</span><span class="ln">    nbytes = (size_t)_IO_WRITE_GET_NBYTES(msg);</span><span class="ln">    if (nbytes &gt; sizeof(buf)) {</span><span class="ln">        return EMSGSIZE;</span><span class="ln">    }</span><span class="ln">    if (resmgr_msgget(ctp, buf, nbytes, sizeof(msg-&gt;i)) != (ssize_t)nbytes) {</span><span class="ln">        return EFAULT;</span><span class="ln">    }</span><span class="ln">    if (nbytes &gt; 0 &amp;&amp; buf[nbytes - 1] == &#x27;\n&#x27;) {</span><span class="ln">        --nbytes; /* echo adds one; keep the stored text clean */</span><span class="ln">    }</span><span class="ln">    pthread_mutex_lock(&amp;ring.lock);</span><span class="ln">    if (ring.count == SLOTS) {</span><span class="ln">        pthread_mutex_unlock(&amp;ring.lock);</span><span class="ln">        return EAGAIN; /* full: refuse now rather than make the client wait */</span><span class="ln">    }</span><span class="ln">    {</span><span class="ln">        unsigned slot = (ring.head + ring.count) % SLOTS;</span><span class="ln"> </span><span class="ln">        memcpy(ring.data[slot], buf, nbytes);</span><span class="ln">        ring.len[slot] = nbytes;</span><span class="ln">        ++ring.count;</span><span class="ln">    }</span><span class="ln">    pthread_cond_signal(&amp;ring.nonempty);</span><span class="ln">    pthread_mutex_unlock(&amp;ring.lock);</span><span class="ln">    _IO_SET_WRITE_NBYTES(ctp, (long)_IO_WRITE_GET_NBYTES(msg));</span><span class="ln">    return EOK;</span><span class="ln">}</span><span class="ln"> </span><span class="ln">int main(void)</span><span class="ln">{</span><span class="ln">    static resmgr_connect_funcs_t connect_funcs;</span><span class="ln">    static resmgr_io_funcs_t io_funcs;</span><span class="ln">    static iofunc_attr_t attr;</span><span class="ln">    resmgr_attr_t rattr;</span><span class="ln">    dispatch_t *dpp;</span><span class="ln">    dispatch_context_t *ctp;</span><span class="ln">    pthread_t worker;</span><span class="ln"> </span><span class="ln">    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &amp;connect_funcs, _RESMGR_IO_NFUNCS, &amp;io_funcs);</span><span class="ln">    io_funcs.write = handoff_write;</span><span class="ln">    iofunc_attr_init(&amp;attr, S_IFCHR | 0222, NULL, NULL);</span><span class="ln"> </span><span class="ln">    dpp = dispatch_create_channel(-1, 0);</span><span class="ln">    memset(&amp;rattr, 0, sizeof(rattr));</span><span class="ln">    if (dpp == NULL || resmgr_attach(dpp, &amp;rattr, &quot;/dev/handoff&quot;, _FTYPE_ANY, 0, &amp;connect_funcs,</span><span class="ln">                                     &amp;io_funcs, &amp;attr) == -1) {</span><span class="ln">        perror(&quot;handoff: cannot register /dev/handoff&quot;);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    if (pthread_create(&amp;worker, NULL, drain, NULL) != 0) {</span><span class="ln">        fprintf(stderr, &quot;handoff: cannot start the drain thread\n&quot;);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    printf(&quot;handoff: serving /dev/handoff\n&quot;);</span><span class="ln">    fflush(stdout);</span><span class="ln">    ctp = dispatch_context_alloc(dpp);</span><span class="ln">    if (ctp == NULL) {</span><span class="ln">        perror(&quot;handoff: dispatch_context_alloc&quot;);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    for (;;) {</span><span class="ln">        ctp = dispatch_block(ctp);</span><span class="ln">        if (ctp == NULL) {</span><span class="ln">            perror(&quot;handoff: dispatch_block&quot;);</span><span class="ln">            return EXIT_FAILURE;</span><span class="ln">        }</span><span class="ln">        if (dispatch_handler(ctp) == -1) {</span><span class="ln">            /* A message the library could not handle; keep serving. */</span><span class="ln">            perror(&quot;handoff: dispatch_handler&quot;);</span><span class="ln">        }</span><span class="ln">    }</span><span class="ln">}</span></pre><figcaption>The whole of <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/codelab/handoff.c" target="_blank" rel="noopener"><code>docs/codelab/handoff.c</code></a>, as it is in the repository.</figcaption></div></details></section><section class="sec appx" id="appendix-2" data-title="The full source: flood.c"><div class="eyebrow"><span class="dot"></span>Appendix</div><h2>The full source: flood.c</h2><details class="appx-d"><summary>Show all 63 lines</summary><div class="card code file" data-copy="/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * flood: writes COUNT short messages to a path as fast as it can, at
+ * real-time priority PRIORITY, and says how each write ended. Used in
+ * docs/CODELAB.md to fill /dev/handoff&#x27;s ring.
+ *
+ *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o flood flood.c
+ *   ./flood /dev/handoff 20 60
+ *
+ * The calls that only print to the terminal are not checked (RULEBOOK.md
+ * 4.9): their failure changes nothing this example shows.
+ */
+#include &lt;errno.h&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;sched.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(int argc, char **argv)
+{
+    struct sched_param param;
+    int count;
+    int accepted = 0;
+    int refused = 0;
+    int fd;
+    int i;
+
+    if (argc != 4) {
+        fprintf(stderr, &quot;usage: %s &lt;path&gt; &lt;count&gt; &lt;priority&gt;\n&quot;, argv[0]);
+        return EXIT_FAILURE;
+    }
+    count = atoi(argv[2]);
+    param.sched_priority = atoi(argv[3]);
+    if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &amp;param) != 0) {
+        fprintf(stderr, &quot;flood: cannot set priority %d\n&quot;, param.sched_priority);
+        return EXIT_FAILURE;
+    }
+    fd = open(argv[1], O_WRONLY);
+    if (fd &lt; 0) {
+        perror(&quot;flood: open&quot;);
+        return EXIT_FAILURE;
+    }
+    for (i = 0; i &lt; count; ++i) {
+        char text[32];
+        int n = snprintf(text, sizeof(text), &quot;message %d&quot;, i);
+
+        if (write(fd, text, (size_t)n) == n) {
+            ++accepted;
+        } else if (errno == EAGAIN) {
+            ++refused;
+        } else {
+            perror(&quot;flood: write&quot;);
+            break;
+        }
+    }
+    close(fd);
+    printf(&quot;flood (pid %d): %d accepted, %d refused with EAGAIN\n&quot;, (int)getpid(), accepted,
+           refused);
+    return EXIT_SUCCESS;
+}
+"><div class="bar"><span class="lbl">File</span><span class="src">docs/codelab/flood.c</span><button class="copy" type="button" aria-label="Copy the file"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button></div><pre><span class="ln">/* SPDX-License-Identifier: Apache-2.0 */</span><span class="ln">/*</span><span class="ln"> * flood: writes COUNT short messages to a path as fast as it can, at</span><span class="ln"> * real-time priority PRIORITY, and says how each write ended. Used in</span><span class="ln"> * docs/CODELAB.md to fill /dev/handoff&#x27;s ring.</span><span class="ln"> *</span><span class="ln"> *   qcc -Vgcc_ntox86_64 -Wall -Wextra -o flood flood.c</span><span class="ln"> *   ./flood /dev/handoff 20 60</span><span class="ln"> *</span><span class="ln"> * The calls that only print to the terminal are not checked (RULEBOOK.md</span><span class="ln"> * 4.9): their failure changes nothing this example shows.</span><span class="ln"> */</span><span class="ln">#include &lt;errno.h&gt;</span><span class="ln">#include &lt;fcntl.h&gt;</span><span class="ln">#include &lt;pthread.h&gt;</span><span class="ln">#include &lt;sched.h&gt;</span><span class="ln">#include &lt;stdio.h&gt;</span><span class="ln">#include &lt;stdlib.h&gt;</span><span class="ln">#include &lt;string.h&gt;</span><span class="ln">#include &lt;unistd.h&gt;</span><span class="ln"> </span><span class="ln">int main(int argc, char **argv)</span><span class="ln">{</span><span class="ln">    struct sched_param param;</span><span class="ln">    int count;</span><span class="ln">    int accepted = 0;</span><span class="ln">    int refused = 0;</span><span class="ln">    int fd;</span><span class="ln">    int i;</span><span class="ln"> </span><span class="ln">    if (argc != 4) {</span><span class="ln">        fprintf(stderr, &quot;usage: %s &lt;path&gt; &lt;count&gt; &lt;priority&gt;\n&quot;, argv[0]);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    count = atoi(argv[2]);</span><span class="ln">    param.sched_priority = atoi(argv[3]);</span><span class="ln">    if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &amp;param) != 0) {</span><span class="ln">        fprintf(stderr, &quot;flood: cannot set priority %d\n&quot;, param.sched_priority);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    fd = open(argv[1], O_WRONLY);</span><span class="ln">    if (fd &lt; 0) {</span><span class="ln">        perror(&quot;flood: open&quot;);</span><span class="ln">        return EXIT_FAILURE;</span><span class="ln">    }</span><span class="ln">    for (i = 0; i &lt; count; ++i) {</span><span class="ln">        char text[32];</span><span class="ln">        int n = snprintf(text, sizeof(text), &quot;message %d&quot;, i);</span><span class="ln"> </span><span class="ln">        if (write(fd, text, (size_t)n) == n) {</span><span class="ln">            ++accepted;</span><span class="ln">        } else if (errno == EAGAIN) {</span><span class="ln">            ++refused;</span><span class="ln">        } else {</span><span class="ln">            perror(&quot;flood: write&quot;);</span><span class="ln">            break;</span><span class="ln">        }</span><span class="ln">    }</span><span class="ln">    close(fd);</span><span class="ln">    printf(&quot;flood (pid %d): %d accepted, %d refused with EAGAIN\n&quot;, (int)getpid(), accepted,</span><span class="ln">           refused);</span><span class="ln">    return EXIT_SUCCESS;</span><span class="ln">}</span></pre><figcaption>The whole of <a href="https://github.com/TitaniumDigitalHoldings/tributary/blob/main/docs/codelab/flood.c" target="_blank" rel="noopener"><code>docs/codelab/flood.c</code></a>, as it is in the repository.</figcaption></div></details></section>
+</main>
+</div>
+<div class="close">
+<div class="glow" style="background: radial-gradient(ellipse 55% 55% at 50% 0%, rgba(255,68,58,0.18), rgba(255,68,58,0) 70%);"></div>
+<div class="eyebrow"><span class="dot"></span>Tributary codelab</div>
+<div class="big">A write that is answered at once,<br>at the <span class="coral">writer's priority</span>.</div>
+<div class="cta"><a class="btn solid" href="https://github.com/TitaniumDigitalHoldings/tributary" target="_blank" rel="noopener">Open the repository</a><a class="btn ghost" href="#top" onclick="window.scrollTo(0,0);return false;">Back to the top</a></div>
+<div class="fine">Every expected output on this page is copied from a log in the repository's results/ folder.</div>
+</div>
+<div class="foot"><span><b>Titanium Digital Holdings</b></span><span>Built on QNX OS 8.0</span></div>
+<script src="assets/codelab.js"></script>
+</body>
+</html>
